@@ -11,7 +11,7 @@ GITHUB_REPO="linkproxy-net/linkproxy"
 RAW_LATEST_URL="https://github.com/${GITHUB_REPO}/releases/latest"
 RAW_INSTALL_SH_URL="https://github.com/${GITHUB_REPO}/releases/latest/download/install.sh"
 DOWNLOAD_URL="https://github.com/${GITHUB_REPO}/releases/latest/download/linkproxy-linux-amd64.tar.gz"
-SCRIPT_VERSION="6.3.0"
+SCRIPT_VERSION="6.3.1"
 
 ROUTE_CONF_FILE="/etc/default/linkproxy_route"
 CUSTOM_MIRROR="${LINKPROXY_MIRROR:-}"
@@ -167,7 +167,7 @@ get_latest_release_tag() {
         fi
     done
 
-    echo "v2.2.157"
+    echo "v2.2.159"
 }
 
 # Detect active working directory if already installed
@@ -493,7 +493,11 @@ optimize_system() {
     sysctl -p >/dev/null 2>&1
 
     echo -e "${CYAN}[3/4] 调优 Linux 百万级连接数并发 (1,048,576)...${NC}"
-    sed -i '/# ==== LinkProxy Tuning ====/,+7d' /etc/sysctl.conf 2>/dev/null || true
+    if grep -q '# ==== End LinkProxy Tuning ====' /etc/sysctl.conf 2>/dev/null; then
+        sed -i '/# ==== LinkProxy Tuning ====/,/# ==== End LinkProxy Tuning ====/d' /etc/sysctl.conf 2>/dev/null || true
+    else
+        sed -i '/# ==== LinkProxy Tuning ====/,+7d' /etc/sysctl.conf 2>/dev/null || true
+    fi
     cat >> /etc/sysctl.conf << EOF
 
 # ==== LinkProxy Tuning ====
@@ -503,10 +507,15 @@ net.ipv4.tcp_tw_reuse = 1
 net.ipv4.ip_local_port_range = 10000 65000
 net.ipv4.tcp_max_syn_backlog = 65535
 net.ipv4.tcp_fin_timeout = 15
+# ==== End LinkProxy Tuning ====
 EOF
     sysctl -p >/dev/null 2>&1
 
-    sed -i '/# ==== LinkProxy Limits ====/,\$d' /etc/security/limits.conf 2>/dev/null || true
+    if grep -q '# ==== End LinkProxy Limits ====' /etc/security/limits.conf 2>/dev/null; then
+        sed -i '/# ==== LinkProxy Limits ====/,/# ==== End LinkProxy Limits ====/d' /etc/security/limits.conf 2>/dev/null || true
+    else
+        sed -i '/# ==== LinkProxy Limits ====/,+4d' /etc/security/limits.conf 2>/dev/null || true
+    fi
     cat >> /etc/security/limits.conf << EOF
 
 # ==== LinkProxy Limits ====
@@ -514,6 +523,7 @@ EOF
 * hard nofile 1048576
 root soft nofile 1048576
 root hard nofile 1048576
+# ==== End LinkProxy Limits ====
 EOF
 
     if [ -f "/etc/systemd/system.conf" ]; then
@@ -539,6 +549,10 @@ install_proxy() {
         read_tty "请输入后台管理面板端口 (默认 10010): " input_port
     fi
     current_port=${input_port:-10010}
+    if ! [[ "$current_port" =~ ^[0-9]+$ ]] || [ "$current_port" -lt 1 ] || [ "$current_port" -gt 65535 ] || [ "$current_port" -eq 6060 ]; then
+        echo -e "${YELLOW}[提示] 端口输入无效或与内部诊断端口冲突，已自动回退为默认端口 10010${NC}"
+        current_port="10010"
+    fi
 
     optimize_system
 
@@ -548,7 +562,7 @@ install_proxy() {
 
     echo -e "  -> 正在拉取官方稳定版安装包..."
     if download_with_fallback linkproxy-linux-amd64.tar.gz "$DOWNLOAD_URL"; then
-        tar -zxf linkproxy-linux-amd64.tar.gz
+        tar --no-same-owner -zxf linkproxy-linux-amd64.tar.gz
         chmod +x "$BINARY_NAME"
         rm -f linkproxy-linux-amd64.tar.gz
     else
@@ -635,7 +649,7 @@ update_proxy() {
                     [ ! -f "$WORK_DIR/data/proxy.db" ] && cp -af "$LEGACY_DIR/miner_proxy.db" "$WORK_DIR/data/proxy.db"
                     echo -e "${GREEN}✅ 历史矿池端口与钱包配置已无损继承 (miner_proxy.db)！${NC}"
                 fi
-                tar -zxf linkproxy-linux-amd64-new.tar.gz
+                tar --no-same-owner -zxf linkproxy-linux-amd64-new.tar.gz
                 chmod +x "$BINARY_NAME"
                 rm -f linkproxy-linux-amd64-new.tar.gz
                 old_port="10010"
@@ -687,11 +701,18 @@ EOF
     cd "$WORK_DIR" || exit 1
     if download_with_fallback linkproxy-linux-amd64-new.tar.gz "$DOWNLOAD_URL"; then
         systemctl stop "$SERVICE_NAME" >/dev/null 2>&1
-        # Backup database
-        if [ -f "miner_proxy.db" ]; then
-            cp -f miner_proxy.db "miner_proxy.db.bak.$(date +%Y%m%d%H%M%S)"
+        # Backup active database (data/proxy.db + legacy miner_proxy.db) and prune old backups
+        local bak_ts
+        bak_ts="$(date +%Y%m%d%H%M%S)"
+        if [ -f "data/proxy.db" ]; then
+            cp -af "data/proxy.db" "data/proxy.db.bak.${bak_ts}"
+            ls -1t data/proxy.db.bak.* 2>/dev/null | tail -n +6 | xargs -r rm -f 2>/dev/null || true
         fi
-        tar -zxf linkproxy-linux-amd64-new.tar.gz
+        if [ -f "miner_proxy.db" ]; then
+            cp -f miner_proxy.db "miner_proxy.db.bak.${bak_ts}"
+            ls -1t miner_proxy.db.bak.* 2>/dev/null | tail -n +6 | xargs -r rm -f 2>/dev/null || true
+        fi
+        tar --no-same-owner -zxf linkproxy-linux-amd64-new.tar.gz
         chmod +x "$BINARY_NAME"
         rm -f linkproxy-linux-amd64-new.tar.gz
         systemctl start "$SERVICE_NAME" >/dev/null 2>&1
@@ -812,14 +833,14 @@ reset_admin() {
     if [ -n "$db_file" ] && [ -f "$db_file" ]; then
         if command -v python3 >/dev/null 2>&1; then
             local queried
-            queried=$(python3 -c "import sqlite3
+            queried=$(python3 -c "import sqlite3, sys
 try:
-    c = sqlite3.connect('$db_file')
+    c = sqlite3.connect(sys.argv[1])
     r = c.cursor().execute('SELECT admin_account, admin_password FROM global_configs LIMIT 1').fetchone()
     if r:
         print((r[0] or 'admin') + '|||' + (r[1] or 'admin'))
 except Exception:
-    pass" 2>/dev/null)
+    pass" "$db_file" 2>/dev/null)
             if [ -n "$queried" ]; then
                 current_account="${queried%%|||*}"
                 current_password="${queried##*|||}"
@@ -833,6 +854,45 @@ except Exception:
             [ -n "$db_pwd" ] && current_password="$db_pwd"
         fi
     fi
+
+    _apply_db_update() {
+        local field="$1"
+        local val="$2"
+        systemctl stop "$SERVICE_NAME" >/dev/null 2>&1
+        if [ -n "$db_file" ] && [ -f "$db_file" ]; then
+            if command -v python3 >/dev/null 2>&1; then
+                python3 -c "import sqlite3, sys
+db_path, col, v = sys.argv[1], sys.argv[2], sys.argv[3]
+con = sqlite3.connect(db_path)
+cur = con.cursor()
+r = cur.execute('SELECT id FROM global_configs LIMIT 1').fetchone()
+if r:
+    if col == 'admin_password':
+        cur.execute('UPDATE global_configs SET admin_password=? WHERE id=?', (v, r[0]))
+    elif col == 'admin_account':
+        cur.execute('UPDATE global_configs SET admin_account=? WHERE id=?', (v, r[0]))
+    elif col == 'web_port':
+        cur.execute('UPDATE global_configs SET web_port=? WHERE id=?', (int(v), r[0]))
+    elif col == 'defaults':
+        cur.execute('UPDATE global_configs SET admin_account=?, admin_password=?, web_port=? WHERE id=?', ('admin', 'admin', 10010, r[0]))
+else:
+    acc = v if col == 'admin_account' else 'admin'
+    pwd = v if col == 'admin_password' else 'admin'
+    prt = int(v) if col == 'web_port' else 10010
+    cur.execute('INSERT INTO global_configs (admin_account, admin_password, web_port, enable_logging) VALUES (?, ?, ?, ?)', (acc, pwd, prt, 1))
+con.commit()
+con.close()" "$db_file" "$field" "$val" 2>/dev/null
+            elif command -v sqlite3 >/dev/null 2>&1; then
+                local esc_val="${val//\'/\'\'}"
+                case "$field" in
+                    admin_password) sqlite3 "$db_file" "UPDATE global_configs SET admin_password='$esc_val' WHERE id=(SELECT id FROM global_configs LIMIT 1);" 2>/dev/null ;;
+                    admin_account)  sqlite3 "$db_file" "UPDATE global_configs SET admin_account='$esc_val' WHERE id=(SELECT id FROM global_configs LIMIT 1);" 2>/dev/null ;;
+                    web_port)       sqlite3 "$db_file" "UPDATE global_configs SET web_port=$val WHERE id=(SELECT id FROM global_configs LIMIT 1);" 2>/dev/null ;;
+                    defaults)       sqlite3 "$db_file" "UPDATE global_configs SET admin_account='admin', admin_password='admin', web_port=10010 WHERE id=(SELECT id FROM global_configs LIMIT 1);" 2>/dev/null ;;
+                esac
+            fi
+        fi
+    }
 
     if [ "$ML_LANG" = "en" ]; then
         echo -e "${BOLD}${CYAN}========== View or Reset Admin Password & Web Port ==========${NC}"
@@ -858,23 +918,8 @@ except Exception:
                 echo ""
                 read_tty "Enter new admin password: " new_pass
                 if [ -n "$new_pass" ]; then
-                    if [ -n "$db_file" ] && [ -f "$db_file" ]; then
-                        if command -v python3 >/dev/null 2>&1; then
-                            python3 -c "import sqlite3, sys
-con = sqlite3.connect('$db_file')
-cur = con.cursor()
-r = cur.execute('SELECT id FROM global_configs LIMIT 1').fetchone()
-if r:
-    cur.execute('UPDATE global_configs SET admin_password=? WHERE id=?', (sys.argv[1], r[0]))
-else:
-    cur.execute('INSERT INTO global_configs (admin_account, admin_password, web_port, enable_logging) VALUES (?, ?, ?, ?)', ('admin', sys.argv[1], 10010, 1))
-con.commit()" "$new_pass" 2>/dev/null
-                        elif command -v sqlite3 >/dev/null 2>&1; then
-                            local esc_pass="${new_pass//\'/\'\'}"
-                            sqlite3 "$db_file" "UPDATE global_configs SET admin_password='$esc_pass' WHERE id=(SELECT id FROM global_configs LIMIT 1);" 2>/dev/null
-                        fi
-                    fi
-                    systemctl restart "$SERVICE_NAME" >/dev/null 2>&1
+                    _apply_db_update "admin_password" "$new_pass"
+                    systemctl start "$SERVICE_NAME" >/dev/null 2>&1
                     echo -e "${GREEN}✅ Password successfully updated to: ${new_pass}${NC}"
                 else
                     echo -e "${RED}Input empty, cancelled.${NC}"
@@ -885,23 +930,8 @@ con.commit()" "$new_pass" 2>/dev/null
                 echo ""
                 read_tty "Enter new admin username: " new_acc
                 if [ -n "$new_acc" ]; then
-                    if [ -n "$db_file" ] && [ -f "$db_file" ]; then
-                        if command -v python3 >/dev/null 2>&1; then
-                            python3 -c "import sqlite3, sys
-con = sqlite3.connect('$db_file')
-cur = con.cursor()
-r = cur.execute('SELECT id FROM global_configs LIMIT 1').fetchone()
-if r:
-    cur.execute('UPDATE global_configs SET admin_account=? WHERE id=?', (sys.argv[1], r[0]))
-else:
-    cur.execute('INSERT INTO global_configs (admin_account, admin_password, web_port, enable_logging) VALUES (?, ?, ?, ?)', (sys.argv[1], 'admin', 10010, 1))
-con.commit()" "$new_acc" 2>/dev/null
-                        elif command -v sqlite3 >/dev/null 2>&1; then
-                            local esc_acc="${new_acc//\'/\'\'}"
-                            sqlite3 "$db_file" "UPDATE global_configs SET admin_account='$esc_acc' WHERE id=(SELECT id FROM global_configs LIMIT 1);" 2>/dev/null
-                        fi
-                    fi
-                    systemctl restart "$SERVICE_NAME" >/dev/null 2>&1
+                    _apply_db_update "admin_account" "$new_acc"
+                    systemctl start "$SERVICE_NAME" >/dev/null 2>&1
                     echo -e "${GREEN}✅ Username successfully updated to: ${new_acc}${NC}"
                 else
                     echo -e "${RED}Input empty, cancelled.${NC}"
@@ -911,19 +941,10 @@ con.commit()" "$new_acc" 2>/dev/null
             3)
                 echo ""
                 read_tty "Enter new Web Console port (1-65535): " new_port
-                if [[ "$new_port" =~ ^[0-9]+$ ]] && [ "$new_port" -ge 1 ] && [ "$new_port" -le 65535 ]; then
+                if [[ "$new_port" =~ ^[0-9]+$ ]] && [ "$new_port" -ge 1 ] && [ "$new_port" -le 65535 ] && [ "$new_port" -ne 6060 ]; then
+                    _apply_db_update "web_port" "$new_port"
                     if [ -f "/etc/systemd/system/${SERVICE_NAME}.service" ]; then
                         sed -i "s/-api-port [0-9]*/-api-port $new_port/g" "/etc/systemd/system/${SERVICE_NAME}.service"
-                    fi
-                    if [ -n "$db_file" ] && [ -f "$db_file" ]; then
-                        if command -v python3 >/dev/null 2>&1; then
-                            python3 -c "import sqlite3
-con = sqlite3.connect('$db_file')
-con.cursor().execute('UPDATE global_configs SET web_port=? WHERE id=(SELECT id FROM global_configs LIMIT 1)', ($new_port,))
-con.commit()" 2>/dev/null
-                        elif command -v sqlite3 >/dev/null 2>&1; then
-                            sqlite3 "$db_file" "UPDATE global_configs SET web_port=$new_port WHERE id=(SELECT id FROM global_configs LIMIT 1);" 2>/dev/null
-                        fi
                     fi
                     if command -v ufw >/dev/null 2>&1; then
                         ufw allow "$new_port"/tcp >/dev/null 2>&1
@@ -932,7 +953,7 @@ con.commit()" 2>/dev/null
                         firewall-cmd --reload >/dev/null 2>&1
                     fi
                     systemctl daemon-reload
-                    systemctl restart "$SERVICE_NAME" >/dev/null 2>&1
+                    systemctl start "$SERVICE_NAME" >/dev/null 2>&1
                     echo -e "${GREEN}✅ Port updated to $new_port and service restarted!${NC}"
                     echo -e "New Console URL: ${CYAN}http://${pub_ip}:${new_port}/ui/${NC}"
                 else
@@ -942,20 +963,21 @@ con.commit()" 2>/dev/null
                 ;;
             4)
                 echo ""
-                read_tty "Reset username and password to admin / admin? [y/N]: " confirm_reset
+                read_tty "Reset username, password, and port to admin / admin / 10010? [y/N]: " confirm_reset
                 if [ "$confirm_reset" = "y" ] || [ "$confirm_reset" = "Y" ]; then
-                    if [ -n "$db_file" ] && [ -f "$db_file" ]; then
-                        if command -v python3 >/dev/null 2>&1; then
-                            python3 -c "import sqlite3
-con = sqlite3.connect('$db_file')
-con.cursor().execute('UPDATE global_configs SET admin_account=\"admin\", admin_password=\"admin\" WHERE id=(SELECT id FROM global_configs LIMIT 1)')
-con.commit()" 2>/dev/null
-                        elif command -v sqlite3 >/dev/null 2>&1; then
-                            sqlite3 "$db_file" "UPDATE global_configs SET admin_account='admin', admin_password='admin' WHERE id=(SELECT id FROM global_configs LIMIT 1);" 2>/dev/null
-                        fi
+                    _apply_db_update "defaults" "10010"
+                    if [ -f "/etc/systemd/system/${SERVICE_NAME}.service" ]; then
+                        sed -i "s/-api-port [0-9]*/-api-port 10010/g" "/etc/systemd/system/${SERVICE_NAME}.service"
                     fi
-                    systemctl restart "$SERVICE_NAME" >/dev/null 2>&1
-                    echo -e "${GREEN}✅ Successfully restored default credentials (admin / admin)!${NC}"
+                    if command -v ufw >/dev/null 2>&1; then
+                        ufw allow 10010/tcp >/dev/null 2>&1
+                    elif command -v firewall-cmd >/dev/null 2>&1; then
+                        firewall-cmd --zone=public --add-port=10010/tcp --permanent >/dev/null 2>&1
+                        firewall-cmd --reload >/dev/null 2>&1
+                    fi
+                    systemctl daemon-reload
+                    systemctl start "$SERVICE_NAME" >/dev/null 2>&1
+                    echo -e "${GREEN}✅ Successfully restored defaults (admin / admin / 10010)!${NC}"
                 else
                     echo "Cancelled."
                 fi
@@ -989,23 +1011,8 @@ con.commit()" 2>/dev/null
                 echo ""
                 read_tty "请输入新的管理员密码: " new_pass
                 if [ -n "$new_pass" ]; then
-                    if [ -n "$db_file" ] && [ -f "$db_file" ]; then
-                        if command -v python3 >/dev/null 2>&1; then
-                            python3 -c "import sqlite3, sys
-con = sqlite3.connect('$db_file')
-cur = con.cursor()
-r = cur.execute('SELECT id FROM global_configs LIMIT 1').fetchone()
-if r:
-    cur.execute('UPDATE global_configs SET admin_password=? WHERE id=?', (sys.argv[1], r[0]))
-else:
-    cur.execute('INSERT INTO global_configs (admin_account, admin_password, web_port, enable_logging) VALUES (?, ?, ?, ?)', ('admin', sys.argv[1], 10010, 1))
-con.commit()" "$new_pass" 2>/dev/null
-                        elif command -v sqlite3 >/dev/null 2>&1; then
-                            local esc_pass="${new_pass//\'/\'\'}"
-                            sqlite3 "$db_file" "UPDATE global_configs SET admin_password='$esc_pass' WHERE id=(SELECT id FROM global_configs LIMIT 1);" 2>/dev/null
-                        fi
-                    fi
-                    systemctl restart "$SERVICE_NAME" >/dev/null 2>&1
+                    _apply_db_update "admin_password" "$new_pass"
+                    systemctl start "$SERVICE_NAME" >/dev/null 2>&1
                     echo -e "${GREEN}✅ 管理员密码已成功修改为: ${new_pass}${NC}"
                     echo -e "${YELLOW}提示：服务已安全重载生效，任何之前的密码错误 IP 锁定已同时自动解除。${NC}"
                 else
@@ -1017,23 +1024,8 @@ con.commit()" "$new_pass" 2>/dev/null
                 echo ""
                 read_tty "请输入新的管理员账号: " new_acc
                 if [ -n "$new_acc" ]; then
-                    if [ -n "$db_file" ] && [ -f "$db_file" ]; then
-                        if command -v python3 >/dev/null 2>&1; then
-                            python3 -c "import sqlite3, sys
-con = sqlite3.connect('$db_file')
-cur = con.cursor()
-r = cur.execute('SELECT id FROM global_configs LIMIT 1').fetchone()
-if r:
-    cur.execute('UPDATE global_configs SET admin_account=? WHERE id=?', (sys.argv[1], r[0]))
-else:
-    cur.execute('INSERT INTO global_configs (admin_account, admin_password, web_port, enable_logging) VALUES (?, ?, ?, ?)', (sys.argv[1], 'admin', 10010, 1))
-con.commit()" "$new_acc" 2>/dev/null
-                        elif command -v sqlite3 >/dev/null 2>&1; then
-                            local esc_acc="${new_acc//\'/\'\'}"
-                            sqlite3 "$db_file" "UPDATE global_configs SET admin_account='$esc_acc' WHERE id=(SELECT id FROM global_configs LIMIT 1);" 2>/dev/null
-                        fi
-                    fi
-                    systemctl restart "$SERVICE_NAME" >/dev/null 2>&1
+                    _apply_db_update "admin_account" "$new_acc"
+                    systemctl start "$SERVICE_NAME" >/dev/null 2>&1
                     echo -e "${GREEN}✅ 管理员账号已成功修改为: ${new_acc}${NC}"
                 else
                     echo -e "${RED}输入为空，取消修改。${NC}"
@@ -1043,19 +1035,10 @@ con.commit()" "$new_acc" 2>/dev/null
             3)
                 echo ""
                 read_tty "请输入新的面板端口 (1-65535): " new_port
-                if [[ "$new_port" =~ ^[0-9]+$ ]] && [ "$new_port" -ge 1 ] && [ "$new_port" -le 65535 ]; then
+                if [[ "$new_port" =~ ^[0-9]+$ ]] && [ "$new_port" -ge 1 ] && [ "$new_port" -le 65535 ] && [ "$new_port" -ne 6060 ]; then
+                    _apply_db_update "web_port" "$new_port"
                     if [ -f "/etc/systemd/system/${SERVICE_NAME}.service" ]; then
                         sed -i "s/-api-port [0-9]*/-api-port $new_port/g" "/etc/systemd/system/${SERVICE_NAME}.service"
-                    fi
-                    if [ -n "$db_file" ] && [ -f "$db_file" ]; then
-                        if command -v python3 >/dev/null 2>&1; then
-                            python3 -c "import sqlite3
-con = sqlite3.connect('$db_file')
-con.cursor().execute('UPDATE global_configs SET web_port=? WHERE id=(SELECT id FROM global_configs LIMIT 1)', ($new_port,))
-con.commit()" 2>/dev/null
-                        elif command -v sqlite3 >/dev/null 2>&1; then
-                            sqlite3 "$db_file" "UPDATE global_configs SET web_port=$new_port WHERE id=(SELECT id FROM global_configs LIMIT 1);" 2>/dev/null
-                        fi
                     fi
                     if command -v ufw >/dev/null 2>&1; then
                         ufw allow "$new_port"/tcp >/dev/null 2>&1
@@ -1064,7 +1047,7 @@ con.commit()" 2>/dev/null
                         firewall-cmd --reload >/dev/null 2>&1
                     fi
                     systemctl daemon-reload
-                    systemctl restart "$SERVICE_NAME" >/dev/null 2>&1
+                    systemctl start "$SERVICE_NAME" >/dev/null 2>&1
                     echo -e "${GREEN}✅ 端口已更改为 $new_port 并重启服务！${NC}"
                     echo -e "新控制台地址: ${CYAN}http://${pub_ip}:${new_port}/ui/${NC}"
                 else
@@ -1074,20 +1057,21 @@ con.commit()" 2>/dev/null
                 ;;
             4)
                 echo ""
-                read_tty "确认要将账号、密码恢复为默认 (admin / admin) 吗？[y/N]: " confirm_reset
+                read_tty "确认要将账号、密码及面板端口恢复为默认 (admin / admin / 10010) 吗？[y/N]: " confirm_reset
                 if [ "$confirm_reset" = "y" ] || [ "$confirm_reset" = "Y" ]; then
-                    if [ -n "$db_file" ] && [ -f "$db_file" ]; then
-                        if command -v python3 >/dev/null 2>&1; then
-                            python3 -c "import sqlite3
-con = sqlite3.connect('$db_file')
-con.cursor().execute('UPDATE global_configs SET admin_account=\"admin\", admin_password=\"admin\" WHERE id=(SELECT id FROM global_configs LIMIT 1)')
-con.commit()" 2>/dev/null
-                        elif command -v sqlite3 >/dev/null 2>&1; then
-                            sqlite3 "$db_file" "UPDATE global_configs SET admin_account='admin', admin_password='admin' WHERE id=(SELECT id FROM global_configs LIMIT 1);" 2>/dev/null
-                        fi
+                    _apply_db_update "defaults" "10010"
+                    if [ -f "/etc/systemd/system/${SERVICE_NAME}.service" ]; then
+                        sed -i "s/-api-port [0-9]*/-api-port 10010/g" "/etc/systemd/system/${SERVICE_NAME}.service"
                     fi
-                    systemctl restart "$SERVICE_NAME" >/dev/null 2>&1
-                    echo -e "${GREEN}✅ 已成功恢复默认：账号 admin，密码 admin！${NC}"
+                    if command -v ufw >/dev/null 2>&1; then
+                        ufw allow 10010/tcp >/dev/null 2>&1
+                    elif command -v firewall-cmd >/dev/null 2>&1; then
+                        firewall-cmd --zone=public --add-port=10010/tcp --permanent >/dev/null 2>&1
+                        firewall-cmd --reload >/dev/null 2>&1
+                    fi
+                    systemctl daemon-reload
+                    systemctl start "$SERVICE_NAME" >/dev/null 2>&1
+                    echo -e "${GREEN}✅ 已成功恢复默认：账号 admin，密码 admin，端口 10010！${NC}"
                 else
                     echo "已取消。"
                 fi

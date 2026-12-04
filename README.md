@@ -6,27 +6,27 @@
   <h1>LinkProxy</h1>
 
   <p>
-    <strong>企业级高性能多币种 Stratum / EthProxy 网络分流与加密中转服务</strong>
+    <strong>浼佷笟绾ч珮鎬ц兘澶氬竵绉?Stratum / EthProxy 缃戠粶鍒嗘祦涓庡姞瀵嗕腑杞湇鍔?/strong>
   </p>
 
   <p>
-    万台高并发 · 零漏报转发 · 毫秒级防抖 · 混淆加密中转 · 深度硬件兼容 (BTC / LTC / KAS / ETC / PRL / QTC)
+    涓囧彴楂樺苟鍙?路 闆舵紡鎶ヨ浆鍙?路 姣绾ч槻鎶?路 娣锋穯鍔犲瘑涓浆 路 娣卞害纭欢鍏煎 (BTC / LTC / KAS / ETC / PRL / QTC)
   </p>
 
   <p align="center">
-    <strong>简体中文</strong>
-    ·
+    <strong>绠€浣撲腑鏂?/strong>
+    路
     <a href="README_EN.md">English</a>
-    ·
-    <a href="https://linkproxy-net.github.io/linkproxy/">在线手册 (中文)</a>
-    ·
+    路
+    <a href="https://linkproxy-net.github.io/linkproxy/">鍦ㄧ嚎鎵嬪唽 (涓枃)</a>
+    路
     <a href="https://linkproxy-net.github.io/linkproxy/#/en/">Online Manual (EN)</a>
-    ·
-    <a href="https://linkproxy-net.github.io/gpu-overclock-database/">⚡ 显卡超频数据库</a>
+    路
+    <a href="https://linkproxy-net.github.io/gpu-overclock-database/">鈿?鏄惧崱瓒呴鏁版嵁搴?/a>
   </p>
 
   <p>
-    <a href="https://github.com/linkproxy-net/linkproxy/releases/latest"><img src="https://img.shields.io/badge/Release-v2.2.157-blue.svg?style=flat-square" alt="Version"></a>
+    <a href="https://github.com/linkproxy-net/linkproxy/releases/latest"><img src="https://img.shields.io/badge/Release-v2.2.159-blue.svg?style=flat-square" alt="Version"></a>
     <a href="https://linkproxy-net.github.io/linkproxy/"><img src="https://img.shields.io/badge/Docs-%E5%AE%98%E6%96%B9%E5%9C%A8%E7%BA%BF%E6%89%8B%E5%86%8C-brightgreen.svg?style=flat-square" alt="Docs"></a>
     <img src="https://img.shields.io/badge/Protocol-Stratum%20%7C%20EthProxy-success.svg?style=flat-square" alt="Protocol">
     <img src="https://img.shields.io/badge/Platform-Linux%20%7C%20Windows-lightgrey.svg?style=flat-square" alt="Platform">
@@ -37,195 +37,162 @@
 
 ---
 
-## 🚀 系统架构与核心特性
-
-LinkProxy 针对 BTC、LTC、Kaspa、ETC、PRL、QTC 等主流 ASIC 算力芯片与 GPU/CPU 计算集群开发，深度对齐底层 Stratum 协议会话生命周期与硬件状态机，提供高并发网关服务、动态难度自适应、零算力损失平滑分流与 Web 可视化管理。
-
+## 馃殌 绯荤粺鏋舵瀯涓庢牳蹇冪壒鎬?
+LinkProxy 閽堝 BTC銆丩TC銆並aspa銆丒TC銆丳RL銆丵TC 绛変富娴?ASIC 绠楀姏鑺墖涓?GPU/CPU 璁＄畻闆嗙兢寮€鍙戯紝娣卞害瀵归綈搴曞眰 Stratum 鍗忚浼氳瘽鐢熷懡鍛ㄦ湡涓庣‖浠剁姸鎬佹満锛屾彁渚涢珮骞跺彂缃戝叧鏈嶅姟銆佸姩鎬侀毦搴﹁嚜閫傚簲銆侀浂绠楀姏鎹熷け骞虫粦鍒嗘祦涓?Web 鍙鍖栫鐞嗐€?
 <div align="center">
   <img src="images/architecture.svg" alt="LinkProxy Architecture" width="100%"/>
 </div>
 
-### 核心优势
+### 鏍稿績浼樺娍
 
-- **严格 1:1 Stratum 会话纪律**：拒绝粗暴的多矿机复用上游连接，彻底杜绝 Extranonce 碰撞、芯片寄存器溢出与矿池拒绝率激增。
-- **平滑切池无感分流**：基于逆向对齐的标准 10ms 步进同步机制，矿机在分流切换期间 **0 算力抖动、0 芯片重启、0 假死**。
-- **O(1) 预判式重复份额拦截**：集成滑动窗口去重过滤引擎，在本地毫秒级截获并过滤无效/重复份额，保护矿机免遭矿池拉黑。
-- **免配置加密中转隧道**：自带全景监控的双向控制信道与长连接管理引擎，支持客户端一键远程热重启与加密数据管道穿越。
-- **3 分钟优雅离线防抖**：矿池瞬断或网络波动时，3 分钟内重连无缝迁移累积有效份额与历史折线图，杜绝僵尸矿机与频繁误报警。
-- **端口参数一键深度克隆**：管理后台支持现有端口参数一键深拷贝，无需重复填写目标矿池、备用矿池与高级参数，秒级派生新端口。
-- **大客户免抽水白名单**：支持精确至子账户/钱包的 O(1) 免抽白名单分流。
+- **涓ユ牸 1:1 Stratum 浼氳瘽绾緥**锛氭嫆缁濈矖鏆寸殑澶氱熆鏈哄鐢ㄤ笂娓歌繛鎺ワ紝褰诲簳鏉滅粷 Extranonce 纰版挒銆佽姱鐗囧瘎瀛樺櫒婧㈠嚭涓庣熆姹犳嫆缁濈巼婵€澧炪€?- **骞虫粦鍒囨睜鏃犳劅鍒嗘祦**锛氬熀浜庨€嗗悜瀵归綈鐨勬爣鍑?10ms 姝ヨ繘鍚屾鏈哄埗锛岀熆鏈哄湪鍒嗘祦鍒囨崲鏈熼棿 **0 绠楀姏鎶栧姩銆? 鑺墖閲嶅惎銆? 鍋囨**銆?- **O(1) 棰勫垽寮忛噸澶嶄唤棰濇嫤鎴?*锛氶泦鎴愭粦鍔ㄧ獥鍙ｅ幓閲嶈繃婊ゅ紩鎿庯紝鍦ㄦ湰鍦版绉掔骇鎴幏骞惰繃婊ゆ棤鏁?閲嶅浠介锛屼繚鎶ょ熆鏈哄厤閬熆姹犳媺榛戙€?- **鍏嶉厤缃姞瀵嗕腑杞毀閬?*锛氳嚜甯﹀叏鏅洃鎺х殑鍙屽悜鎺у埗淇￠亾涓庨暱杩炴帴绠＄悊寮曟搸锛屾敮鎸佸鎴风涓€閿繙绋嬬儹閲嶅惎涓庡姞瀵嗘暟鎹閬撶┛瓒娿€?- **3 鍒嗛挓浼橀泤绂荤嚎闃叉姈**锛氱熆姹犵灛鏂垨缃戠粶娉㈠姩鏃讹紝3 鍒嗛挓鍐呴噸杩炴棤缂濊縼绉荤疮绉湁鏁堜唤棰濅笌鍘嗗彶鎶樼嚎鍥撅紝鏉滅粷鍍靛案鐭挎満涓庨绻佽鎶ヨ銆?- **绔彛鍙傛暟涓€閿繁搴﹀厠闅?*锛氱鐞嗗悗鍙版敮鎸佺幇鏈夌鍙ｅ弬鏁颁竴閿繁鎷疯礉锛屾棤闇€閲嶅濉啓鐩爣鐭挎睜銆佸鐢ㄧ熆姹犱笌楂樼骇鍙傛暟锛岀绾ф淳鐢熸柊绔彛銆?- **澶у鎴峰厤鎶芥按鐧藉悕鍗?*锛氭敮鎸佺簿纭嚦瀛愯处鎴?閽卞寘鐨?O(1) 鍏嶆娊鐧藉悕鍗曞垎娴併€?
+### 馃挕 涓轰粈涔堥€夋嫨 LinkProxy锛燂紙瀵规爣浼犵粺浠ｇ悊锛?
+閽堝浼犵粺鐭挎満涓浆杞欢鍦ㄥ疄鏈鸿繍缁翠腑鐨勫巻鍙茬‖浼わ紝LinkProxy 杩涜浜嗗簳灞傞噸鏋勶細
 
-### 💡 为什么选择 LinkProxy？（对标传统代理）
-
-针对传统矿机中转软件在实机运维中的历史硬伤，LinkProxy 进行了底层重构：
-
-| 对比维度 | 传统中转软件 (minerProxy / 早期代理) | LinkProxy 企业级网关 |
+| 瀵规瘮缁村害 | 浼犵粺涓浆杞欢 (minerProxy / 鏃╂湡浠ｇ悊) | LinkProxy 浼佷笟绾х綉鍏?|
 | :--- | :--- | :--- |
-| **会话复用** | 强行将多台矿机复用上游 Stratum 会话，易导致 Extranonce 碰撞与拒绝率飙升 | **严格 1:1 Stratum 独立会话**，每台矿机状态隔离，符合顶级矿池规范 |
-| **切池与芯片稳定性** | 切池时粗暴注入 `clean_jobs`，引发蚂蚁 S19/S21 算力板复位与保护重启 | **10ms 步进平滑同步**，对齐硬件状态机，**0 算力抖动、0 芯片重启** |
-| **重复份额过滤** | 本地无预判，原样转发至矿池，易导致矿池风控拉黑或显示无效份额 | **O(1) 滑动窗口拦截 (`RecentShareTracker`)**，本地毫秒级预判去重 |
-| **网络闪断防抖** | 矿池或本地网络秒级断开即判定离线并重置数据，控制台频繁报警 | **3 分钟优雅离线防抖缓存**，断线平滑重连，无缝保留累积份额与折线图 |
-| **跨国抗干扰** | 需额外安装第三方复杂代理，配置繁琐且易被运营商识别阻断 | **内置免配置双向加密隧道**，单文件客户端即开即用，抵抗 QoS 干扰 |
-| **费率公开透明** | 部分老牌代理暗扣阶梯抽水高达 1%~3% | **全网统一 0.2% 极低费率**，个人免费，100% 透明公开 |
-| **新算法与新币支持** | 仅支持传统老币，新币无法解析分流或算力折损 | 原生深度支持 **PRL (Pearlhash)**、**QTC (Quantus)**、**Kaspa** 等全系算法 |
+| **浼氳瘽澶嶇敤** | 寮鸿灏嗗鍙扮熆鏈哄鐢ㄤ笂娓?Stratum 浼氳瘽锛屾槗瀵艰嚧 Extranonce 纰版挒涓庢嫆缁濈巼椋欏崌 | **涓ユ牸 1:1 Stratum 鐙珛浼氳瘽**锛屾瘡鍙扮熆鏈虹姸鎬侀殧绂伙紝绗﹀悎椤剁骇鐭挎睜瑙勮寖 |
+| **鍒囨睜涓庤姱鐗囩ǔ瀹氭€?* | 鍒囨睜鏃剁矖鏆存敞鍏?`clean_jobs`锛屽紩鍙戣殏铓?S19/S21 绠楀姏鏉垮浣嶄笌淇濇姢閲嶅惎 | **10ms 姝ヨ繘骞虫粦鍚屾**锛屽榻愮‖浠剁姸鎬佹満锛?*0 绠楀姏鎶栧姩銆? 鑺墖閲嶅惎** |
+| **閲嶅浠介杩囨护** | 鏈湴鏃犻鍒わ紝鍘熸牱杞彂鑷崇熆姹狅紝鏄撳鑷寸熆姹犻鎺ф媺榛戞垨鏄剧ず鏃犳晥浠介 | **O(1) 婊戝姩绐楀彛鎷︽埅 (`RecentShareTracker`)**锛屾湰鍦版绉掔骇棰勫垽鍘婚噸 |
+| **缃戠粶闂柇闃叉姈** | 鐭挎睜鎴栨湰鍦扮綉缁滅绾ф柇寮€鍗冲垽瀹氱绾垮苟閲嶇疆鏁版嵁锛屾帶鍒跺彴棰戠箒鎶ヨ | **3 鍒嗛挓浼橀泤绂荤嚎闃叉姈缂撳瓨**锛屾柇绾垮钩婊戦噸杩烇紝鏃犵紳淇濈暀绱Н浠介涓庢姌绾垮浘 |
+| **璺ㄥ浗鎶楀共鎵?* | 闇€棰濆瀹夎绗笁鏂瑰鏉備唬鐞嗭紝閰嶇疆绻佺悙涓旀槗琚繍钀ュ晢璇嗗埆闃绘柇 | **鍐呯疆鍏嶉厤缃弻鍚戝姞瀵嗛毀閬?*锛屽崟鏂囦欢瀹㈡埛绔嵆寮€鍗崇敤锛屾姷鎶?QoS 骞叉壈 |
+| **璐圭巼鍏紑閫忔槑** | 閮ㄥ垎鑰佺墝浠ｇ悊鏆楁墸闃舵鎶芥按楂樿揪 1%~3% | **鍏ㄧ綉缁熶竴 0.2% 鏋佷綆璐圭巼**锛屼釜浜哄厤璐癸紝100% 閫忔槑鍏紑 |
+| **鏂扮畻娉曚笌鏂板竵鏀寔** | 浠呮敮鎸佷紶缁熻€佸竵锛屾柊甯佹棤娉曡В鏋愬垎娴佹垨绠楀姏鎶樻崯 | 鍘熺敓娣卞害鏀寔 **PRL (Pearlhash)**銆?*QTC (Quantus)**銆?*Kaspa** 绛夊叏绯荤畻娉?|
 
 ---
 
-## 📚 深度技术文档与运维手册
+## 馃摎 娣卞害鎶€鏈枃妗ｄ笌杩愮淮鎵嬪唽
 
-| 章节 | 文档说明 | 重点关注内容 |
+| 绔犺妭 | 鏂囨。璇存槑 | 閲嶇偣鍏虫敞鍐呭 |
 | :--- | :--- | :--- |
-| **[01. 快速上手指南](docs/01_quickstart.md)** | 安装部署与初始化 | 推荐硬件规格、Linux/Windows 部署、默认管理凭据 |
-| **[02. 高并发系统调优](docs/02_linux_tuning.md)** | 万台矿机高并发参数手册 | 解除句柄限制 (1048576)、TCP 网络栈调优、BBR 拥塞控制 |
-| **[03. 币种与矿池矩阵](docs/03_coins_and_pools.md)** | 15+ 种主流币种对接实践 | BTC/LTC/KAS/ETC/PRL/QTC 推荐端口与主备容灾模式 |
-| **[04. 安全防护与生产加固](docs/04_security_defense.md)** | 防御加固与加密隧道 | 后台防爆破、IP 白名单、加密中转隧道、大客户免抽白名单 |
-| **[05. 故障排查手册 (FAQ)](docs/05_faq_troubleshooting.md)** | 常见问题自检与排查 | 连不上排查、拒绝率偏高分析、管理员密码重置 |
+| **[01. 蹇€熶笂鎵嬫寚鍗梋(docs/01_quickstart.md)** | 瀹夎閮ㄧ讲涓庡垵濮嬪寲 | 鎺ㄨ崘纭欢瑙勬牸銆丩inux/Windows 閮ㄧ讲銆侀粯璁ょ鐞嗗嚟鎹?|
+| **[02. 楂樺苟鍙戠郴缁熻皟浼榏(docs/02_linux_tuning.md)** | 涓囧彴鐭挎満楂樺苟鍙戝弬鏁版墜鍐?| 瑙ｉ櫎鍙ユ焺闄愬埗 (1048576)銆乀CP 缃戠粶鏍堣皟浼樸€丅BR 鎷ュ鎺у埗 |
+| **[03. 甯佺涓庣熆姹犵煩闃礭(docs/03_coins_and_pools.md)** | 15+ 绉嶄富娴佸竵绉嶅鎺ュ疄璺?| BTC/LTC/KAS/ETC/PRL/QTC 鎺ㄨ崘绔彛涓庝富澶囧鐏炬ā寮?|
+| **[04. 瀹夊叏闃叉姢涓庣敓浜у姞鍥篯(docs/04_security_defense.md)** | 闃插尽鍔犲浐涓庡姞瀵嗛毀閬?| 鍚庡彴闃茬垎鐮淬€両P 鐧藉悕鍗曘€佸姞瀵嗕腑杞毀閬撱€佸ぇ瀹㈡埛鍏嶆娊鐧藉悕鍗?|
+| **[05. 鏁呴殰鎺掓煡鎵嬪唽 (FAQ)](docs/05_faq_troubleshooting.md)** | 甯歌闂鑷涓庢帓鏌?| 杩炰笉涓婃帓鏌ャ€佹嫆缁濈巼鍋忛珮鍒嗘瀽銆佺鐞嗗憳瀵嗙爜閲嶇疆 |
 
-> 📖 **官方在线完整手册**：[https://linkproxy-net.github.io/linkproxy/](https://linkproxy-net.github.io/linkproxy/)
+> 馃摉 **瀹樻柟鍦ㄧ嚎瀹屾暣鎵嬪唽**锛歔https://linkproxy-net.github.io/linkproxy/](https://linkproxy-net.github.io/linkproxy/)
 
 ---
 
-## 📦 极速安装与部署
+## 馃摝 鏋侀€熷畨瑁呬笌閮ㄧ讲
 
-### 1. Linux 一键安装（推荐，支持 Ubuntu / Debian / CentOS / Rocky）
-
-**国内服务器加速安装（自动探测最优节点）：**
+### 1. Linux 涓€閿畨瑁咃紙鎺ㄨ崘锛屾敮鎸?Ubuntu / Debian / CentOS / Rocky锛?
+**鍥藉唴鏈嶅姟鍣ㄥ姞閫熷畨瑁咃紙鑷姩鎺㈡祴鏈€浼樿妭鐐癸級锛?*
 ```bash
 curl -fsSL https://ghfast.top/https://github.com/linkproxy-net/linkproxy/releases/latest/download/install.sh | sudo bash
 ```
 
-**海外服务器 / 官方直连：**
+**娴峰鏈嶅姟鍣?/ 瀹樻柟鐩磋繛锛?*
 ```bash
 curl -fsSL https://github.com/linkproxy-net/linkproxy/releases/latest/download/install.sh | sudo bash
 ```
 
-安装完成后，在浏览器访问后台面板：
-* **控制台入口**：`http://您的服务器IP:10010/ui/`
-* **初始账号**：`admin`
-* **初始密码**：`admin`
-* **终端快捷指令**：任意终端输入 `linkproxy` 唤出交互式管理菜单。
-
+瀹夎瀹屾垚鍚庯紝鍦ㄦ祻瑙堝櫒璁块棶鍚庡彴闈㈡澘锛?* **鎺у埗鍙板叆鍙?*锛歚http://鎮ㄧ殑鏈嶅姟鍣↖P:10010/ui/`
+* **鍒濆璐﹀彿**锛歚admin`
+* **鍒濆瀵嗙爜**锛歚admin`
+* **缁堢蹇嵎鎸囦护**锛氫换鎰忕粓绔緭鍏?`linkproxy` 鍞ゅ嚭浜や簰寮忕鐞嗚彍鍗曘€?
 ### 2. International English Installation (Unified Installer)
 
 ```bash
 curl -fsSL https://github.com/linkproxy-net/linkproxy/releases/latest/download/install.sh | sudo ML_LANG=en bash
 ```
 
-### 3. Windows 64 位运行
-
-前往 [Releases 页面](https://github.com/linkproxy-net/linkproxy/releases/latest) 下载 `linkproxy-windows-amd64.zip`：
-1. 解压后双击 [windows/start.bat](windows/start.bat) 即可前台启动控制台。
-2. 生产环境建议右键管理员执行 [windows/install-service.bat](windows/install-service.bat)，一键注册为后台静默开机自启服务。
-
+### 3. Windows 64 浣嶈繍琛?
+鍓嶅線 [Releases 椤甸潰](https://github.com/linkproxy-net/linkproxy/releases/latest) 涓嬭浇 `linkproxy-windows-amd64.zip`锛?1. 瑙ｅ帇鍚庡弻鍑?[windows/start.bat](windows/start.bat) 鍗冲彲鍓嶅彴鍚姩鎺у埗鍙般€?2. 鐢熶骇鐜寤鸿鍙抽敭绠＄悊鍛樻墽琛?[windows/install-service.bat](windows/install-service.bat)锛屼竴閿敞鍐屼负鍚庡彴闈欓粯寮€鏈鸿嚜鍚湇鍔°€?
 ---
 
-## 🛠️ 仓库生态与实用工具导航
+## 馃洜锔?浠撳簱鐢熸€佷笌瀹炵敤宸ュ叿瀵艰埅
 
-* **运维脚本库 (`scripts/`)**：
-  * [scripts/sysctl-tune.sh](scripts/sysctl-tune.sh) —— 一键配置万台矿机高并发 Linux 内核网络栈与 BBR 拥塞控制
-  * [scripts/check-ports.sh](scripts/check-ports.sh) —— 本地与远程矿池端口连通性及延迟自检
-* **系统服务与运维 (`linux/`)**：
-  * [linux/linkproxy.service](linux/linkproxy.service) —— 标准生产级 Systemd 服务单元
-  * [linux/update.sh](linux/update.sh) —— 独立平滑热升级与失败自动回滚脚本
-* **Windows 支持套件 (`windows/`)**：
-  * [windows/start.bat](windows/start.bat) —— 前台带日志启动脚本
-  * [windows/install-service.bat](windows/install-service.bat) —— 计划任务后台自启安装工具
-  * [windows/uninstall-service.bat](windows/uninstall-service.bat) —— 后台服务一键卸载清理
-
+* **杩愮淮鑴氭湰搴?(`scripts/`)**锛?  * [scripts/sysctl-tune.sh](scripts/sysctl-tune.sh) 鈥斺€?涓€閿厤缃竾鍙扮熆鏈洪珮骞跺彂 Linux 鍐呮牳缃戠粶鏍堜笌 BBR 鎷ュ鎺у埗
+  * [scripts/check-ports.sh](scripts/check-ports.sh) 鈥斺€?鏈湴涓庤繙绋嬬熆姹犵鍙ｈ繛閫氭€у強寤惰繜鑷
+* **绯荤粺鏈嶅姟涓庤繍缁?(`linux/`)**锛?  * [linux/linkproxy.service](linux/linkproxy.service) 鈥斺€?鏍囧噯鐢熶骇绾?Systemd 鏈嶅姟鍗曞厓
+  * [linux/update.sh](linux/update.sh) 鈥斺€?鐙珛骞虫粦鐑崌绾т笌澶辫触鑷姩鍥炴粴鑴氭湰
+* **Windows 鏀寔濂椾欢 (`windows/`)**锛?  * [windows/start.bat](windows/start.bat) 鈥斺€?鍓嶅彴甯︽棩蹇楀惎鍔ㄨ剼鏈?  * [windows/install-service.bat](windows/install-service.bat) 鈥斺€?璁″垝浠诲姟鍚庡彴鑷惎瀹夎宸ュ叿
+  * [windows/uninstall-service.bat](windows/uninstall-service.bat) 鈥斺€?鍚庡彴鏈嶅姟涓€閿嵏杞芥竻鐞?
 ---
 
-## ⚡ 矿机硬件与主流固件全面兼容验证
-
-LinkProxy 针对主流硬件算力板状态机与第三方超频/降频固件进行了高强度实机长周期验证，无论是在线切池、平滑分流还是网络闪断恢复，均确保 **0 算力板复位、0 芯片重启、0 丢包**：
-
-| 分类 | 品牌 / 固件 / 内核 | 重点支持型号与兼容特性 |
+## 鈿?鐭挎満纭欢涓庝富娴佸浐浠跺叏闈㈠吋瀹归獙璇?
+LinkProxy 閽堝涓绘祦纭欢绠楀姏鏉跨姸鎬佹満涓庣涓夋柟瓒呴/闄嶉鍥轰欢杩涜浜嗛珮寮哄害瀹炴満闀垮懆鏈熼獙璇侊紝鏃犺鏄湪绾垮垏姹犮€佸钩婊戝垎娴佽繕鏄綉缁滈棯鏂仮澶嶏紝鍧囩‘淇?**0 绠楀姏鏉垮浣嶃€? 鑺墖閲嶅惎銆? 涓㈠寘**锛?
+| 鍒嗙被 | 鍝佺墝 / 鍥轰欢 / 鍐呮牳 | 閲嶇偣鏀寔鍨嬪彿涓庡吋瀹圭壒鎬?|
 | :--- | :--- | :--- |
-| **主流 ASIC 品牌** | **蚂蚁矿机 (Bitmain Antminer)** | • 支持 S21 / S21 XP / S21 Pro / S19 / S19 Pro / S19 XP / S19j Pro / T21 / T19<br>• 支持莱特/狗狗系列：L9 / L7 / L3+<br>• 支持 ETC/ETHW 专业机：E9 / E9 Pro (8字节 Nonce 严格对齐)<br>• 支持 Kaspa 系列：KS5 / KS5 Pro / KS3；Alephium 系列：AL3 |
-| | **神马矿机 (MicroBT Whatsminer)** | • 支持 M50 / M50S / M50S++ / M30S / M30S+ / M30S++ / M20S 全系水冷/风冷机型<br>• 针对神马底层握手协议时序优化，杜绝握手超时与假死 |
-| | **阿瓦隆矿机 (Canaan Avalon)** | • 支持 A1566 / A1466 / A1346 / A1246 系列<br>• 原生适配阿瓦隆严格的 `mining.authorize` 与下发难度时序编排 |
-| | **冰河矿机 (IceRiver)** | • 支持 KS5L / KS3M / KS3 / KS2 / KS1 / KS0 Pro / KS0 (Kaspa 全系列)<br>• 支持 AL0 / AL1 (Alephium 系列) 极速微块低延迟分流 |
-| | **茉莉 / 菠萝 / 芯动 / 金贝** | • **茉莉 (Jasminer)**：X16-Q / X16-P / X4 全系 Etchash 芯片高并发兼容<br>• **菠萝 (iPollo)**：V1 / V1 Mini 系列<br>• **芯动 (Innosilicon)**：A11 / A10 Pro / T3+ / T2T<br>• **金贝 (Goldshell)**：AL-BOX / KA-BOX / MINI-DOGE / E-XB |
-| **第三方超频与集群固件** | **Vnish Firmware** | • 全球矿场装机量最高的 S19/S21 第三方超频固件，支持自动调频与欠压保护<br>• 100% 兼容 Vnish 智能调频与温度监控通道，切池零断开 |
-| | **Braiins OS / Braiins OS+ (BOS)** | • 北美及欧洲大型机构标准开源固件，完美支持标准 Stratum V1 与快速响应 |
-| | **Hiveon ASIC Firmware** | • HiveOS 矿场集群专用固件，状态机完全对齐，支持批量集群下发与热平滑分流 |
-| | **MSKminer / Mara / LuxOS** | • 原生适配 MSKminer、Marathon (Mara) 及 LuxOS 等工业级固件的高频心跳与状态回传 |
-| | **官方原厂固件** | • 100% 兼容 Bitmain 官方最新原厂固件、Whatsminer 官方原厂固件与 Canaan 官方固件 |
-| **显卡 (GPU) 与 处理器 (CPU)** | **主流 GPU 算力内核** | • **SRBMiner-MULTI**：PRL (Pearlhash)、QTC (Quantus) 新币首发推荐内核<br>• **lolMiner / GMiner / T-Rex / TeamRedMiner / NBMiner / Rigel / BzMiner**：支持 ETC、RVN、Kaspa、ALPH、IRON 等全系显卡挖矿内核 |
-| | **CPU 算力内核** | • **XMRig**：Monero (XMR)、Zephyr (ZEPH)、QTC CPU 算力节点 100% 极速直连 |
+| **涓绘祦 ASIC 鍝佺墝** | **铓傝殎鐭挎満 (Bitmain Antminer)** | 鈥?鏀寔 S21 / S21 XP / S21 Pro / S19 / S19 Pro / S19 XP / S19j Pro / T21 / T19<br>鈥?鏀寔鑾辩壒/鐙楃嫍绯诲垪锛歀9 / L7 / L3+<br>鈥?鏀寔 ETC/ETHW 涓撲笟鏈猴細E9 / E9 Pro (8瀛楄妭 Nonce 涓ユ牸瀵归綈)<br>鈥?鏀寔 Kaspa 绯诲垪锛欿S5 / KS5 Pro / KS3锛汚lephium 绯诲垪锛欰L3 |
+| | **绁為┈鐭挎満 (MicroBT Whatsminer)** | 鈥?鏀寔 M50 / M50S / M50S++ / M30S / M30S+ / M30S++ / M20S 鍏ㄧ郴姘村喎/椋庡喎鏈哄瀷<br>鈥?閽堝绁為┈搴曞眰鎻℃墜鍗忚鏃跺簭浼樺寲锛屾潨缁濇彙鎵嬭秴鏃朵笌鍋囨 |
+| | **闃跨摝闅嗙熆鏈?(Canaan Avalon)** | 鈥?鏀寔 A1566 / A1466 / A1346 / A1246 绯诲垪<br>鈥?鍘熺敓閫傞厤闃跨摝闅嗕弗鏍肩殑 `mining.authorize` 涓庝笅鍙戦毦搴︽椂搴忕紪鎺?|
+| | **鍐版渤鐭挎満 (IceRiver)** | 鈥?鏀寔 KS5L / KS3M / KS3 / KS2 / KS1 / KS0 Pro / KS0 (Kaspa 鍏ㄧ郴鍒?<br>鈥?鏀寔 AL0 / AL1 (Alephium 绯诲垪) 鏋侀€熷井鍧椾綆寤惰繜鍒嗘祦 |
+| | **鑼夎帀 / 鑿犺悵 / 鑺姩 / 閲戣礉** | 鈥?**鑼夎帀 (Jasminer)**锛歑16-Q / X16-P / X4 鍏ㄧ郴 Etchash 鑺墖楂樺苟鍙戝吋瀹?br>鈥?**鑿犺悵 (iPollo)**锛歏1 / V1 Mini 绯诲垪<br>鈥?**鑺姩 (Innosilicon)**锛欰11 / A10 Pro / T3+ / T2T<br>鈥?**閲戣礉 (Goldshell)**锛欰L-BOX / KA-BOX / MINI-DOGE / E-XB |
+| **绗笁鏂硅秴棰戜笌闆嗙兢鍥轰欢** | **Vnish Firmware** | 鈥?鍏ㄧ悆鐭垮満瑁呮満閲忔渶楂樼殑 S19/S21 绗笁鏂硅秴棰戝浐浠讹紝鏀寔鑷姩璋冮涓庢瑺鍘嬩繚鎶?br>鈥?100% 鍏煎 Vnish 鏅鸿兘璋冮涓庢俯搴︾洃鎺ч€氶亾锛屽垏姹犻浂鏂紑 |
+| | **Braiins OS / Braiins OS+ (BOS)** | 鈥?鍖楃編鍙婃娲插ぇ鍨嬫満鏋勬爣鍑嗗紑婧愬浐浠讹紝瀹岀編鏀寔鏍囧噯 Stratum V1 涓庡揩閫熷搷搴?|
+| | **Hiveon ASIC Firmware** | 鈥?HiveOS 鐭垮満闆嗙兢涓撶敤鍥轰欢锛岀姸鎬佹満瀹屽叏瀵归綈锛屾敮鎸佹壒閲忛泦缇や笅鍙戜笌鐑钩婊戝垎娴?|
+| | **MSKminer / Mara / LuxOS** | 鈥?鍘熺敓閫傞厤 MSKminer銆丮arathon (Mara) 鍙?LuxOS 绛夊伐涓氱骇鍥轰欢鐨勯珮棰戝績璺充笌鐘舵€佸洖浼?|
+| | **瀹樻柟鍘熷巶鍥轰欢** | 鈥?100% 鍏煎 Bitmain 瀹樻柟鏈€鏂板師鍘傚浐浠躲€乄hatsminer 瀹樻柟鍘熷巶鍥轰欢涓?Canaan 瀹樻柟鍥轰欢 |
+| **鏄惧崱 (GPU) 涓?澶勭悊鍣?(CPU)** | **涓绘祦 GPU 绠楀姏鍐呮牳** | 鈥?**SRBMiner-MULTI**锛歅RL (Pearlhash)銆丵TC (Quantus) 鏂板竵棣栧彂鎺ㄨ崘鍐呮牳<br>鈥?**lolMiner / GMiner / T-Rex / TeamRedMiner / NBMiner / Rigel / BzMiner**锛氭敮鎸?ETC銆丷VN銆並aspa銆丄LPH銆両RON 绛夊叏绯绘樉鍗℃寲鐭垮唴鏍?|
+| | **CPU 绠楀姏鍐呮牳** | 鈥?**XMRig**锛歁onero (XMR)銆乑ephyr (ZEPH)銆丵TC CPU 绠楀姏鑺傜偣 100% 鏋侀€熺洿杩?|
 
 ---
 
-## 🌐 全主流矿池深度兼容与验证
+## 馃寪 鍏ㄤ富娴佺熆姹犳繁搴﹀吋瀹逛笌楠岃瘉
 
-LinkProxy 针对国内外顶级矿池的 Stratum 协议方言、VarDiff 动态难度下发与切块机制进行了全方位的实机长周期验证，全面保障 **0 漏报、0 丢包、0 算力抖动**：
-
-| 矿池分类 | 支持矿池与生态 | 兼容特性与深度优化 |
+LinkProxy 閽堝鍥藉唴澶栭《绾х熆姹犵殑 Stratum 鍗忚鏂硅█銆乂arDiff 鍔ㄦ€侀毦搴︿笅鍙戜笌鍒囧潡鏈哄埗杩涜浜嗗叏鏂逛綅鐨勫疄鏈洪暱鍛ㄦ湡楠岃瘉锛屽叏闈繚闅?**0 婕忔姤銆? 涓㈠寘銆? 绠楀姏鎶栧姩**锛?
+| 鐭挎睜鍒嗙被 | 鏀寔鐭挎睜涓庣敓鎬?| 鍏煎鐗规€т笌娣卞害浼樺寲 |
 | :--- | :--- | :--- |
-| **主流综合大池** | **鱼池 (F2Pool)**、**微比特 (ViaBTC)**、**蚂蚁矿池 (AntPool)**、**币安矿池 (Binance Pool)**、**币印 (Poolin)** | • **ViaBTC**：深度解决矿机授权前下发难度的时序竞争，出快块切块瞬态拒绝平滑为 Accept<br>• **F2Pool**： 严格校验，切池无感毫秒级同步，支持 Kaspa  动态降压<br>• **AntPool / Binance**：完美兼容观察者模式与多级子账户切分分流 |
-| **头矿与极速上新** | **Kryptex Pool**、**WoolyPooly**、**HeroMiners**、**2Miners**、**HummerPool (蜂鸟)** | • **Kryptex**：原生适配多区域高速接入点，极速跟进最新上线 PoW 币种<br>• **头矿矩阵**：首发支持 **PRL (Pearlhash)**、**QTC (Quantus)**、**Kaspa**、**ALPH** 等热门首发币<br>• **小币微缓冲**：为高频出块币种提供专用快速确认通道，拒绝率降低 80%+ |
-| **海外及机构专区** | **Foundry USA**、**EMCD**、**NiceHash**、**MiningPoolHub**、**Pool-X** | • **NiceHash**：严格对齐 Stratum/SSL 规范与 Extranonce Subscribe 扩展协议<br>• **跨国容灾**：支持高延迟跨境链路自适应 KeepAlive 与 BBR 拥塞控制 |
+| **涓绘祦缁煎悎澶ф睜** | **楸兼睜 (F2Pool)**銆?*寰瘮鐗?(ViaBTC)**銆?*铓傝殎鐭挎睜 (AntPool)**銆?*甯佸畨鐭挎睜 (Binance Pool)**銆?*甯佸嵃 (Poolin)** | 鈥?**ViaBTC**锛氭繁搴﹁В鍐崇熆鏈烘巿鏉冨墠涓嬪彂闅惧害鐨勬椂搴忕珵浜夛紝鍑哄揩鍧楀垏鍧楃灛鎬佹嫆缁濆钩婊戜负 Accept<br>鈥?**F2Pool**锛?涓ユ牸鏍￠獙锛屽垏姹犳棤鎰熸绉掔骇鍚屾锛屾敮鎸?Kaspa  鍔ㄦ€侀檷鍘?br>鈥?**AntPool / Binance**锛氬畬缇庡吋瀹硅瀵熻€呮ā寮忎笌澶氱骇瀛愯处鎴峰垏鍒嗗垎娴?|
+| **澶寸熆涓庢瀬閫熶笂鏂?* | **Kryptex Pool**銆?*WoolyPooly**銆?*HeroMiners**銆?*2Miners**銆?*HummerPool (铚傞笩)** | 鈥?**Kryptex**锛氬師鐢熼€傞厤澶氬尯鍩熼珮閫熸帴鍏ョ偣锛屾瀬閫熻窡杩涙渶鏂颁笂绾?PoW 甯佺<br>鈥?**澶寸熆鐭╅樀**锛氶鍙戞敮鎸?**PRL (Pearlhash)**銆?*QTC (Quantus)**銆?*Kaspa**銆?*ALPH** 绛夌儹闂ㄩ鍙戝竵<br>鈥?**灏忓竵寰紦鍐?*锛氫负楂橀鍑哄潡甯佺鎻愪緵涓撶敤蹇€熺‘璁ら€氶亾锛屾嫆缁濈巼闄嶄綆 80%+ |
+| **娴峰鍙婃満鏋勪笓鍖?* | **Foundry USA**銆?*EMCD**銆?*NiceHash**銆?*MiningPoolHub**銆?*Pool-X** | 鈥?**NiceHash**锛氫弗鏍煎榻?Stratum/SSL 瑙勮寖涓?Extranonce Subscribe 鎵╁睍鍗忚<br>鈥?**璺ㄥ浗瀹圭伨**锛氭敮鎸侀珮寤惰繜璺ㄥ閾捐矾鑷€傚簲 KeepAlive 涓?BBR 鎷ュ鎺у埗 |
 
 ---
 
-## ⛏️ 支持币种与算法
-
-| 分类 | 币种 | 协议类型 | 算法与特性 | 兼容设备 |
+## 鉀忥笍 鏀寔甯佺涓庣畻娉?
+| 鍒嗙被 | 甯佺 | 鍗忚绫诲瀷 | 绠楁硶涓庣壒鎬?| 鍏煎璁惧 |
 | :--- | :--- | :--- | :--- | :--- |
-| **热门 PoW 新币** | **PRL (珍珠币)** | Stratum (JSON-RPC) | Pearlhash (高并发流式分流，算力零衰减) | RedPearl / SRBMiner 算力节点 |
-| | **QTC (Quantus)** | Stratum | Poseidon2-Goldilocks (定制算法原生兼容) | Quantus GPU / CPU 算力节点 |
-| **SHA-256 (ASIC)** | **BTC / BCH** | Stratum V1 | SHA-256 (ASIC 深度优化，芯片级零抖动) | 蚂蚁 S19/S21、神马 M30/M50、阿瓦隆 |
-| | **BSV** | Stratum V1 | SHA-256 (大区块极速透传) | 全系列 SHA-256 矿机 |
-| | **FB (Fractal Bitcoin)** | Stratum V1 | SHA-256 (分形网络原生适配) | 蚂蚁 S19/S21、神马系列 |
-| | **QUAI-SHA256** | Stratum V1 | SHA-256 (Quai 矩阵原生支持) | SHA-256 ASIC 矿机 |
-| | **XEC (eCash) / DGB** | Stratum V1 | SHA-256 (多链与雪崩协议支持) | 全系列 SHA-256 矿机 |
-| **Scrypt & Kaspa** | **LTC** | Stratum V1 | Scrypt (含 DOGE/BELLS 联合挖矿) | 蚂蚁 L7/L9、金贝系列 |
-| | **QUAI-SCRYPT** | Stratum V1 | Scrypt (Quai 矩阵原生支持) | Scrypt ASIC 矿机 |
-| | **KAS (Kaspa)** | Stratum | kHeavyHash (超低延迟并行通道，高频微块优化) | 冰壳 KS3/KS5、蚂蚁 KS19 |
-| | **ZEC** | Stratum | Equihash (零知识证明 PoW 优化) | 蚂蚁 Z11/Z15 |
-| **Ethash / Etchash** | **ETC** | EthProxy / Stratum | Etchash (全系列显卡与专业 ASIC 兼容) | GPU 显卡矿机、茉莉/菠萝 ASIC |
-| | **ETHW / OCTA** | EthProxy / Stratum | Ethash (全系列显卡与专业 ASIC 兼容) | GPU 显卡矿机、主流 ASIC |
-| **显卡 (GPU) 矩阵** | **QUAI-KAWPOW / RVN** | Stratum | KawPow (显卡集群高并发分流) | NVIDIA / AMD 显卡集群 |
-| | **TARI-C29** | Stratum | Cuckaroo29 (高性能显卡计算支持) | 高显存 GPU 算力节点 |
-| | **IRON (Iron Fish)** | Stratum | FishHash (隐私计算显卡优化) | 全系列 GPU 矿机 |
-| | **XEL (Xelis)** | Stratum | XelisHash (抗 ASIC 算法深度适配) | 现代 GPU 显卡集群 |
-| | **ERG (Ergo)** | Stratum | Autolykos2 (显存友好型 GPU 优化) | 全系列 GPU 矿机 |
-| | **CFX (Conflux)** | Stratum | Octopus (树图共识高并发透传) | 全系列 GPU 矿机 |
-| | **NEXA** | Stratum | NexaPow (高扩展 GPU 计算支持) | NVIDIA / AMD 显卡集群 |
-| | **XNA / NEURAL** | Stratum | KawPow (显卡矩阵高并发分流) | 全系列 GPU 矿机 |
-| **其他专用 ASIC** | **ALPH (Alephium)** | Stratum | Blake3 (高并发微块极速通道) | 冰壳 AL0/AL1、蚂蚁 AL3 |
-| | **TARI-SHA3X** | Stratum | SHA3X (ASIC 硬件深度兼容) | Tari ASIC 算力硬件 |
-| **处理器 (CPU) 矩阵** | **XMR (Monero)** | Stratum | RandomX (CPU 隐私计算密集型优化) | AMD EPYC / Ryzen / Intel CPU |
-| | **ZEPH (Zephyr)** | Stratum | RandomX (多线程算力平衡优化) | 全系列 CPU 算力节点 |
-| | **TARI-RX** | Stratum | RandomX (处理器混合挖矿深度兼容) | 全系列 CPU 算力节点 |
-| **经典主流代币** | **SC / DASH / CKB / ALEO** | Stratum | Blake2b / X11 / Eaglesong / ZKP 证明分流 | 蚂蚁 D7/D9/K7、GPU 集群 |
-| **通用扩展** | **自定义代币** | 自适应 | 兼容主流 Stratum 变体与 JSON-RPC | 全系列矿机与算力软件 |
+| **鐑棬 PoW 鏂板竵** | **PRL (鐝嶇彔甯?** | Stratum (JSON-RPC) | Pearlhash (楂樺苟鍙戞祦寮忓垎娴侊紝绠楀姏闆惰“鍑? | RedPearl / SRBMiner 绠楀姏鑺傜偣 |
+| | **QTC (Quantus)** | Stratum | Poseidon2-Goldilocks (瀹氬埗绠楁硶鍘熺敓鍏煎) | Quantus GPU / CPU 绠楀姏鑺傜偣 |
+| **SHA-256 (ASIC)** | **BTC / BCH** | Stratum V1 | SHA-256 (ASIC 娣卞害浼樺寲锛岃姱鐗囩骇闆舵姈鍔? | 铓傝殎 S19/S21銆佺椹?M30/M50銆侀樋鐡﹂殕 |
+| | **BSV** | Stratum V1 | SHA-256 (澶у尯鍧楁瀬閫熼€忎紶) | 鍏ㄧ郴鍒?SHA-256 鐭挎満 |
+| | **FB (Fractal Bitcoin)** | Stratum V1 | SHA-256 (鍒嗗舰缃戠粶鍘熺敓閫傞厤) | 铓傝殎 S19/S21銆佺椹郴鍒?|
+| | **QUAI-SHA256** | Stratum V1 | SHA-256 (Quai 鐭╅樀鍘熺敓鏀寔) | SHA-256 ASIC 鐭挎満 |
+| | **XEC (eCash) / DGB** | Stratum V1 | SHA-256 (澶氶摼涓庨洩宕╁崗璁敮鎸? | 鍏ㄧ郴鍒?SHA-256 鐭挎満 |
+| **Scrypt & Kaspa** | **LTC** | Stratum V1 | Scrypt (鍚?DOGE/BELLS 鑱斿悎鎸栫熆) | 铓傝殎 L7/L9銆侀噾璐濈郴鍒?|
+| | **QUAI-SCRYPT** | Stratum V1 | Scrypt (Quai 鐭╅樀鍘熺敓鏀寔) | Scrypt ASIC 鐭挎満 |
+| | **KAS (Kaspa)** | Stratum | kHeavyHash (瓒呬綆寤惰繜骞惰閫氶亾锛岄珮棰戝井鍧椾紭鍖? | 鍐板３ KS3/KS5銆佽殏铓?KS19 |
+| | **ZEC** | Stratum | Equihash (闆剁煡璇嗚瘉鏄?PoW 浼樺寲) | 铓傝殎 Z11/Z15 |
+| **Ethash / Etchash** | **ETC** | EthProxy / Stratum | Etchash (鍏ㄧ郴鍒楁樉鍗′笌涓撲笟 ASIC 鍏煎) | GPU 鏄惧崱鐭挎満銆佽寜鑾?鑿犺悵 ASIC |
+| | **ETHW / OCTA** | EthProxy / Stratum | Ethash (鍏ㄧ郴鍒楁樉鍗′笌涓撲笟 ASIC 鍏煎) | GPU 鏄惧崱鐭挎満銆佷富娴?ASIC |
+| **鏄惧崱 (GPU) 鐭╅樀** | **QUAI-KAWPOW / RVN** | Stratum | KawPow (鏄惧崱闆嗙兢楂樺苟鍙戝垎娴? | NVIDIA / AMD 鏄惧崱闆嗙兢 |
+| | **TARI-C29** | Stratum | Cuckaroo29 (楂樻€ц兘鏄惧崱璁＄畻鏀寔) | 楂樻樉瀛?GPU 绠楀姏鑺傜偣 |
+| | **IRON (Iron Fish)** | Stratum | FishHash (闅愮璁＄畻鏄惧崱浼樺寲) | 鍏ㄧ郴鍒?GPU 鐭挎満 |
+| | **XEL (Xelis)** | Stratum | XelisHash (鎶?ASIC 绠楁硶娣卞害閫傞厤) | 鐜颁唬 GPU 鏄惧崱闆嗙兢 |
+| | **ERG (Ergo)** | Stratum | Autolykos2 (鏄惧瓨鍙嬪ソ鍨?GPU 浼樺寲) | 鍏ㄧ郴鍒?GPU 鐭挎満 |
+| | **CFX (Conflux)** | Stratum | Octopus (鏍戝浘鍏辫瘑楂樺苟鍙戦€忎紶) | 鍏ㄧ郴鍒?GPU 鐭挎満 |
+| | **NEXA** | Stratum | NexaPow (楂樻墿灞?GPU 璁＄畻鏀寔) | NVIDIA / AMD 鏄惧崱闆嗙兢 |
+| | **XNA / NEURAL** | Stratum | KawPow (鏄惧崱鐭╅樀楂樺苟鍙戝垎娴? | 鍏ㄧ郴鍒?GPU 鐭挎満 |
+| **鍏朵粬涓撶敤 ASIC** | **ALPH (Alephium)** | Stratum | Blake3 (楂樺苟鍙戝井鍧楁瀬閫熼€氶亾) | 鍐板３ AL0/AL1銆佽殏铓?AL3 |
+| | **TARI-SHA3X** | Stratum | SHA3X (ASIC 纭欢娣卞害鍏煎) | Tari ASIC 绠楀姏纭欢 |
+| **澶勭悊鍣?(CPU) 鐭╅樀** | **XMR (Monero)** | Stratum | RandomX (CPU 闅愮璁＄畻瀵嗛泦鍨嬩紭鍖? | AMD EPYC / Ryzen / Intel CPU |
+| | **ZEPH (Zephyr)** | Stratum | RandomX (澶氱嚎绋嬬畻鍔涘钩琛′紭鍖? | 鍏ㄧ郴鍒?CPU 绠楀姏鑺傜偣 |
+| | **TARI-RX** | Stratum | RandomX (澶勭悊鍣ㄦ贩鍚堟寲鐭挎繁搴﹀吋瀹? | 鍏ㄧ郴鍒?CPU 绠楀姏鑺傜偣 |
+| **缁忓吀涓绘祦浠ｅ竵** | **SC / DASH / CKB / ALEO** | Stratum | Blake2b / X11 / Eaglesong / ZKP 璇佹槑鍒嗘祦 | 铓傝殎 D7/D9/K7銆丟PU 闆嗙兢 |
+| **閫氱敤鎵╁睍** | **鑷畾涔変唬甯?* | 鑷€傚簲 | 鍏煎涓绘祦 Stratum 鍙樹綋涓?JSON-RPC | 鍏ㄧ郴鍒楃熆鏈轰笌绠楀姏杞欢 |
 
 ---
 
-## 🛠️ 生态配套工具
-
-* 🌐 **[显卡挖矿超频参数速查面板 (GPU Overclock Database)](https://linkproxy-net.github.io/gpu-overclock-database/)**
-  * **币种与型号速查**：汇集主流显卡与币种（PRL / QTC / RVN / ETC / IRON / XEL 等）最佳超频预设。
-  * **多平台参数换算**：自动换算 Windows 小飞机 (Afterburner) 显存偏移量（防止驱动挂起），一键生成并复制内核 `--cclock / --mclock / --pl` 启动参数。
-  * **静态数据维护**：支持跨平台算力调优参数快速检索与离线导出。
-
+## 馃洜锔?鐢熸€侀厤濂楀伐鍏?
+* 馃寪 **[鏄惧崱鎸栫熆瓒呴鍙傛暟閫熸煡闈㈡澘 (GPU Overclock Database)](https://linkproxy-net.github.io/gpu-overclock-database/)**
+  * **甯佺涓庡瀷鍙烽€熸煡**锛氭眹闆嗕富娴佹樉鍗′笌甯佺锛圥RL / QTC / RVN / ETC / IRON / XEL 绛夛級鏈€浣宠秴棰戦璁俱€?  * **澶氬钩鍙板弬鏁版崲绠?*锛氳嚜鍔ㄦ崲绠?Windows 灏忛鏈?(Afterburner) 鏄惧瓨鍋忕Щ閲忥紙闃叉椹卞姩鎸傝捣锛夛紝涓€閿敓鎴愬苟澶嶅埗鍐呮牳 `--cclock / --mclock / --pl` 鍚姩鍙傛暟銆?  * **闈欐€佹暟鎹淮鎶?*锛氭敮鎸佽法骞冲彴绠楀姏璋冧紭鍙傛暟蹇€熸绱笌绂荤嚎瀵煎嚭銆?
 ---
 
-## 🔒 商业级费率标准
-
-* **所有币种**：0.2%
-* **个人用户**：0%
-* 承诺：全网公开透明，绝无任何隐蔽暗扣或恶性阶梯收费。
-
+## 馃敀 鍟嗕笟绾ц垂鐜囨爣鍑?
+* **鎵€鏈夊竵绉?*锛?.2%
+* **涓汉鐢ㄦ埛**锛?%
+* 鎵胯锛氬叏缃戝叕寮€閫忔槑锛岀粷鏃犱换浣曢殣钄芥殫鎵ｆ垨鎭舵€ч樁姊敹璐广€?
 ---
 
-## 💬 交流与社区支持
+## 馃挰 浜ゆ祦涓庣ぞ鍖烘敮鎸?
+* **Telegram 瀹樻柟浜ゆ祦缇?*锛歔鐐瑰嚮鍔犲叆 Telegram 缇ょ粍](https://t.me/+fKG-u6OEDexlMDIx)
+* **瀹樻柟鍦ㄧ嚎鎵嬪唽**锛歔https://linkproxy-net.github.io/linkproxy/](https://linkproxy-net.github.io/linkproxy/)
 
-* **Telegram 官方交流群**：[点击加入 Telegram 群组](https://t.me/+fKG-u6OEDexlMDIx)
-* **官方在线手册**：[https://linkproxy-net.github.io/linkproxy/](https://linkproxy-net.github.io/linkproxy/)
-
-* 点击链接加入群聊【珍珠币prl/kas/asic】：https://qm.qq.com/q/RXC3uypUs0
+* 鐐瑰嚮閾炬帴鍔犲叆缇よ亰銆愮弽鐝犲竵prl/kas/asic銆戯細https://qm.qq.com/q/RXC3uypUs0
 <div align="center">
-  <img width="280" alt="加群二维码" src="https://github.com/user-attachments/assets/d5be5fbb-641f-467a-aeee-7ea5bd564411" />
-  <p>扫一扫二维码，加入群聊</p>
+  <img width="280" alt="鍔犵兢浜岀淮鐮? src="https://github.com/user-attachments/assets/d5be5fbb-641f-467a-aeee-7ea5bd564411" />
+  <p>鎵竴鎵簩缁寸爜锛屽姞鍏ョ兢鑱?/p>
 </div>
