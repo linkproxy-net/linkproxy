@@ -106,7 +106,7 @@ curl -fsSL https://github.com/linkproxy-net/linkproxy/releases/latest/download/i
 ### 2. International English Installation (Unified Installer)
 
 ```bash
-curl -fsSL https://github.com/linkproxy-net/linkproxy/releases/latest/download/install.sh | sudo ML_LANG=en bash
+curl -fsSL https://github.com/linkproxy-net/linkproxy/releases/latest/download/install.sh | sudo LP_LANG=en bash
 ```
 
 ### 3. Windows 64 位运行

@@ -171,15 +171,10 @@ get_latest_release_tag() {
 }
 
 # Detect active working directory if already installed
-LEGACY_DIR=""
 if [ -f "/etc/systemd/system/${SERVICE_NAME}.service" ]; then
     _custom_wd=$(grep -oP 'WorkingDirectory=\K.*' "/etc/systemd/system/${SERVICE_NAME}.service" 2>/dev/null | tr -d '\r')
     [ -n "$_custom_wd" ] && [ -d "$_custom_wd" ] && WORK_DIR="$_custom_wd"
-elif [ -f "/etc/systemd/system/minerlink-proxy.service" ]; then
-    _custom_lwd=$(grep -oP 'WorkingDirectory=\K.*' "/etc/systemd/system/minerlink-proxy.service" 2>/dev/null | tr -d '\r')
-    [ -n "$_custom_lwd" ] && [ -d "$_custom_lwd" ] && LEGACY_DIR="$_custom_lwd"
 fi
-[ -z "$LEGACY_DIR" ] && [ -d "/root/MinerLink-Proxy" ] && LEGACY_DIR="/root/MinerLink-Proxy"
 
 # Colors
 RED='\033[0;31m'
@@ -369,23 +364,21 @@ install_cli_shortcut() {
     fi
     if [ -f "/usr/local/bin/linkproxy" ]; then
         ln -sf /usr/local/bin/linkproxy /usr/bin/linkproxy 2>/dev/null
-        ln -sf /usr/local/bin/linkproxy /usr/local/bin/minerlink 2>/dev/null
-        ln -sf /usr/local/bin/linkproxy /usr/bin/minerlink 2>/dev/null
     fi
 }
 install_cli_shortcut 0
 
 select_language() {
-    if [ -z "$ML_LANG" ]; then
+    if [ -z "$LP_LANG" ]; then
         echo -e "${CYAN}Please select language / 请选择语言：${NC}"
         echo "1. English"
         echo "2. 中文"
         read_tty "Enter choice [1-2] (default 2): " lang_choice
         lang_choice=${lang_choice:-2}
         if [ "$lang_choice" = "1" ]; then
-            ML_LANG="en"
+            LP_LANG="en"
         else
-            ML_LANG="zh"
+            LP_LANG="zh"
         fi
     fi
 }
@@ -393,20 +386,20 @@ select_language() {
 get_status_text() {
     if [ -f "$WORK_DIR/$BINARY_NAME" ]; then
         if systemctl is-active --quiet "$SERVICE_NAME" 2>/dev/null; then
-            if [ "$ML_LANG" = "en" ]; then
+            if [ "$LP_LANG" = "en" ]; then
                 echo -e "${GREEN}<< Proxy Installed (Running) >>${NC}"
             else
                 echo -e "${GREEN}<< 代理已安装 (运行中) >>${NC}"
             fi
         else
-            if [ "$ML_LANG" = "en" ]; then
+            if [ "$LP_LANG" = "en" ]; then
                 echo -e "${YELLOW}<< Proxy Installed (Stopped) >>${NC}"
             else
                 echo -e "${YELLOW}<< 代理已安装 (已停止) >>${NC}"
             fi
         fi
     else
-        if [ "$ML_LANG" = "en" ]; then
+        if [ "$LP_LANG" = "en" ]; then
             echo -e "${RED}<< Proxy Not Installed >>${NC}"
         else
             echo -e "${RED}<< 代理未安装 >>${NC}"
@@ -490,12 +483,12 @@ show_menu() {
 
     echo -e "          ${BOLD}${status_banner}${NC}"
     echo ""
-    if [ "$ML_LANG" = "en" ]; then
+    if [ "$LP_LANG" = "en" ]; then
         echo -e "${YELLOW}Notice: Remove any conflicting proxy software on the same ports before installation.${NC}"
         echo -e "Route: ${CYAN}${ACTIVE_ROUTE_NAME}${NC}"
         echo -e "Script Version: ${CYAN}${SCRIPT_VERSION}${NC}"
         echo -e "Software Version: ${CYAN}$(get_software_version)${NC}"
-        echo -e "Shortcut command: ${GREEN}linkproxy${NC} (or minerlink)"
+        echo -e "Shortcut command: ${GREEN}linkproxy${NC}"
         echo ""
         echo -e "${CYAN}0.${NC} Exit"
         echo -e "${CYAN}1.${NC} Install"
@@ -517,7 +510,7 @@ show_menu() {
         echo -e "线路：${CYAN}${ACTIVE_ROUTE_NAME}${NC}"
         echo -e "脚本版本：${CYAN}${SCRIPT_VERSION}${NC}"
         echo -e "软件版本：${CYAN}$(get_software_version)${NC}"
-        echo -e "终端快捷管理指令：${GREEN}linkproxy${NC}（兼容 minerlink）"
+        echo -e "终端快捷管理指令：${GREEN}linkproxy${NC}"
         echo ""
         echo -e "${CYAN}0.${NC} 退出"
         echo -e "${CYAN}1.${NC} 安装"
@@ -538,7 +531,7 @@ show_menu() {
 }
 
 pause() {
-    if [ "$ML_LANG" = "en" ]; then
+    if [ "$LP_LANG" = "en" ]; then
         read_tty "Press Enter to return to main menu..." dummy
     else
         read_tty "按回车键返回主菜单..." dummy
@@ -614,7 +607,7 @@ install_proxy() {
     fi
 
     echo -e "${BOLD}${GREEN}==============================================${NC}"
-    if [ "$ML_LANG" = "en" ]; then
+    if [ "$LP_LANG" = "en" ]; then
         echo -e "${BOLD}  LinkProxy Installation${NC}"
     else
         echo -e "${BOLD}  LinkProxy 一键安装${NC}"
@@ -622,7 +615,7 @@ install_proxy() {
     echo -e "${BOLD}${GREEN}==============================================${NC}"
 
     local current_port="10010"
-    if [ "$ML_LANG" = "en" ]; then
+    if [ "$LP_LANG" = "en" ]; then
         read_tty "Please enter Web Console port (leave empty for random high port, or e.g. 10010): " input_port
     else
         read_tty "请输入后台管理面板端口 (直接回车将自动随机生成安全端口，或输入如 10010): " input_port
@@ -726,57 +719,6 @@ update_proxy() {
 
     echo -e "${CYAN}正在检查并更新 LinkProxy 到最新版本 (${SOFTWARE_VERSION})...${NC}"
     if [ ! -f "$WORK_DIR/$BINARY_NAME" ]; then
-        if [ -n "$LEGACY_DIR" ] && [ -f "$LEGACY_DIR/MinerLink-Proxy-linux-amd64" ]; then
-            echo -e "${YELLOW}-> 检测到历史版本目录: ${LEGACY_DIR}，正在平滑迁移...${NC}"
-            mkdir -p "$WORK_DIR"
-            cd "$WORK_DIR" || exit 1
-            if download_with_fallback linkproxy-linux-amd64-new.tar.gz "$dl_url" "$expected_sha"; then
-                systemctl stop minerlink-proxy >/dev/null 2>&1 || true
-                systemctl disable minerlink-proxy >/dev/null 2>&1 || true
-                mkdir -p "$WORK_DIR/data"
-                if [ -f "$LEGACY_DIR/data/proxy.db" ]; then
-                    cp -af "$LEGACY_DIR/data/proxy.db" "$WORK_DIR/data/proxy.db"
-                elif [ -f "$LEGACY_DIR/miner_proxy.db" ]; then
-                    cp -af "$LEGACY_DIR/miner_proxy.db" "$WORK_DIR/data/proxy.db"
-                fi
-                tar --no-same-owner -zxf linkproxy-linux-amd64-new.tar.gz
-                chmod 0755 "$BINARY_NAME"
-                rm -f linkproxy-linux-amd64-new.tar.gz
-                local old_port="10010"
-                if [ -f "/etc/systemd/system/minerlink-proxy.service" ]; then
-                    _op=$(grep -oP -- '-api-port\s+\K[0-9]+' "/etc/systemd/system/minerlink-proxy.service" 2>/dev/null | head -n1)
-                    [ -n "$_op" ] && old_port="$_op"
-                fi
-                cat > "/etc/systemd/system/${SERVICE_NAME}.service" << EOF
-[Unit]
-Description=LinkProxy High Performance Gateway
-After=network.target
-
-[Service]
-Type=simple
-User=root
-WorkingDirectory=$WORK_DIR
-ExecStart=$WORK_DIR/$BINARY_NAME -api-port $old_port
-Restart=always
-RestartSec=3
-LimitNOFILE=1048576
-
-[Install]
-WantedBy=multi-user.target
-EOF
-                systemctl daemon-reload
-                systemctl enable "$SERVICE_NAME" >/dev/null 2>&1
-                systemctl start "$SERVICE_NAME" >/dev/null 2>&1
-                install_cli_shortcut 1
-                echo -e "${GREEN}历史配置已无损迁移并启动最新版本！${NC}"
-                pause
-                return 0
-            else
-                echo -e "${RED}下载或校验更新包失败，请检查网络！${NC}"
-                pause
-                return 1
-            fi
-        fi
         echo -e "${RED}尚未检测到已安装的代理，请先执行安装 [1]！${NC}"
         pause
         return 1
@@ -817,7 +759,7 @@ EOF
 uninstall_proxy() {
     clear
     local confirm
-    if [ "$ML_LANG" = "en" ]; then
+    if [ "$LP_LANG" = "en" ]; then
         read_tty "Are you sure you want to uninstall LinkProxy? [y/N]: " confirm
     else
         read_tty "确定要卸载 LinkProxy 代理吗？[y/N]: " confirm
@@ -834,7 +776,7 @@ uninstall_proxy() {
     systemctl daemon-reload
 
     local del_data
-    if [ "$ML_LANG" = "en" ]; then
+    if [ "$LP_LANG" = "en" ]; then
         read_tty "Delete all configuration and database files ($WORK_DIR)? [y/N]: " del_data
     else
         read_tty "是否同时删除所有配置与数据库文件 ($WORK_DIR)？[y/N]: " del_data
@@ -848,7 +790,7 @@ uninstall_proxy() {
         fi
     fi
 
-    rm -f /usr/local/bin/linkproxy /usr/bin/linkproxy /usr/local/bin/minerlink /usr/bin/minerlink 2>/dev/null
+    rm -f /usr/local/bin/linkproxy /usr/bin/linkproxy 2>/dev/null
     echo -e "${GREEN}卸载完成。${NC}"
     pause
 }
@@ -1077,7 +1019,7 @@ clean_logs() {
 
 switch_route() {
     clear
-    if [ "$ML_LANG" = "en" ]; then
+    if [ "$LP_LANG" = "en" ]; then
         echo -e "${BOLD}${CYAN}========== Switch Download Route ==========${NC}"
         echo -e "Current Route: ${GREEN}${ACTIVE_ROUTE_NAME}${NC}"
         echo -e "Custom Mirror: ${CYAN}${CUSTOM_MIRROR:-Not Set}${NC}"

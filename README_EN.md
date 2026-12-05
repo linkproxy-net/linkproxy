@@ -78,7 +78,7 @@ LinkProxy is an enterprise-grade PoW mining gateway engineered for large-scale m
 Run the following command to download, install, and register systemd auto-start service:
 
 ```bash
-curl -fsSL https://github.com/linkproxy-net/linkproxy/releases/latest/download/install.sh | sudo ML_LANG=en bash
+curl -fsSL https://github.com/linkproxy-net/linkproxy/releases/latest/download/install.sh | sudo LP_LANG=en bash
 ```
 
 After installation:
