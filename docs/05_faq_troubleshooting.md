@@ -27,29 +27,28 @@
 
 ---
 
-### Q3: 忘记了 Web 控制台的管理员密码如何重置？
+### Q3: 忘记了 Web 控制台的管理员密码或被 IP 白名单拦截如何恢复？
 
-LinkProxy 的账户信息保存在本地 SQLite 数据库中，可通过以下两种方式重置：
+LinkProxy 的管理员密码采用 `bcrypt` 单向加盐哈希保存在本地 `data/proxy.db` 数据库中，可通过以下两种方式安全重置：
 
 **方式一：使用终端快捷管理菜单（推荐）**
 ```bash
 # 执行终端快捷指令
 linkproxy
-# 选择菜单选项 [9] 重置面板端口与登录状态
+# 选择菜单选项 [9] 查看或重置管理员密码 / 面板端口 / 关闭 IP 白名单
 ```
 
-**方式二：通过 SQLite 直接重置为默认 admin/admin**
+**方式二：使用命令行维护参数直接重置**
 ```bash
 # 停止代理服务
 sudo systemctl stop linkproxy
 
-# 重置管理员账密为 admin / admin
-sqlite3 /root/linkproxy/data/proxy.db "UPDATE global_configs SET admin_account='admin', admin_password='admin';"
+# 重置管理员密码（自动以 bcrypt 加密写入），如需同时关闭 IP 白名单可追加 -disable-whitelist
+sudo /root/linkproxy/linkproxy-linux-amd64 -workdir /root/linkproxy -reset-password "您的新强密码" -disable-whitelist
 
 # 重新启动服务
 sudo systemctl start linkproxy
 ```
-重新登录后台后，请立即进入系统设置更新密码。
 
 ---
 

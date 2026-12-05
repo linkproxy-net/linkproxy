@@ -22,31 +22,34 @@ test_tcp() {
         if nc -z -w 3 "$host" "$port" 2>/dev/null; then
             end_time=$(date +%s%N)
             elapsed_ms=$(( (end_time - start_time) / 1000000 ))
-            echo -e "[✓ 成功] $host:$port 连通正常 | 握手延迟: ${elapsed_ms} ms"
+            echo -e "[成功] $host:$port 连通正常 | 握手延迟: ${elapsed_ms} ms"
             return 0
         fi
-    else
+    elif command -v timeout >/dev/null 2>&1; then
         start_time=$(date +%s%N)
-        if (echo > /dev/tcp/"$host"/"$port") >/dev/null 2>&1; then
+        if timeout 3 bash -c "exec 3<>/dev/tcp/${host}/${port}" >/dev/null 2>&1; then
             end_time=$(date +%s%N)
             elapsed_ms=$(( (end_time - start_time) / 1000000 ))
-            echo -e "[✓ 成功] $host:$port 连通正常 | 握手延迟: ${elapsed_ms} ms"
+            echo -e "[成功] $host:$port 连通正常 | 握手延迟: ${elapsed_ms} ms"
             return 0
         fi
     fi
 
-    echo -e "[✗ 失败] 无法连通 $host:$port (请检查防火墙、安全组或服务状态)"
+    echo -e "[失败] 无法连通 $host:$port (请检查防火墙、安全组或服务状态)"
     return 1
 }
 
 if [[ "$TARGET" =~ ^[0-9]+$ ]]; then
     echo "检测本机监听端口: $TARGET ..."
     test_tcp "127.0.0.1" "$TARGET"
-elif [[ "$TARGET" =~ : ]]; then
-    HOST=$(echo "$TARGET" | cut -d':' -f1)
-    PORT=$(echo "$TARGET" | cut -d':' -f2)
+elif [[ "$TARGET" == *:* ]]; then
+    HOST="${TARGET%:*}"
+    HOST="${HOST#[}"
+    HOST="${HOST%]}"
+    PORT="${TARGET##*:}"
     echo "检测远程目标: $HOST:$PORT ..."
     test_tcp "$HOST" "$PORT"
 else
     echo "未知格式。请输入端口号 (如 8888) 或目标地址 (如 btc.f2pool.com:1315)"
+    exit 1
 fi

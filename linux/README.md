@@ -33,7 +33,7 @@ journalctl -u linkproxy -n 100
 ## 目录说明
 
 * 程序安装路径：`/root/linkproxy/`
-* 主配置文件 / 数据库：`/root/linkproxy/data.db`
+* 主配置文件 / 数据库：`/root/linkproxy/data/proxy.db`
 * 备份归档路径：`/root/linkproxy/backup/`
 * 服务配置文件：`/etc/systemd/system/linkproxy.service`
 * 终端快捷指令：`/usr/local/bin/linkproxy`（终端直接输入 `linkproxy` 唤出交互式管理菜单）

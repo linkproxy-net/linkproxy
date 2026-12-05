@@ -10,8 +10,7 @@ BINARY_NAME="linkproxy-linux-amd64"
 GITHUB_REPO="linkproxy-net/linkproxy"
 RAW_LATEST_URL="https://github.com/${GITHUB_REPO}/releases/latest"
 RAW_INSTALL_SH_URL="https://github.com/${GITHUB_REPO}/releases/latest/download/install.sh"
-DOWNLOAD_URL="https://github.com/${GITHUB_REPO}/releases/latest/download/linkproxy-linux-amd64.tar.gz"
-SCRIPT_VERSION="6.3.1"
+SCRIPT_VERSION="6.4.0"
 
 ROUTE_CONF_FILE="/etc/default/linkproxy_route"
 CUSTOM_MIRROR="${LINKPROXY_MIRROR:-}"
@@ -38,6 +37,7 @@ load_route_config() {
 
 save_route_config() {
     mkdir -p /etc/default 2>/dev/null || true
+    umask 077
     cat > "$ROUTE_CONF_FILE" << EOF
 ROUTE_MODE=$ROUTE_MODE
 CUSTOM_MIRROR=$CUSTOM_MIRROR
@@ -96,18 +96,21 @@ probe_fastest_route() {
     if [ -n "$CUSTOM_MIRROR" ]; then
         ( probe_url_fast "${CUSTOM_MIRROR}/install.sh" && echo "ok" > "$tmp_dir/custom" ) &
     fi
+    ( probe_url_fast "$RAW_LATEST_URL" && echo "ok" > "$tmp_dir/direct" ) &
     local idx=0
     for prefix in "${MIRROR_PREFIXES[@]}"; do
         ( probe_url_fast "${prefix}${RAW_LATEST_URL}" && echo "$prefix" > "$tmp_dir/mirror_${idx}" ) &
         idx=$((idx + 1))
     done
-    ( probe_url_fast "$RAW_LATEST_URL" && echo "ok" > "$tmp_dir/direct" ) &
 
     wait
 
     if [ -f "$tmp_dir/custom" ]; then
         ACTIVE_MIRROR_PREFIX="custom"
         ACTIVE_ROUTE_NAME="自建高速源 (${CUSTOM_MIRROR})"
+    elif [ -f "$tmp_dir/direct" ]; then
+        ACTIVE_MIRROR_PREFIX=""
+        ACTIVE_ROUTE_NAME="GitHub 官方直连"
     elif [ -f "$tmp_dir/mirror_0" ]; then
         ACTIVE_MIRROR_PREFIX="https://ghfast.top/"
         ACTIVE_ROUTE_NAME="国内加速 (ghfast.top)"
@@ -117,9 +120,6 @@ probe_fastest_route() {
     elif [ -f "$tmp_dir/mirror_2" ]; then
         ACTIVE_MIRROR_PREFIX="https://ghproxy.net/"
         ACTIVE_ROUTE_NAME="国内加速 (ghproxy.net)"
-    elif [ -f "$tmp_dir/direct" ]; then
-        ACTIVE_MIRROR_PREFIX=""
-        ACTIVE_ROUTE_NAME="GitHub 官方直连"
     else
         ACTIVE_MIRROR_PREFIX="https://ghfast.top/"
         ACTIVE_ROUTE_NAME="国内加速回退 (ghfast.top)"
@@ -128,7 +128,7 @@ probe_fastest_route() {
     rm -rf "$tmp_dir" 2>/dev/null
 }
 
-# 动态探测最新 Release 标签：优先自建高速源 latest.json，其次并发竞速命中的加速线路，最后回退直连
+# 动态探测最新 Release 标签：优先受信任自建源与官方 GitHub 直连，不可达时再回退加速镜像
 get_latest_release_tag() {
     local tag=""
     if [ -n "$CUSTOM_MIRROR" ] && command -v curl >/dev/null 2>&1; then
@@ -144,7 +144,7 @@ get_latest_release_tag() {
         fi
     fi
 
-    local candidates=()
+    local candidates=("${RAW_LATEST_URL}")
     if [ -n "$ACTIVE_MIRROR_PREFIX" ] && [ "$ACTIVE_MIRROR_PREFIX" != "custom" ]; then
         candidates+=("${ACTIVE_MIRROR_PREFIX}${RAW_LATEST_URL}")
     fi
@@ -152,9 +152,9 @@ get_latest_release_tag() {
         [ "${prefix}" = "${ACTIVE_MIRROR_PREFIX}" ] && continue
         candidates+=("${prefix}${RAW_LATEST_URL}")
     done
-    candidates+=("${RAW_LATEST_URL}")
 
     for u in "${candidates[@]}"; do
+        tag=""
         if command -v curl >/dev/null 2>&1; then
             tag=$(curl -sI --connect-timeout 2 --max-time 4 "$u" 2>/dev/null | grep -i '^location:' | sed 's/.*tag\///' | tr -d '\r\n' | cut -d'?' -f1)
         fi
@@ -167,16 +167,16 @@ get_latest_release_tag() {
         fi
     done
 
-    echo "v2.2.159"
+    echo "v2.2.160"
 }
 
 # Detect active working directory if already installed
 LEGACY_DIR=""
 if [ -f "/etc/systemd/system/${SERVICE_NAME}.service" ]; then
-    _custom_wd=$(grep -oP '(?<=WorkingDirectory=).*' "/etc/systemd/system/${SERVICE_NAME}.service" 2>/dev/null)
+    _custom_wd=$(grep -oP 'WorkingDirectory=\K.*' "/etc/systemd/system/${SERVICE_NAME}.service" 2>/dev/null | tr -d '\r')
     [ -n "$_custom_wd" ] && [ -d "$_custom_wd" ] && WORK_DIR="$_custom_wd"
 elif [ -f "/etc/systemd/system/minerlink-proxy.service" ]; then
-    _custom_lwd=$(grep -oP '(?<=WorkingDirectory=).*' "/etc/systemd/system/minerlink-proxy.service" 2>/dev/null)
+    _custom_lwd=$(grep -oP 'WorkingDirectory=\K.*' "/etc/systemd/system/minerlink-proxy.service" 2>/dev/null | tr -d '\r')
     [ -n "$_custom_lwd" ] && [ -d "$_custom_lwd" ] && LEGACY_DIR="$_custom_lwd"
 fi
 [ -z "$LEGACY_DIR" ] && [ -d "/root/MinerLink-Proxy" ] && LEGACY_DIR="/root/MinerLink-Proxy"
@@ -189,16 +189,17 @@ CYAN='\033[0;36m'
 BOLD='\033[1m'
 NC='\033[0m'
 
-# Safe TTY reader for curl | bash execution
+# Safe TTY reader with EOF guard (prevents infinite CPU loop in non-interactive shells)
 read_tty() {
     local prompt="$1"
     local var_name="$2"
     if [ -t 0 ]; then
-        read -r -p "$prompt" "$var_name"
-    elif [ -e /dev/tty ]; then
-        read -r -p "$prompt" "$var_name" < /dev/tty
+        read -r -p "$prompt" "$var_name" || exit 0
+    elif [ -r /dev/tty ]; then
+        read -r -p "$prompt" "$var_name" < /dev/tty || exit 0
     else
-        read -r -p "$prompt" "$var_name"
+        echo -e "${RED}[Error] Non-interactive environment without TTY detected. Exiting.${NC}"
+        exit 1
     fi
 }
 
@@ -209,12 +210,84 @@ check_root() {
     fi
 }
 
+check_arch() {
+    local arch
+    arch=$(uname -m 2>/dev/null || echo "unknown")
+    case "$arch" in
+        x86_64|amd64)
+            return 0
+            ;;
+        *)
+            echo -e "${RED}[错误 / Error] 当前发行包仅支持 Linux x86_64/amd64 架构 (检测到: ${arch})${NC}"
+            return 1
+            ;;
+    esac
+}
+
+is_safe_workdir() {
+    local dir="$1"
+    case "$dir" in
+        ""|"/"|"/root"|"/etc"|"/usr"|"/usr/local"|"/var"|"/bin"|"/sbin"|"/opt"|"/home"|"/tmp")
+            return 1
+            ;;
+        /*)
+            return 0
+            ;;
+        *)
+            return 1
+            ;;
+    esac
+}
+
 check_root
+
+fetch_expected_sha256() {
+    local tag="$1"
+    local asset_name="$2"
+    local sums_body=""
+    local sum_urls=()
+
+    if [ -n "$CUSTOM_MIRROR" ]; then
+        sum_urls+=("${CUSTOM_MIRROR}/SHA256SUMS")
+    fi
+    local gh_sums="https://github.com/${GITHUB_REPO}/releases/download/${tag}/SHA256SUMS"
+    sum_urls+=("${gh_sums}")
+    for prefix in "${MIRROR_PREFIXES[@]}"; do
+        sum_urls+=("${prefix}${gh_sums}")
+    done
+
+    for u in "${sum_urls[@]}"; do
+        if command -v curl >/dev/null 2>&1; then
+            sums_body=$(curl -fsSL --connect-timeout 2 --max-time 4 "$u" 2>/dev/null || true)
+        elif command -v wget >/dev/null 2>&1; then
+            sums_body=$(wget -q --timeout=4 --tries=1 -O - "$u" 2>/dev/null || true)
+        fi
+        if [ -n "$sums_body" ]; then
+            local matched
+            matched=$(echo "$sums_body" | awk -v target="$asset_name" '$2 == target || $2 == ("*" target) { print tolower($1); exit }')
+            if [[ "$matched" =~ ^[0-9a-f]{64}$ ]]; then
+                echo "$matched"
+                return 0
+            fi
+        fi
+    done
+    return 1
+}
 
 validate_downloaded_file() {
     local file_path="$1"
     local raw_url="$2"
+    local expected_sha="$3"
     [ -s "$file_path" ] || return 1
+
+    if [ -n "$expected_sha" ] && command -v sha256sum >/dev/null 2>&1; then
+        local actual_sha
+        actual_sha=$(sha256sum "$file_path" 2>/dev/null | awk '{print tolower($1)}')
+        if [ "$actual_sha" != "$expected_sha" ]; then
+            return 1
+        fi
+    fi
+
     case "$raw_url" in
         *.tar.gz|*.tgz)
             tar -ztf "$file_path" >/dev/null 2>&1
@@ -233,6 +306,7 @@ validate_downloaded_file() {
 download_with_fallback() {
     local out_file="$1"
     local raw_url="$2"
+    local expected_sha="${3:-}"
     local asset_name
     asset_name=$(basename -- "$raw_url")
 
@@ -259,13 +333,13 @@ download_with_fallback() {
     for u in "${urls[@]}"; do
         rm -f "$out_file"
         if command -v curl >/dev/null 2>&1; then
-            if curl -fsSL --connect-timeout 3 --max-time 60 -o "$out_file" "$u" 2>/dev/null && validate_downloaded_file "$out_file" "$raw_url"; then
+            if curl -fsSL --connect-timeout 3 --max-time 90 -o "$out_file" "$u" 2>/dev/null && validate_downloaded_file "$out_file" "$raw_url" "$expected_sha"; then
                 return 0
             fi
         fi
         rm -f "$out_file"
         if command -v wget >/dev/null 2>&1; then
-            if wget -q --timeout=8 --tries=1 -O "$out_file" "$u" 2>/dev/null && validate_downloaded_file "$out_file" "$raw_url"; then
+            if wget -q --timeout=10 --tries=1 -O "$out_file" "$u" 2>/dev/null && validate_downloaded_file "$out_file" "$raw_url" "$expected_sha"; then
                 return 0
             fi
         fi
@@ -276,30 +350,31 @@ download_with_fallback() {
 
 probe_fastest_route
 SOFTWARE_VERSION="$(get_latest_release_tag)"
+DOWNLOAD_URL="https://github.com/${GITHUB_REPO}/releases/download/${SOFTWARE_VERSION}/linkproxy-linux-amd64.tar.gz"
 
-# Setup convenient shortcut 'minerlink'
-setup_shortcut() {
-    if [ ! -f "/usr/local/bin/linkproxy" ] || [ "$0" != "/usr/local/bin/linkproxy" ]; then
-        if [ -f "$0" ] && [ "$(basename -- "$0")" = "install.sh" ]; then
-            cp -f "$0" /usr/local/bin/linkproxy 2>/dev/null && chmod +x /usr/local/bin/linkproxy 2>/dev/null
+# Register CLI shortcut ONLY if missing (never silently self-overwrite on routine menu launches)
+install_cli_shortcut() {
+    local force_refresh="${1:-0}"
+    if [ ! -f "/usr/local/bin/linkproxy" ] || [ "$force_refresh" = "1" ]; then
+        if [ -f "$0" ] && grep -q "LinkProxy Management" "$0" 2>/dev/null; then
+            cp -f "$0" /usr/local/bin/linkproxy 2>/dev/null && chmod 0755 /usr/local/bin/linkproxy 2>/dev/null
         else
             local tmp_sc="/tmp/.linkproxy_install_$$.sh"
             if download_with_fallback "$tmp_sc" "$RAW_INSTALL_SH_URL"; then
-                mv -f "$tmp_sc" /usr/local/bin/linkproxy 2>/dev/null && chmod +x /usr/local/bin/linkproxy 2>/dev/null
+                mv -f "$tmp_sc" /usr/local/bin/linkproxy 2>/dev/null && chmod 0755 /usr/local/bin/linkproxy 2>/dev/null
             else
                 rm -f "$tmp_sc"
             fi
         fi
-        if [ -f "/usr/local/bin/linkproxy" ]; then
-            ln -sf /usr/local/bin/linkproxy /usr/bin/linkproxy 2>/dev/null
-            ln -sf /usr/local/bin/linkproxy /usr/local/bin/minerlink 2>/dev/null
-            ln -sf /usr/local/bin/linkproxy /usr/bin/minerlink 2>/dev/null
-        fi
+    fi
+    if [ -f "/usr/local/bin/linkproxy" ]; then
+        ln -sf /usr/local/bin/linkproxy /usr/bin/linkproxy 2>/dev/null
+        ln -sf /usr/local/bin/linkproxy /usr/local/bin/minerlink 2>/dev/null
+        ln -sf /usr/local/bin/linkproxy /usr/bin/minerlink 2>/dev/null
     fi
 }
-setup_shortcut
+install_cli_shortcut 0
 
-# Language Selection
 select_language() {
     if [ -z "$ML_LANG" ]; then
         echo -e "${CYAN}Please select language / 请选择语言：${NC}"
@@ -341,8 +416,26 @@ get_status_text() {
 
 get_web_port() {
     local port=""
-    if [ -f "/etc/systemd/system/${SERVICE_NAME}.service" ]; then
-        port=$(grep -oP '(?<=-api-port )[0-9]+' "/etc/systemd/system/${SERVICE_NAME}.service" 2>/dev/null)
+    local db_file="$WORK_DIR/data/proxy.db"
+    if [ -f "$db_file" ]; then
+        if command -v python3 >/dev/null 2>&1; then
+            port=$(python3 -c "import sqlite3, sys
+try:
+    c = sqlite3.connect(sys.argv[1])
+    r = c.cursor().execute('SELECT web_port FROM global_configs LIMIT 1').fetchone()
+    if r and r[0] and int(r[0]) > 0:
+        print(int(r[0]))
+except Exception:
+    pass" "$db_file" 2>/dev/null | tr -d '\r\n')
+        elif command -v sqlite3 >/dev/null 2>&1; then
+            port=$(sqlite3 "$db_file" "SELECT web_port FROM global_configs LIMIT 1;" 2>/dev/null | tr -d '\r\n')
+        fi
+    fi
+    if ! [[ "$port" =~ ^[0-9]+$ ]] || [ "$port" -le 0 ]; then
+        port=""
+        if [ -f "/etc/systemd/system/${SERVICE_NAME}.service" ]; then
+            port=$(grep -oP -- '-api-port\s+\K[0-9]+' "/etc/systemd/system/${SERVICE_NAME}.service" 2>/dev/null | head -n1)
+        fi
     fi
     echo "${port:-10010}"
 }
@@ -352,7 +445,7 @@ get_public_ip() {
     local ipv4_re='^([0-9]{1,3}\.){3}[0-9]{1,3}$'
 
     if command -v curl >/dev/null 2>&1; then
-        for svc in "http://4.ipw.cn" "http://api.ipify.org" "http://ifconfig.me" "http://ip.sb"; do
+        for svc in "https://4.ipw.cn" "https://api.ipify.org" "https://ifconfig.me"; do
             ip=$(curl -4 -fsS --connect-timeout 2 --max-time 3 "$svc" 2>/dev/null | tr -d '[:space:]')
             if [[ "$ip" =~ $ipv4_re ]]; then
                 echo "$ip"
@@ -367,17 +460,7 @@ get_public_ip() {
         return
     fi
 
-    # Pure IPv6-only fallback: bracket address so http://[ipv6]:port/ui/ is valid
     local ip6=""
-    if command -v curl >/dev/null 2>&1; then
-        for svc6 in "http://6.ipw.cn" "http://ifconfig.me"; do
-            ip6=$(curl -6 -fsS --connect-timeout 2 --max-time 3 "$svc6" 2>/dev/null | tr -d '[:space:]')
-            if [[ "$ip6" == *:* ]] && [[ "$ip6" != *"<"* ]]; then
-                echo "[$ip6]"
-                return
-            fi
-        done
-    fi
     ip6=$(hostname -I 2>/dev/null | tr ' ' '\n' | grep ':' | grep -vi '^fe80:' | head -n1)
     if [[ "$ip6" == *:* ]]; then
         echo "[$ip6]"
@@ -404,18 +487,15 @@ show_menu() {
     clear
     local status_banner
     status_banner=$(get_status_text)
-    
+
     echo -e "          ${BOLD}${status_banner}${NC}"
     echo ""
     if [ "$ML_LANG" = "en" ]; then
-        echo -e "${YELLOW}Notice: If you previously installed other proxy software, please completely remove them to avoid port conflicts and hashrate impact.${NC}"
-        echo -e "Script Management Interface ready (Recommended: Debian / Ubuntu / CentOS)"
+        echo -e "${YELLOW}Notice: Remove any conflicting proxy software on the same ports before installation.${NC}"
         echo -e "Route: ${CYAN}${ACTIVE_ROUTE_NAME}${NC}"
         echo -e "Script Version: ${CYAN}${SCRIPT_VERSION}${NC}"
         echo -e "Software Version: ${CYAN}$(get_software_version)${NC}"
-        echo -e "Linux Max Connections automatically optimized to 1,048,576"
-        echo -e "Auto-start service on boot configured"
-        echo -e "Web Admin Port configured upon install. Shortcut command: ${GREEN}linkproxy${NC} (or minerlink)"
+        echo -e "Shortcut command: ${GREEN}linkproxy${NC} (or minerlink)"
         echo ""
         echo -e "${CYAN}0.${NC} Exit"
         echo -e "${CYAN}1.${NC} Install"
@@ -426,21 +506,18 @@ show_menu() {
         echo -e "${CYAN}6.${NC} Check Linux Max Connections"
         echo -e "${CYAN}7.${NC} Modify Linux Max Connections to 1,048,576"
         echo -e "${CYAN}8.${NC} Enable Auto-Start on Boot"
-        echo -e "${CYAN}9.${NC} View or Reset Admin Password & Web Port"
+        echo -e "${CYAN}9.${NC} View or Reset Admin Credentials / Port / IP Whitelist"
         echo -e "${CYAN}10.${NC} View Running Status & Configuration"
         echo -e "${CYAN}11.${NC} Clear Logs & Cache"
         echo -e "${CYAN}12.${NC} Switch Download Route (Auto / China Mirror / Direct / Custom)"
         echo ""
         read_tty "Please enter choice [0-12]: " choice
     else
-        echo -e "${YELLOW}如果您之前安装其它代理软件，请彻底停止卸载，避免端口冲突与算力影响${NC}"
-        echo -e "脚本管理界面安装完成 (推荐使用 Debian / Ubuntu / CentOS 系统)"
+        echo -e "${YELLOW}提示：如曾安装其他同端口代理程序，请先停止或卸载以避免端口冲突${NC}"
         echo -e "线路：${CYAN}${ACTIVE_ROUTE_NAME}${NC}"
         echo -e "脚本版本：${CYAN}${SCRIPT_VERSION}${NC}"
         echo -e "软件版本：${CYAN}$(get_software_version)${NC}"
-        echo -e "安装过程中已将 Linux 最大连接数默认修改为 1048576 (需服务器重启彻底生效)"
-        echo -e "安装过程中已设置开机自启"
-        echo -e "浏览器默认端口为自定义端口（默认 10010）。后续随时在终端输入 ${GREEN}linkproxy${NC} 唤出本菜单"
+        echo -e "终端快捷管理指令：${GREEN}linkproxy${NC}（兼容 minerlink）"
         echo ""
         echo -e "${CYAN}0.${NC} 退出"
         echo -e "${CYAN}1.${NC} 安装"
@@ -449,11 +526,11 @@ show_menu() {
         echo -e "${CYAN}4.${NC} 启动"
         echo -e "${CYAN}5.${NC} 停止"
         echo -e "${CYAN}6.${NC} 检查 Linux 最大连接数"
-        echo -e "${CYAN}7.${NC} 修改 Linux 最大连接数为 1048576 (需要服务器重启)"
+        echo -e "${CYAN}7.${NC} 修改 Linux 最大连接数为 1048576"
         echo -e "${CYAN}8.${NC} 手动设置开机自启"
-        echo -e "${CYAN}9.${NC} 查看或重置管理员密码与管理端口"
+        echo -e "${CYAN}9.${NC} 查看或重置管理员密码 / 面板端口 / 关闭 IP 白名单"
         echo -e "${CYAN}10.${NC} 查看运行状态与配置"
-        echo -e "${CYAN}11.${NC} 删除错误与运行日志"
+        echo -e "${CYAN}11.${NC} 清理代理运行日志"
         echo -e "${CYAN}12.${NC} 切换下载线路 (自动测速 / 国内加速 / 官方直连 / 自定义加速源)"
         echo ""
         read_tty "请输入选择 [0-12]: " choice
@@ -469,30 +546,28 @@ pause() {
 }
 
 optimize_system() {
-    echo -e "${CYAN}[1/4] 同步系统时间...${NC}"
+    echo -e "${CYAN}[1/3] 安装基础工具与同步时间服务...${NC}"
     if command -v apt-get >/dev/null 2>&1; then
         apt-get update -y >/dev/null 2>&1
-        apt-get install -y unzip wget curl chrony tzdata >/dev/null 2>&1
-        systemctl enable chrony >/dev/null 2>&1
-        systemctl restart chrony >/dev/null 2>&1
+        apt-get install -y unzip wget curl chrony ca-certificates >/dev/null 2>&1
+        systemctl enable chrony >/dev/null 2>&1 || true
+        systemctl restart chrony >/dev/null 2>&1 || true
     elif command -v yum >/dev/null 2>&1; then
-        yum install -y unzip wget curl chrony tzdata >/dev/null 2>&1
-        systemctl enable chronyd >/dev/null 2>&1
-        systemctl restart chronyd >/dev/null 2>&1
+        yum install -y unzip wget curl chrony ca-certificates >/dev/null 2>&1
+        systemctl enable chronyd >/dev/null 2>&1 || true
+        systemctl restart chronyd >/dev/null 2>&1 || true
     fi
-    timedatectl set-timezone Asia/Shanghai >/dev/null 2>&1
     if command -v chronyc >/dev/null 2>&1; then
-        chronyc -a makestep >/dev/null 2>&1
+        chronyc -a makestep >/dev/null 2>&1 || true
     fi
 
-    echo -e "${CYAN}[2/4] 开启 Google BBR 拥塞控制...${NC}"
-    sed -i '/net.core.default_qdisc/d' /etc/sysctl.conf 2>/dev/null
-    sed -i '/net.ipv4.tcp_congestion_control/d' /etc/sysctl.conf 2>/dev/null
+    echo -e "${CYAN}[2/3] 开启 Google BBR 拥塞控制...${NC}"
+    sed -i '/net.core.default_qdisc/d' /etc/sysctl.conf 2>/dev/null || true
+    sed -i '/net.ipv4.tcp_congestion_control/d' /etc/sysctl.conf 2>/dev/null || true
     echo "net.core.default_qdisc=fq" >> /etc/sysctl.conf
     echo "net.ipv4.tcp_congestion_control=bbr" >> /etc/sysctl.conf
-    sysctl -p >/dev/null 2>&1
 
-    echo -e "${CYAN}[3/4] 调优 Linux 百万级连接数并发 (1,048,576)...${NC}"
+    echo -e "${CYAN}[3/3] 调优 Linux 百万级连接数并发 (1,048,576)...${NC}"
     if grep -q '# ==== End LinkProxy Tuning ====' /etc/sysctl.conf 2>/dev/null; then
         sed -i '/# ==== LinkProxy Tuning ====/,/# ==== End LinkProxy Tuning ====/d' /etc/sysctl.conf 2>/dev/null || true
     else
@@ -504,12 +579,12 @@ optimize_system() {
 fs.file-max = 1048576
 net.core.somaxconn = 65535
 net.ipv4.tcp_tw_reuse = 1
-net.ipv4.ip_local_port_range = 10000 65000
+net.ipv4.ip_local_port_range = 32768 65535
 net.ipv4.tcp_max_syn_backlog = 65535
 net.ipv4.tcp_fin_timeout = 15
 # ==== End LinkProxy Tuning ====
 EOF
-    sysctl -p >/dev/null 2>&1
+    sysctl -p >/dev/null 2>&1 || true
 
     if grep -q '# ==== End LinkProxy Limits ====' /etc/security/limits.conf 2>/dev/null; then
         sed -i '/# ==== LinkProxy Limits ====/,/# ==== End LinkProxy Limits ====/d' /etc/security/limits.conf 2>/dev/null || true
@@ -527,13 +602,17 @@ root hard nofile 1048576
 EOF
 
     if [ -f "/etc/systemd/system.conf" ]; then
-        sed -i 's/#DefaultLimitNOFILE=.*/DefaultLimitNOFILE=1048576/g' /etc/systemd/system.conf
-        sed -i 's/DefaultLimitNOFILE=.*/DefaultLimitNOFILE=1048576/g' /etc/systemd/system.conf
+        sed -i 's/^#*DefaultLimitNOFILE=.*/DefaultLimitNOFILE=1048576/g' /etc/systemd/system.conf
     fi
 }
 
 install_proxy() {
     clear
+    if ! check_arch; then
+        pause
+        return 1
+    fi
+
     echo -e "${BOLD}${GREEN}==============================================${NC}"
     if [ "$ML_LANG" = "en" ]; then
         echo -e "${BOLD}  LinkProxy Installation${NC}"
@@ -544,39 +623,41 @@ install_proxy() {
 
     local current_port="10010"
     if [ "$ML_LANG" = "en" ]; then
-        read_tty "Please enter Web Console port (default 10010): " input_port
+        read_tty "Please enter Web Console port (leave empty for random high port, or e.g. 10010): " input_port
     else
-        read_tty "请输入后台管理面板端口 (默认 10010): " input_port
+        read_tty "请输入后台管理面板端口 (直接回车将自动随机生成安全端口，或输入如 10010): " input_port
     fi
-    current_port=${input_port:-10010}
-    if ! [[ "$current_port" =~ ^[0-9]+$ ]] || [ "$current_port" -lt 1 ] || [ "$current_port" -gt 65535 ] || [ "$current_port" -eq 6060 ]; then
-        echo -e "${YELLOW}[提示] 端口输入无效或与内部诊断端口冲突，已自动回退为默认端口 10010${NC}"
-        current_port="10010"
+
+    local port_flag=""
+    if [ -n "$input_port" ]; then
+        if [[ "$input_port" =~ ^[0-9]+$ ]] && [ "$input_port" -ge 1 ] && [ "$input_port" -le 65535 ] && [ "$input_port" -ne 6060 ]; then
+            current_port="$input_port"
+            port_flag="-api-port $current_port"
+        else
+            echo -e "${YELLOW}[提示] 端口输入无效或与保留端口冲突，已回退为 10010${NC}"
+            current_port="10010"
+            port_flag="-api-port 10010"
+        fi
     fi
 
     optimize_system
 
-    echo -e "${CYAN}[4/4] 下载并安装代理核心...${NC}"
+    echo -e "${CYAN}正在下载并校验代理核心 (${SOFTWARE_VERSION})...${NC}"
     mkdir -p "$WORK_DIR"
     cd "$WORK_DIR" || exit 1
 
-    echo -e "  -> 正在拉取官方稳定版安装包..."
-    if download_with_fallback linkproxy-linux-amd64.tar.gz "$DOWNLOAD_URL"; then
+    local expected_sha=""
+    expected_sha=$(fetch_expected_sha256 "$SOFTWARE_VERSION" "linkproxy-linux-amd64.tar.gz" || true)
+    local dl_url="https://github.com/${GITHUB_REPO}/releases/download/${SOFTWARE_VERSION}/linkproxy-linux-amd64.tar.gz"
+
+    if download_with_fallback linkproxy-linux-amd64.tar.gz "$dl_url" "$expected_sha"; then
         tar --no-same-owner -zxf linkproxy-linux-amd64.tar.gz
-        chmod +x "$BINARY_NAME"
+        chmod 0755 "$BINARY_NAME"
         rm -f linkproxy-linux-amd64.tar.gz
     else
-        echo -e "${RED}[错误] 下载核心包失败，请检查服务器与 GitHub 的网络连接！${NC}"
+        echo -e "${RED}[错误] 下载或 SHA-256 校验核心包失败，请检查网络或切换下载源！${NC}"
         pause
         return 1
-    fi
-
-    # Release port on firewall
-    if command -v ufw >/dev/null 2>&1; then
-        ufw allow "$current_port"/tcp >/dev/null 2>&1
-    elif command -v firewall-cmd >/dev/null 2>&1; then
-        firewall-cmd --zone=public --add-port="$current_port"/tcp --permanent >/dev/null 2>&1
-        firewall-cmd --reload >/dev/null 2>&1
     fi
 
     cat > "/etc/systemd/system/${SERVICE_NAME}.service" << EOF
@@ -588,7 +669,7 @@ After=network.target
 Type=simple
 User=root
 WorkingDirectory=$WORK_DIR
-ExecStart=$WORK_DIR/$BINARY_NAME -api-port $current_port
+ExecStart=$WORK_DIR/$BINARY_NAME $port_flag
 Restart=always
 RestartSec=3
 LimitNOFILE=1048576
@@ -600,61 +681,70 @@ EOF
     systemctl daemon-reload
     systemctl enable "$SERVICE_NAME" >/dev/null 2>&1
     systemctl restart "$SERVICE_NAME" >/dev/null 2>&1
+    sleep 1.5
 
+    if ! systemctl is-active --quiet "$SERVICE_NAME"; then
+        echo -e "${RED}[错误] 服务启动失败，请执行 journalctl -u ${SERVICE_NAME} -n 30 查看详情！${NC}"
+        pause
+        return 1
+    fi
+
+    local resolved_port
+    resolved_port=$(get_web_port)
+    if command -v ufw >/dev/null 2>&1; then
+        ufw allow "$resolved_port"/tcp >/dev/null 2>&1 || true
+    elif command -v firewall-cmd >/dev/null 2>&1; then
+        firewall-cmd --zone=public --add-port="$resolved_port"/tcp --permanent >/dev/null 2>&1 || true
+        firewall-cmd --reload >/dev/null 2>&1 || true
+    fi
+
+    install_cli_shortcut 1
     local pub_ip
     pub_ip=$(get_public_ip)
 
     echo ""
     echo -e "${BOLD}${GREEN}==============================================${NC}"
-    if [ "$ML_LANG" = "en" ]; then
-        echo -e "${GREEN}🎉 Installation completed successfully!${NC}"
-        echo -e "🚀 Web Console URL: ${CYAN}http://${pub_ip}:${current_port}/ui/${NC}"
-        echo -e "💡 Command shortcut: Type ${GREEN}linkproxy${NC} anytime to manage."
-        echo -e "💬 Community Support:"
-        echo -e "   • Telegram: ${CYAN}https://t.me/+fKG-u6OEDexlMDIx${NC}"
-        echo -e "   • QQ Group:  ${CYAN}812127094${NC}"
-        echo -e "🌟 If it helps, please star us on GitHub: ${YELLOW}https://github.com/linkproxy-net/linkproxy${NC}"
-    else
-        echo -e "${GREEN}🎉 安装部署圆满完成！${NC}"
-        echo -e "🚀 控制台访问地址: ${CYAN}http://${pub_ip}:${current_port}/ui/${NC}"
-        echo -e "💡 快捷管理命令: 以后在终端随时输入 ${GREEN}linkproxy${NC} 即可打开本控制台"
-        echo -e "💬 交流与社区支持:"
-        echo -e "   • Telegram 官方群: ${CYAN}https://t.me/+fKG-u6OEDexlMDIx${NC}"
-        echo -e "   • 官方 QQ 交流群:  ${CYAN}812127094${NC}"
-        echo -e "🌟 如果对您有帮助，请前往 GitHub 给项目点个 Star 支持：${YELLOW}https://github.com/linkproxy-net/linkproxy${NC}"
-    fi
+    echo -e "${GREEN}安装部署完成，服务已处于活跃运行状态！${NC}"
+    echo -e "控制台访问地址: ${CYAN}http://${pub_ip}:${resolved_port}/ui/${NC}"
+    journalctl -u "$SERVICE_NAME" -n 25 --no-pager 2>/dev/null | grep -E "初始管理员账号|初始管理员密码" || true
+    echo -e "快捷管理命令: 随时输入 ${GREEN}linkproxy${NC} 打开管理菜单（选项 [9] 可修改账密与端口）"
     echo -e "${BOLD}${GREEN}==============================================${NC}"
     pause
 }
 
 update_proxy() {
     clear
-    echo -e "${CYAN}正在检查并更新 LinkProxy 到最新版本...${NC}"
+    if ! check_arch; then
+        pause
+        return 1
+    fi
+
+    SOFTWARE_VERSION="$(get_latest_release_tag)"
+    local dl_url="https://github.com/${GITHUB_REPO}/releases/download/${SOFTWARE_VERSION}/linkproxy-linux-amd64.tar.gz"
+    local expected_sha=""
+    expected_sha=$(fetch_expected_sha256 "$SOFTWARE_VERSION" "linkproxy-linux-amd64.tar.gz" || true)
+
+    echo -e "${CYAN}正在检查并更新 LinkProxy 到最新版本 (${SOFTWARE_VERSION})...${NC}"
     if [ ! -f "$WORK_DIR/$BINARY_NAME" ]; then
         if [ -n "$LEGACY_DIR" ] && [ -f "$LEGACY_DIR/MinerLink-Proxy-linux-amd64" ]; then
-            echo -e "${YELLOW}-> 检测到历史老版本 MinerLink-Proxy: ${LEGACY_DIR}${NC}"
-            echo -e "${GREEN}-> 正在自动平滑迁移数据库与配置至 LinkProxy 架构...${NC}"
+            echo -e "${YELLOW}-> 检测到历史版本目录: ${LEGACY_DIR}，正在平滑迁移...${NC}"
             mkdir -p "$WORK_DIR"
             cd "$WORK_DIR" || exit 1
-            if download_with_fallback linkproxy-linux-amd64-new.tar.gz "$DOWNLOAD_URL"; then
-                systemctl stop minerlink-proxy >/dev/null 2>&1
-                systemctl disable minerlink-proxy >/dev/null 2>&1
+            if download_with_fallback linkproxy-linux-amd64-new.tar.gz "$dl_url" "$expected_sha"; then
+                systemctl stop minerlink-proxy >/dev/null 2>&1 || true
+                systemctl disable minerlink-proxy >/dev/null 2>&1 || true
                 mkdir -p "$WORK_DIR/data"
                 if [ -f "$LEGACY_DIR/data/proxy.db" ]; then
                     cp -af "$LEGACY_DIR/data/proxy.db" "$WORK_DIR/data/proxy.db"
-                    echo -e "${GREEN}✅ 历史矿池端口与钱包配置已无损继承 (data/proxy.db)！${NC}"
-                fi
-                if [ -f "$LEGACY_DIR/miner_proxy.db" ]; then
-                    cp -af "$LEGACY_DIR/miner_proxy.db" "$WORK_DIR/miner_proxy.db"
-                    [ ! -f "$WORK_DIR/data/proxy.db" ] && cp -af "$LEGACY_DIR/miner_proxy.db" "$WORK_DIR/data/proxy.db"
-                    echo -e "${GREEN}✅ 历史矿池端口与钱包配置已无损继承 (miner_proxy.db)！${NC}"
+                elif [ -f "$LEGACY_DIR/miner_proxy.db" ]; then
+                    cp -af "$LEGACY_DIR/miner_proxy.db" "$WORK_DIR/data/proxy.db"
                 fi
                 tar --no-same-owner -zxf linkproxy-linux-amd64-new.tar.gz
-                chmod +x "$BINARY_NAME"
+                chmod 0755 "$BINARY_NAME"
                 rm -f linkproxy-linux-amd64-new.tar.gz
-                old_port="10010"
+                local old_port="10010"
                 if [ -f "/etc/systemd/system/minerlink-proxy.service" ]; then
-                    _op=$(grep -oP '(?<=-api-port\s+)[0-9]+' "/etc/systemd/system/minerlink-proxy.service" 2>/dev/null)
+                    _op=$(grep -oP -- '-api-port\s+\K[0-9]+' "/etc/systemd/system/minerlink-proxy.service" 2>/dev/null | head -n1)
                     [ -n "$_op" ] && old_port="$_op"
                 fi
                 cat > "/etc/systemd/system/${SERVICE_NAME}.service" << EOF
@@ -677,57 +767,49 @@ EOF
                 systemctl daemon-reload
                 systemctl enable "$SERVICE_NAME" >/dev/null 2>&1
                 systemctl start "$SERVICE_NAME" >/dev/null 2>&1
-                cp -f "$0" /usr/local/bin/linkproxy 2>/dev/null && chmod +x /usr/local/bin/linkproxy 2>/dev/null
-                ln -sf /usr/local/bin/linkproxy /usr/bin/linkproxy 2>/dev/null
-                ln -sf /usr/local/bin/linkproxy /usr/local/bin/minerlink 2>/dev/null
-                echo -e "${BOLD}${GREEN}==============================================${NC}"
-                echo -e "${GREEN}🎉 老版本已成功平滑迁移升级至 LinkProxy 最新版！${NC}"
-                echo -e "🚀 核心已平滑重启，历史配置与全部矿机端口已无缝恢复！"
-                echo -e "${BOLD}${GREEN}==============================================${NC}"
+                install_cli_shortcut 1
+                echo -e "${GREEN}历史配置已无损迁移并启动最新版本！${NC}"
                 pause
                 return 0
             else
-                echo -e "${RED}❌ 下载最新更新包失败，请检查网络！${NC}"
+                echo -e "${RED}下载或校验更新包失败，请检查网络！${NC}"
                 pause
                 return 1
             fi
         fi
-        echo -e "${RED}尚未检测到已安装的代理，请先执行安装！${NC}"
+        echo -e "${RED}尚未检测到已安装的代理，请先执行安装 [1]！${NC}"
         pause
         return 1
     fi
 
-    echo -e "-> 正在拉取最新版本核心包..."
     cd "$WORK_DIR" || exit 1
-    if download_with_fallback linkproxy-linux-amd64-new.tar.gz "$DOWNLOAD_URL"; then
+    if download_with_fallback linkproxy-linux-amd64-new.tar.gz "$dl_url" "$expected_sha"; then
         systemctl stop "$SERVICE_NAME" >/dev/null 2>&1
-        # Backup active database (data/proxy.db + legacy miner_proxy.db) and prune old backups
         local bak_ts
         bak_ts="$(date +%Y%m%d%H%M%S)"
         if [ -f "data/proxy.db" ]; then
             cp -af "data/proxy.db" "data/proxy.db.bak.${bak_ts}"
+            chmod 0600 "data/proxy.db.bak.${bak_ts}" 2>/dev/null || true
             ls -1t data/proxy.db.bak.* 2>/dev/null | tail -n +6 | xargs -r rm -f 2>/dev/null || true
         fi
-        if [ -f "miner_proxy.db" ]; then
-            cp -f miner_proxy.db "miner_proxy.db.bak.${bak_ts}"
-            ls -1t miner_proxy.db.bak.* 2>/dev/null | tail -n +6 | xargs -r rm -f 2>/dev/null || true
-        fi
+        cp -af "$BINARY_NAME" "${BINARY_NAME}.old"
         tar --no-same-owner -zxf linkproxy-linux-amd64-new.tar.gz
-        chmod +x "$BINARY_NAME"
+        chmod 0755 "$BINARY_NAME"
         rm -f linkproxy-linux-amd64-new.tar.gz
         systemctl start "$SERVICE_NAME" >/dev/null 2>&1
-        # 同步更新快捷管理脚本自身
-        local tmp_sc="/tmp/.linkproxy_install_$$.sh"
-        if download_with_fallback "$tmp_sc" "$RAW_INSTALL_SH_URL"; then
-            mv -f "$tmp_sc" /usr/local/bin/linkproxy 2>/dev/null && chmod +x /usr/local/bin/linkproxy 2>/dev/null
+        sleep 1.5
+        if systemctl is-active --quiet "$SERVICE_NAME"; then
+            install_cli_shortcut 1
+            echo -e "${GREEN}更新成功 (${SOFTWARE_VERSION})，代理服务已平滑重启！${NC}"
         else
-            rm -f "$tmp_sc"
+            echo -e "${RED}新版本启动异常，正在自动回滚至上一稳定版本...${NC}"
+            cp -af "${BINARY_NAME}.old" "$BINARY_NAME"
+            chmod 0755 "$BINARY_NAME"
+            systemctl start "$SERVICE_NAME" >/dev/null 2>&1
+            echo -e "${YELLOW}已自动回滚并恢复原服务运行。${NC}"
         fi
-        ln -sf /usr/local/bin/linkproxy /usr/bin/linkproxy 2>/dev/null
-        ln -sf /usr/local/bin/linkproxy /usr/local/bin/minerlink 2>/dev/null
-        echo -e "${GREEN}✅ 更新成功，代理服务已平滑重启！${NC}"
     else
-        echo -e "${RED}❌ 下载最新更新包失败，请检查网络！${NC}"
+        echo -e "${RED}下载或 SHA-256 校验最新更新包失败，请检查网络！${NC}"
     fi
     pause
 }
@@ -746,24 +828,28 @@ uninstall_proxy() {
         return
     fi
 
-    systemctl stop "$SERVICE_NAME" >/dev/null 2>&1
-    systemctl disable "$SERVICE_NAME" >/dev/null 2>&1
+    systemctl stop "$SERVICE_NAME" >/dev/null 2>&1 || true
+    systemctl disable "$SERVICE_NAME" >/dev/null 2>&1 || true
     rm -f "/etc/systemd/system/${SERVICE_NAME}.service"
     systemctl daemon-reload
 
     local del_data
     if [ "$ML_LANG" = "en" ]; then
-        read_tty "Do you want to delete all configuration and database files? [y/N]: " del_data
+        read_tty "Delete all configuration and database files ($WORK_DIR)? [y/N]: " del_data
     else
-        read_tty "是否同时删除所有配置与数据库文件($WORK_DIR)？[y/N]: " del_data
+        read_tty "是否同时删除所有配置与数据库文件 ($WORK_DIR)？[y/N]: " del_data
     fi
     if [ "$del_data" = "y" ] || [ "$del_data" = "Y" ]; then
-        rm -rf "$WORK_DIR"
-        echo "数据目录已清理。"
+        if is_safe_workdir "$WORK_DIR"; then
+            rm -rf -- "$WORK_DIR"
+            echo "数据目录已清理。"
+        else
+            echo -e "${RED}[安全拦截] 工作目录路径 ($WORK_DIR) 属于系统关键目录，已跳过自动递归删除，请手动检查清理。${NC}"
+        fi
     fi
 
     rm -f /usr/local/bin/linkproxy /usr/bin/linkproxy /usr/local/bin/minerlink /usr/bin/minerlink 2>/dev/null
-    echo -e "${GREEN}✅ 卸载完成。${NC}"
+    echo -e "${GREEN}卸载完成。${NC}"
     pause
 }
 
@@ -771,16 +857,16 @@ start_proxy() {
     systemctl start "$SERVICE_NAME" >/dev/null 2>&1
     sleep 1
     if systemctl is-active --quiet "$SERVICE_NAME"; then
-        echo -e "${GREEN}✅ 代理服务已成功启动！${NC}"
+        echo -e "${GREEN}代理服务已成功启动！${NC}"
     else
-        echo -e "${RED}❌ 启动失败，请检查日志 (journalctl -u $SERVICE_NAME -n 20)${NC}"
+        echo -e "${RED}启动失败，请检查日志 (journalctl -u $SERVICE_NAME -n 20)${NC}"
     fi
     pause
 }
 
 stop_proxy() {
     systemctl stop "$SERVICE_NAME" >/dev/null 2>&1
-    echo -e "${YELLOW}✅ 代理服务已停止。${NC}"
+    echo -e "${YELLOW}代理服务已停止。${NC}"
     pause
 }
 
@@ -799,14 +885,14 @@ check_limits() {
 
 set_limits() {
     optimize_system
-    echo -e "${GREEN}✅ 已将 Linux 最大连接数修改为 1048576 并完成内核参数注入！${NC}"
+    echo -e "${GREEN}已将 Linux 最大连接数修改为 1048576 并完成内核参数注入！${NC}"
     echo -e "${YELLOW}提示：部分修改需要重新连接 SSH 或重启服务器方可对全局环境生效。${NC}"
     pause
 }
 
 enable_autostart() {
     systemctl enable "$SERVICE_NAME" >/dev/null 2>&1
-    echo -e "${GREEN}✅ 开机自启已成功启用！${NC}"
+    echo -e "${GREEN}开机自启已成功启用！${NC}"
     pause
 }
 
@@ -816,272 +902,140 @@ reset_admin() {
     current_port=$(get_web_port)
     local pub_ip
     pub_ip=$(get_public_ip)
-    local db_file=""
-    if [ -f "$WORK_DIR/data/proxy.db" ]; then
-        db_file="$WORK_DIR/data/proxy.db"
-    elif [ -f "$WORK_DIR/miner_proxy.db" ]; then
-        db_file="$WORK_DIR/miner_proxy.db"
-    elif [ -f "/root/linkproxy/data/proxy.db" ]; then
-        db_file="/root/linkproxy/data/proxy.db"
-    elif [ -f "/root/MinerLink-Proxy/data/proxy.db" ]; then
-        db_file="/root/MinerLink-Proxy/data/proxy.db"
-    fi
+    local db_file="$WORK_DIR/data/proxy.db"
+    local bin_path="$WORK_DIR/$BINARY_NAME"
 
     local current_account="admin"
-    local current_password="admin"
+    local password_display="[未初始化]"
+    local whitelist_status="关闭 (Off)"
 
-    if [ -n "$db_file" ] && [ -f "$db_file" ]; then
-        if command -v python3 >/dev/null 2>&1; then
-            local queried
-            queried=$(python3 -c "import sqlite3, sys
+    if [ -f "$db_file" ] && command -v python3 >/dev/null 2>&1; then
+        local queried
+        queried=$(python3 -c "import sqlite3, sys
 try:
     c = sqlite3.connect(sys.argv[1])
-    r = c.cursor().execute('SELECT admin_account, admin_password FROM global_configs LIMIT 1').fetchone()
+    r = c.cursor().execute('SELECT admin_account, admin_password, ip_whitelist_enabled, security_path FROM global_configs LIMIT 1').fetchone()
     if r:
-        print((r[0] or 'admin') + '|||' + (r[1] or 'admin'))
+        acc = r[0] or 'admin'
+        pwd = r[1] or ''
+        wl = '开启 (On)' if r[2] else '关闭 (Off)'
+        sp = r[3] or ''
+        print(f'{acc}|||{pwd}|||{wl}|||{sp}')
 except Exception:
     pass" "$db_file" 2>/dev/null)
-            if [ -n "$queried" ]; then
-                current_account="${queried%%|||*}"
-                current_password="${queried##*|||}"
+        if [ -n "$queried" ]; then
+            current_account=$(echo "$queried" | awk -F'\\|\\|\\|' '{print $1}')
+            local raw_pwd
+            raw_pwd=$(echo "$queried" | awk -F'\\|\\|\\|' '{print $2}')
+            whitelist_status=$(echo "$queried" | awk -F'\\|\\|\\|' '{print $3}')
+            if [[ "$raw_pwd" == \$2* ]]; then
+                password_display="[bcrypt 单向哈希保护]"
+            elif [ -n "$raw_pwd" ]; then
+                password_display="$raw_pwd"
             fi
-        elif command -v sqlite3 >/dev/null 2>&1; then
-            local db_acc
-            db_acc=$(sqlite3 "$db_file" "SELECT admin_account FROM global_configs LIMIT 1;" 2>/dev/null)
-            [ -n "$db_acc" ] && current_account="$db_acc"
-            local db_pwd
-            db_pwd=$(sqlite3 "$db_file" "SELECT admin_password FROM global_configs LIMIT 1;" 2>/dev/null)
-            [ -n "$db_pwd" ] && current_password="$db_pwd"
         fi
     fi
 
-    _apply_db_update() {
-        local field="$1"
-        local val="$2"
-        systemctl stop "$SERVICE_NAME" >/dev/null 2>&1
-        if [ -n "$db_file" ] && [ -f "$db_file" ]; then
-            if command -v python3 >/dev/null 2>&1; then
-                python3 -c "import sqlite3, sys
-db_path, col, v = sys.argv[1], sys.argv[2], sys.argv[3]
-con = sqlite3.connect(db_path)
-cur = con.cursor()
-r = cur.execute('SELECT id FROM global_configs LIMIT 1').fetchone()
-if r:
-    if col == 'admin_password':
-        cur.execute('UPDATE global_configs SET admin_password=? WHERE id=?', (v, r[0]))
-    elif col == 'admin_account':
-        cur.execute('UPDATE global_configs SET admin_account=? WHERE id=?', (v, r[0]))
-    elif col == 'web_port':
-        cur.execute('UPDATE global_configs SET web_port=? WHERE id=?', (int(v), r[0]))
-    elif col == 'defaults':
-        cur.execute('UPDATE global_configs SET admin_account=?, admin_password=?, web_port=? WHERE id=?', ('admin', 'admin', 10010, r[0]))
-else:
-    acc = v if col == 'admin_account' else 'admin'
-    pwd = v if col == 'admin_password' else 'admin'
-    prt = int(v) if col == 'web_port' else 10010
-    cur.execute('INSERT INTO global_configs (admin_account, admin_password, web_port, enable_logging) VALUES (?, ?, ?, ?)', (acc, pwd, prt, 1))
-con.commit()
-con.close()" "$db_file" "$field" "$val" 2>/dev/null
-            elif command -v sqlite3 >/dev/null 2>&1; then
-                local esc_val="${val//\'/\'\'}"
-                case "$field" in
-                    admin_password) sqlite3 "$db_file" "UPDATE global_configs SET admin_password='$esc_val' WHERE id=(SELECT id FROM global_configs LIMIT 1);" 2>/dev/null ;;
-                    admin_account)  sqlite3 "$db_file" "UPDATE global_configs SET admin_account='$esc_val' WHERE id=(SELECT id FROM global_configs LIMIT 1);" 2>/dev/null ;;
-                    web_port)       sqlite3 "$db_file" "UPDATE global_configs SET web_port=$val WHERE id=(SELECT id FROM global_configs LIMIT 1);" 2>/dev/null ;;
-                    defaults)       sqlite3 "$db_file" "UPDATE global_configs SET admin_account='admin', admin_password='admin', web_port=10010 WHERE id=(SELECT id FROM global_configs LIMIT 1);" 2>/dev/null ;;
-                esac
+    echo -e "${BOLD}${CYAN}========== 管理凭据、端口与白名单应急维护 ==========${NC}"
+    echo -e "  • 管理员账号:   ${GREEN}${current_account}${NC}"
+    echo -e "  • 管理员密码:   ${GREEN}${password_display}${NC}"
+    echo -e "  • 面板监听端口: ${GREEN}${current_port}${NC}"
+    echo -e "  • IP 白名单状态: ${CYAN}${whitelist_status}${NC}"
+    echo -e "  • 控制台访问地址: ${CYAN}http://${pub_ip}:${current_port}/ui/${NC}"
+    echo -e "${BOLD}${CYAN}------------------------------------------------------------${NC}"
+    echo -e "  ${CYAN}1.${NC} 重置/修改管理员密码 (bcrypt 加密写入)"
+    echo -e "  ${CYAN}2.${NC} 修改管理员账号并重置密码"
+    echo -e "  ${CYAN}3.${NC} 修改管理面板端口"
+    echo -e "  ${CYAN}4.${NC} 一键恢复默认设置 (admin / admin / 10010)"
+    echo -e "  ${CYAN}5.${NC} 一键关闭 Web IP 白名单 (公网 IP 变动自锁应急恢复)"
+    echo -e "  ${CYAN}0.${NC} 返回主菜单"
+    echo ""
+    local op_choice
+    read_tty "请输入选项 [0-5] (默认 0): " op_choice
+    op_choice=${op_choice:-0}
+
+    case "$op_choice" in
+        1)
+            read_tty "请输入新的管理员密码: " new_pass
+            if [ -n "$new_pass" ] && [ -x "$bin_path" ]; then
+                systemctl stop "$SERVICE_NAME" >/dev/null 2>&1
+                "$bin_path" -workdir "$WORK_DIR" -reset-password "$new_pass"
+                systemctl start "$SERVICE_NAME" >/dev/null 2>&1
+                echo -e "${GREEN}管理员密码已安全重置并重启生效！${NC}"
+            else
+                echo -e "${RED}输入为空或未检测到核心程序，已取消。${NC}"
             fi
-        fi
-    }
-
-    if [ "$ML_LANG" = "en" ]; then
-        echo -e "${BOLD}${CYAN}========== View or Reset Admin Password & Web Port ==========${NC}"
-        echo -e "${BOLD}Current Web Console Configuration:${NC}"
-        echo -e "  • Admin Username:  ${GREEN}${current_account}${NC}"
-        echo -e "  • Admin Password:  ${GREEN}${current_password}${NC}"
-        echo -e "  • Web Listen Port: ${GREEN}${current_port}${NC}"
-        echo -e "  • Web Console URL: ${CYAN}http://${pub_ip}:${current_port}/ui/${NC}"
-        echo -e "${BOLD}${CYAN}------------------------------------------------------------${NC}"
-        echo -e "Available Actions:"
-        echo -e "  ${CYAN}1.${NC} Reset / Modify Admin Password"
-        echo -e "  ${CYAN}2.${NC} Modify Admin Username"
-        echo -e "  ${CYAN}3.${NC} Change Web Console Port"
-        echo -e "  ${CYAN}4.${NC} Restore Defaults (admin / admin / 10010)"
-        echo -e "  ${CYAN}0.${NC} Return to Main Menu"
-        echo ""
-        local op_choice
-        read_tty "Enter choice [0-4] (default 0): " op_choice
-        op_choice=${op_choice:-0}
-
-        case "$op_choice" in
-            1)
-                echo ""
-                read_tty "Enter new admin password: " new_pass
-                if [ -n "$new_pass" ]; then
-                    _apply_db_update "admin_password" "$new_pass"
-                    systemctl start "$SERVICE_NAME" >/dev/null 2>&1
-                    echo -e "${GREEN}✅ Password successfully updated to: ${new_pass}${NC}"
-                else
-                    echo -e "${RED}Input empty, cancelled.${NC}"
-                fi
-                pause
-                ;;
-            2)
-                echo ""
-                read_tty "Enter new admin username: " new_acc
-                if [ -n "$new_acc" ]; then
-                    _apply_db_update "admin_account" "$new_acc"
-                    systemctl start "$SERVICE_NAME" >/dev/null 2>&1
-                    echo -e "${GREEN}✅ Username successfully updated to: ${new_acc}${NC}"
-                else
-                    echo -e "${RED}Input empty, cancelled.${NC}"
-                fi
-                pause
-                ;;
-            3)
-                echo ""
-                read_tty "Enter new Web Console port (1-65535): " new_port
-                if [[ "$new_port" =~ ^[0-9]+$ ]] && [ "$new_port" -ge 1 ] && [ "$new_port" -le 65535 ] && [ "$new_port" -ne 6060 ]; then
-                    _apply_db_update "web_port" "$new_port"
-                    if [ -f "/etc/systemd/system/${SERVICE_NAME}.service" ]; then
+            pause
+            ;;
+        2)
+            read_tty "请输入新的管理员账号: " new_acc
+            read_tty "请输入新的管理员密码: " new_pass
+            if [ -n "$new_acc" ] && [ -n "$new_pass" ] && [ -x "$bin_path" ]; then
+                systemctl stop "$SERVICE_NAME" >/dev/null 2>&1
+                "$bin_path" -workdir "$WORK_DIR" -reset-account "$new_acc" -reset-password "$new_pass"
+                systemctl start "$SERVICE_NAME" >/dev/null 2>&1
+                echo -e "${GREEN}管理员账号 (${new_acc}) 与密码已安全更新！${NC}"
+            else
+                echo -e "${RED}账号或密码为空，已取消。${NC}"
+            fi
+            pause
+            ;;
+        3)
+            read_tty "请输入新的面板端口 (1-65535): " new_port
+            if [[ "$new_port" =~ ^[0-9]+$ ]] && [ "$new_port" -ge 1 ] && [ "$new_port" -le 65535 ] && [ "$new_port" -ne 6060 ] && [ -x "$bin_path" ]; then
+                systemctl stop "$SERVICE_NAME" >/dev/null 2>&1
+                "$bin_path" -workdir "$WORK_DIR" -set-port "$new_port"
+                if [ -f "/etc/systemd/system/${SERVICE_NAME}.service" ]; then
+                    if grep -q -- '-api-port' "/etc/systemd/system/${SERVICE_NAME}.service"; then
                         sed -i "s/-api-port [0-9]*/-api-port $new_port/g" "/etc/systemd/system/${SERVICE_NAME}.service"
                     fi
-                    if command -v ufw >/dev/null 2>&1; then
-                        ufw allow "$new_port"/tcp >/dev/null 2>&1
-                    elif command -v firewall-cmd >/dev/null 2>&1; then
-                        firewall-cmd --zone=public --add-port="$new_port"/tcp --permanent >/dev/null 2>&1
-                        firewall-cmd --reload >/dev/null 2>&1
-                    fi
-                    systemctl daemon-reload
-                    systemctl start "$SERVICE_NAME" >/dev/null 2>&1
-                    echo -e "${GREEN}✅ Port updated to $new_port and service restarted!${NC}"
-                    echo -e "New Console URL: ${CYAN}http://${pub_ip}:${new_port}/ui/${NC}"
-                else
-                    echo -e "${RED}Invalid port, cancelled.${NC}"
                 fi
-                pause
-                ;;
-            4)
-                echo ""
-                read_tty "Reset username, password, and port to admin / admin / 10010? [y/N]: " confirm_reset
-                if [ "$confirm_reset" = "y" ] || [ "$confirm_reset" = "Y" ]; then
-                    _apply_db_update "defaults" "10010"
-                    if [ -f "/etc/systemd/system/${SERVICE_NAME}.service" ]; then
-                        sed -i "s/-api-port [0-9]*/-api-port 10010/g" "/etc/systemd/system/${SERVICE_NAME}.service"
-                    fi
-                    if command -v ufw >/dev/null 2>&1; then
-                        ufw allow 10010/tcp >/dev/null 2>&1
-                    elif command -v firewall-cmd >/dev/null 2>&1; then
-                        firewall-cmd --zone=public --add-port=10010/tcp --permanent >/dev/null 2>&1
-                        firewall-cmd --reload >/dev/null 2>&1
-                    fi
-                    systemctl daemon-reload
-                    systemctl start "$SERVICE_NAME" >/dev/null 2>&1
-                    echo -e "${GREEN}✅ Successfully restored defaults (admin / admin / 10010)!${NC}"
-                else
-                    echo "Cancelled."
+                if command -v ufw >/dev/null 2>&1; then
+                    ufw allow "$new_port"/tcp >/dev/null 2>&1 || true
+                elif command -v firewall-cmd >/dev/null 2>&1; then
+                    firewall-cmd --zone=public --add-port="$new_port"/tcp --permanent >/dev/null 2>&1 || true
+                    firewall-cmd --reload >/dev/null 2>&1 || true
                 fi
-                pause
-                ;;
-            0|*)
-                return
-                ;;
-        esac
-    else
-        echo -e "${BOLD}${CYAN}========== 查看或重置管理员密码与管理端口 ==========${NC}"
-        echo -e "${BOLD}当前管理面板配置信息：${NC}"
-        echo -e "  • 管理员账号:   ${GREEN}${current_account}${NC}"
-        echo -e "  • 管理员密码:   ${GREEN}${current_password}${NC}"
-        echo -e "  • 面板监听端口: ${GREEN}${current_port}${NC}"
-        echo -e "  • 控制台访问地址: ${CYAN}http://${pub_ip}:${current_port}/ui/${NC}"
-        echo -e "${BOLD}${CYAN}------------------------------------------------------------${NC}"
-        echo -e "请选择操作："
-        echo -e "  ${CYAN}1.${NC} 重置/修改管理员密码"
-        echo -e "  ${CYAN}2.${NC} 修改管理员账号"
-        echo -e "  ${CYAN}3.${NC} 修改管理面板端口"
-        echo -e "  ${CYAN}4.${NC} 一键恢复默认设置 (admin / admin / 10010)"
-        echo -e "  ${CYAN}0.${NC} 返回主菜单"
-        echo ""
-        local op_choice
-        read_tty "请输入选项 [0-4] (默认 0): " op_choice
-        op_choice=${op_choice:-0}
-
-        case "$op_choice" in
-            1)
-                echo ""
-                read_tty "请输入新的管理员密码: " new_pass
-                if [ -n "$new_pass" ]; then
-                    _apply_db_update "admin_password" "$new_pass"
-                    systemctl start "$SERVICE_NAME" >/dev/null 2>&1
-                    echo -e "${GREEN}✅ 管理员密码已成功修改为: ${new_pass}${NC}"
-                    echo -e "${YELLOW}提示：服务已安全重载生效，任何之前的密码错误 IP 锁定已同时自动解除。${NC}"
-                else
-                    echo -e "${RED}输入为空，取消修改。${NC}"
+                systemctl daemon-reload
+                systemctl start "$SERVICE_NAME" >/dev/null 2>&1
+                echo -e "${GREEN}面板端口已更改为 $new_port 并重启生效！${NC}"
+                echo -e "新控制台地址: ${CYAN}http://${pub_ip}:${new_port}/ui/${NC}"
+            else
+                echo -e "${RED}端口输入无效，已取消。${NC}"
+            fi
+            pause
+            ;;
+        4)
+            read_tty "确认将账号、密码及面板端口恢复为 admin / admin / 10010 并关闭白名单吗？[y/N]: " confirm_reset
+            if { [ "$confirm_reset" = "y" ] || [ "$confirm_reset" = "Y" ]; } && [ -x "$bin_path" ]; then
+                systemctl stop "$SERVICE_NAME" >/dev/null 2>&1
+                "$bin_path" -workdir "$WORK_DIR" -reset-account "admin" -reset-password "admin" -set-port 10010 -disable-whitelist
+                if [ -f "/etc/systemd/system/${SERVICE_NAME}.service" ] && grep -q -- '-api-port' "/etc/systemd/system/${SERVICE_NAME}.service"; then
+                    sed -i "s/-api-port [0-9]*/-api-port 10010/g" "/etc/systemd/system/${SERVICE_NAME}.service"
                 fi
-                pause
-                ;;
-            2)
-                echo ""
-                read_tty "请输入新的管理员账号: " new_acc
-                if [ -n "$new_acc" ]; then
-                    _apply_db_update "admin_account" "$new_acc"
-                    systemctl start "$SERVICE_NAME" >/dev/null 2>&1
-                    echo -e "${GREEN}✅ 管理员账号已成功修改为: ${new_acc}${NC}"
-                else
-                    echo -e "${RED}输入为空，取消修改。${NC}"
-                fi
-                pause
-                ;;
-            3)
-                echo ""
-                read_tty "请输入新的面板端口 (1-65535): " new_port
-                if [[ "$new_port" =~ ^[0-9]+$ ]] && [ "$new_port" -ge 1 ] && [ "$new_port" -le 65535 ] && [ "$new_port" -ne 6060 ]; then
-                    _apply_db_update "web_port" "$new_port"
-                    if [ -f "/etc/systemd/system/${SERVICE_NAME}.service" ]; then
-                        sed -i "s/-api-port [0-9]*/-api-port $new_port/g" "/etc/systemd/system/${SERVICE_NAME}.service"
-                    fi
-                    if command -v ufw >/dev/null 2>&1; then
-                        ufw allow "$new_port"/tcp >/dev/null 2>&1
-                    elif command -v firewall-cmd >/dev/null 2>&1; then
-                        firewall-cmd --zone=public --add-port="$new_port"/tcp --permanent >/dev/null 2>&1
-                        firewall-cmd --reload >/dev/null 2>&1
-                    fi
-                    systemctl daemon-reload
-                    systemctl start "$SERVICE_NAME" >/dev/null 2>&1
-                    echo -e "${GREEN}✅ 端口已更改为 $new_port 并重启服务！${NC}"
-                    echo -e "新控制台地址: ${CYAN}http://${pub_ip}:${new_port}/ui/${NC}"
-                else
-                    echo -e "${RED}端口输入无效，已取消。${NC}"
-                fi
-                pause
-                ;;
-            4)
-                echo ""
-                read_tty "确认要将账号、密码及面板端口恢复为默认 (admin / admin / 10010) 吗？[y/N]: " confirm_reset
-                if [ "$confirm_reset" = "y" ] || [ "$confirm_reset" = "Y" ]; then
-                    _apply_db_update "defaults" "10010"
-                    if [ -f "/etc/systemd/system/${SERVICE_NAME}.service" ]; then
-                        sed -i "s/-api-port [0-9]*/-api-port 10010/g" "/etc/systemd/system/${SERVICE_NAME}.service"
-                    fi
-                    if command -v ufw >/dev/null 2>&1; then
-                        ufw allow 10010/tcp >/dev/null 2>&1
-                    elif command -v firewall-cmd >/dev/null 2>&1; then
-                        firewall-cmd --zone=public --add-port=10010/tcp --permanent >/dev/null 2>&1
-                        firewall-cmd --reload >/dev/null 2>&1
-                    fi
-                    systemctl daemon-reload
-                    systemctl start "$SERVICE_NAME" >/dev/null 2>&1
-                    echo -e "${GREEN}✅ 已成功恢复默认：账号 admin，密码 admin，端口 10010！${NC}"
-                else
-                    echo "已取消。"
-                fi
-                pause
-                ;;
-            0|*)
-                return
-                ;;
-        esac
-    fi
+                systemctl daemon-reload
+                systemctl start "$SERVICE_NAME" >/dev/null 2>&1
+                echo -e "${GREEN}已恢复默认凭据 (admin / admin / 端口 10010) 并解除 IP 白名单限制！${NC}"
+            else
+                echo "已取消。"
+            fi
+            pause
+            ;;
+        5)
+            if [ -x "$bin_path" ]; then
+                systemctl stop "$SERVICE_NAME" >/dev/null 2>&1
+                "$bin_path" -workdir "$WORK_DIR" -disable-whitelist
+                systemctl start "$SERVICE_NAME" >/dev/null 2>&1
+                echo -e "${GREEN}Web IP 白名单已关闭，现在可重新访问管理面板修改白名单地址！${NC}"
+            else
+                echo -e "${RED}未检测到已安装的核心程序。${NC}"
+            fi
+            pause
+            ;;
+        0|*)
+            return
+            ;;
+    esac
 }
 
 show_status() {
@@ -1099,9 +1053,9 @@ show_status() {
     echo ""
     echo -e "${BOLD}监听端口信息:${NC}"
     if command -v ss >/dev/null 2>&1; then
-        ss -tulpn | grep -E "(linkproxy|MinerLink|$(get_web_port))" || echo "  未检测到活跃监听"
+        ss -tulpn | grep -E "(linkproxy|$(get_web_port))" || echo "  未检测到活跃监听"
     elif command -v netstat >/dev/null 2>&1; then
-        netstat -tulpn | grep -E "(linkproxy|MinerLink|$(get_web_port))" || echo "  未检测到活跃监听"
+        netstat -tulpn | grep -E "(linkproxy|$(get_web_port))" || echo "  未检测到活跃监听"
     fi
     echo ""
     echo -e "${BOLD}最近 5 条运行日志:${NC}"
@@ -1111,10 +1065,13 @@ show_status() {
 }
 
 clean_logs() {
-    echo -e "${CYAN}正在清理日志缓存...${NC}"
-    journalctl --vacuum-time=1d >/dev/null 2>&1
-    find "$WORK_DIR" -name "*.log" -type f -delete 2>/dev/null
-    echo -e "${GREEN}✅ 运行日志已清空！${NC}"
+    echo -e "${CYAN}正在清理代理运行日志...${NC}"
+    journalctl --rotate --unit="$SERVICE_NAME" >/dev/null 2>&1 || true
+    journalctl --vacuum-time=1d --unit="$SERVICE_NAME" >/dev/null 2>&1 || true
+    if [ -d "$WORK_DIR/data" ]; then
+        find "$WORK_DIR/data" -name "*.log" -type f -exec truncate -s 0 {} + 2>/dev/null || true
+    fi
+    echo -e "${GREEN}代理运行日志已安全截断清理（不影响系统其他服务日志）！${NC}"
     pause
 }
 
@@ -1186,11 +1143,10 @@ switch_route() {
     save_route_config
     probe_fastest_route
     SOFTWARE_VERSION="$(get_latest_release_tag)"
-    echo -e "${GREEN}✅ 当前已切换至: ${ACTIVE_ROUTE_NAME}${NC}"
+    echo -e "${GREEN}当前已切换至: ${ACTIVE_ROUTE_NAME}${NC}"
     pause
 }
 
-# Main Loop
 select_language
 
 while true; do

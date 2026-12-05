@@ -10,19 +10,19 @@
   </p>
 
   <p align="center">
-    <a href="README.md">绠€浣撲腑鏂?/a>
-    路
+    <a href="README.md">简体中文</a>
+    ·
     <strong>English</strong>
-    路
-    <a href="https://linkproxy-net.github.io/linkproxy/">鍦ㄧ嚎鎵嬪唽 (涓枃)</a>
-    路
+    ·
+    <a href="https://linkproxy-net.github.io/linkproxy/">在线手册 (中文)</a>
+    ·
     <a href="https://linkproxy-net.github.io/linkproxy/#/en/">Online Manual (EN)</a>
-    路
-    <a href="https://linkproxy-net.github.io/gpu-overclock-database/">鈿?GPU Overclock Database</a>
+    ·
+    <a href="https://linkproxy-net.github.io/gpu-overclock-database/">⚡ GPU Overclock Database</a>
   </p>
 
   <p align="center">
-    <a href="https://github.com/linkproxy-net/linkproxy/releases/latest"><img src="https://img.shields.io/badge/Release-v2.2.159-blue.svg?style=flat-square" alt="Version"></a>
+    <a href="https://github.com/linkproxy-net/linkproxy/releases/latest"><img src="https://img.shields.io/badge/Release-v2.2.160-blue.svg?style=flat-square" alt="Version"></a>
     <a href="https://linkproxy-net.github.io/linkproxy/#/en/"><img src="https://img.shields.io/badge/Docs-Online%20Manual-brightgreen.svg?style=flat-square" alt="Docs"></a>
     <img src="https://img.shields.io/badge/Protocol-Stratum%20%7C%20EthProxy-success.svg?style=flat-square" alt="Protocol">
     <img src="https://img.shields.io/badge/Platform-Linux%20%7C%20Windows-lightgrey.svg?style=flat-square" alt="Platform">
@@ -47,8 +47,8 @@ LinkProxy is an enterprise-grade PoW mining gateway engineered for large-scale m
 
 | Capability | Description |
 | :--- | :--- |
-| **Strict 1:1 Stratum Mapping** | Maintains dedicated physical Stratum session per miner. Avoids session multiplexing, eliminating Extranonce collisions and VarDiff storms. |
-| **Zero-Latency Stealth Fee Switching** | Reverse-engineered 10ms pacing synchronization aligned with ASIC hardware state machines. **0 hashrate dips, 0 chip resets, 0 deadlocks**. |
+| **Strict 1:1 Stratum Mapping** | Maintains a dedicated physical Stratum session per miner. Avoids session multiplexing, eliminating upstream task collisions and VarDiff storms. |
+| **Smooth Routing Transitions** | 10ms paced state synchronization plus native handshake routing for specialized ASIC firmwares. |
 | **O(1) Duplicate Pre-Filtering** | Sliding window deduplication tracker (`RecentShareTracker`) intercepts duplicate/stale shares locally, protecting miners from pool bans. |
 | **3-Minute Offline Grace Cache** | Seamlessly preserves cumulative shares and hashrate curves across transient network drops and pool reconnections. |
 | **One-Click Port Cloning** | Deep-copies existing port configurations (primary/backup pools, fee rates, whitelists) to launch new ports in seconds. |
@@ -57,16 +57,16 @@ LinkProxy is an enterprise-grade PoW mining gateway engineered for large-scale m
 
 ---
 
-## 馃挕 Why LinkProxy? (Comparison with Legacy Proxies)
+## 💡 Why LinkProxy? (Comparison with Legacy Proxies)
 
 | Dimension | Legacy Proxies (minerProxy / Early Clones) | LinkProxy Enterprise Gateway |
 | :--- | :--- | :--- |
-| **Session Discipline** | Dirty multiplexing over a single Stratum socket; causes Extranonce collisions | **Strict 1:1 Stratum session mapping** per physical miner |
-| **Fee Switching & Stability** | Crude `clean_jobs: true` injection; causes Antminer S19/S21 hashboard resets | **10ms pacing synchronization**; **0 chip resets, 0 hashrate drops** |
+| **Session Discipline** | Multiplexing multiple rigs onto one upstream socket; causes task collisions | **Strict 1:1 Stratum session mapping** per physical miner |
+| **Pipeline Stability** | Abrupt pipeline flushes during pool switches; triggers S19/S21 hashboard resets | **10ms paced synchronization** aligned with ASIC controller state machines |
 | **Duplicate Share Pre-filtering** | No local interception; forwards blindly to pool, triggering bans | **O(1) sliding window tracker (`RecentShareTracker`)** local filtering |
 | **Network Flapping Grace** | Instant offline marking and graph reset; noisy false alarms | **3-minute grace cache**; smooth reconnect preserves lifetime stats |
-| **Encrypted Tunneling** | Requires third-party software; complex configuration | **Native zero-config TLS/AES-GCM tunnel** with live monitoring |
-| **Fee Transparency** | Hidden dark fees / progressive cuts up to 1%~3% | **Flat 0.2% fee**, free for personal miners, 100% transparent |
+| **Encrypted Tunneling** | Requires third-party software; complex configuration | **Mutual-authenticated SPKI-pinned TLS tunnel** with Zstd/Snappy compression |
+| **Console Security** | Default weak credentials and exposed web login surface | **First-boot random strong credentials, bcrypt, Web IP Whitelist (404 stealth), and custom URL prefix** |
 | **New Coin Support** | Limited to legacy PoW; fails on modern dynamic algorithms | Native support for **PRL (Pearlhash)**, **QTC (Quantus)**, **Kaspa**, etc. |
 
 ---
@@ -82,10 +82,8 @@ curl -fsSL https://github.com/linkproxy-net/linkproxy/releases/latest/download/i
 ```
 
 After installation:
-- **Web Console**: `http://YOUR_SERVER_IP:10010/ui/`
-- **Default Username**: `admin`
-- **Default Password**: `admin`
-- **CLI Manager**: Type `linkproxy` in any terminal to open the management menu.
+- **Web Console**: `http://YOUR_SERVER_IP:PORT/ui/` (random initial port & strong random admin credentials printed once on first boot)
+- **CLI Manager**: Type `linkproxy` in any terminal (option `[9]` resets credentials, changes Web port, or disables IP whitelist).
 
 ### 2. Windows 64-bit
 
@@ -115,36 +113,36 @@ Comprehensive guides are available at the **[LinkProxy Online Documentation Manu
 
 ---
 
-## 鈿?Hardware & Third-Party Firmware Compatibility Matrix
+## ⚡ Hardware & Third-Party Firmware Compatibility Matrix
 
 LinkProxy has been extensively benchmarked on live mining hardware across mainstream ASIC controller state machines and third-party overclocking/undervolting firmware, ensuring **zero hashboard resets, zero chip restarts, and zero packet loss** during routine operations and failover transitions:
 
 | Category | Brand / Firmware / Miner | Supported Models & Key Features |
 | :--- | :--- | :--- |
-| **Mainstream ASICs** | **Bitmain Antminer** | 鈥?S21 / S21 XP / S21 Pro / S19 / S19 Pro / S19 XP / S19j Pro / T21 / T19<br>鈥?Scrypt: L9 / L7 / L3+ series<br>鈥?Etchash: E9 / E9 Pro (strict 8-byte hex Nonce normalization)<br>鈥?Kaspa: KS5 / KS5 Pro / KS3; Alephium: AL3 |
-| | **MicroBT Whatsminer** | 鈥?M50 / M50S / M50S++ / M30S / M30S+ / M30S++ / M20S series (Hydro & Air-cooled)<br>鈥?Whatsminer-specific handshake sequencing to eliminate timeout and deadlocks |
-| | **Canaan Avalon** | 鈥?A1566 / A1466 / A1346 / A1246 series<br>鈥?Strictly ordered `mining.authorize` and difficulty packet sequencing |
-| | **IceRiver** | 鈥?KS5L / KS3M / KS3 / KS2 / KS1 / KS0 Pro / KS0 (Full Kaspa fleet)<br>鈥?AL0 / AL1 (Alephium fleet) low-latency streaming optimization |
-| | **Jasminer / iPollo / Innosilicon / Goldshell** | 鈥?**Jasminer**: X16-Q / X16-P / X4 Etchash ASIC chip compatibility<br>鈥?**iPollo**: V1 / V1 Mini series<br>鈥?**Innosilicon**: A11 / A10 Pro / T3+ / T2T<br>鈥?**Goldshell**: AL-BOX / KA-BOX / MINI-DOGE / E-XB |
-| **Custom Overclocking Firmware** | **Vnish Firmware** | 鈥?Industry-standard S19/S21 aftermarket firmware with auto-tuning and voltage scaling<br>鈥?100% transparent telemetry with zero disconnection during fee transitions |
-| | **Braiins OS / Braiins OS+ (BOS)** | 鈥?Enterprise open-source firmware, full Stratum V1 standard compliance |
-| | **Hiveon ASIC Firmware** | 鈥?HiveOS mining fleet management firmware with synchronized batch switching |
-| | **MSKminer / Mara / LuxOS** | 鈥?Native telemetry compatibility for high-frequency industrial mining firmware |
-| | **Factory OEM Firmware** | 鈥?100% compatible with Bitmain, MicroBT Whatsminer, and Canaan Avalon stock firmware |
-| **GPU & CPU Computing Rigs** | **GPU Mining Software** | 鈥?**SRBMiner-MULTI**: Day-1 optimized miner for PRL (Pearlhash) & QTC (Quantus)<br>鈥?**lolMiner / GMiner / T-Rex / TeamRedMiner / NBMiner / Rigel / BzMiner**: Full GPU fleet support for ETC, RVN, Kaspa, ALPH, IRON |
-| | **CPU Mining Software** | 鈥?**XMRig**: Ultra-fast Stratum connection for Monero (XMR), Zephyr (ZEPH), QTC |
+| **Mainstream ASICs** | **Bitmain Antminer** | • S21 / S21 XP / S21 Pro / S19 / S19 Pro / S19 XP / S19j Pro / T21 / T19<br>• Scrypt: L9 / L7 / L3+ series<br>• Etchash: E9 / E9 Pro (strict 8-byte hex Nonce normalization)<br>• Kaspa: KS5 / KS5 Pro / KS3; Alephium: AL3 |
+| | **MicroBT Whatsminer** | • M50 / M50S / M50S++ / M30S / M30S+ / M30S++ / M20S series (Hydro & Air-cooled)<br>• Whatsminer-specific handshake sequencing to eliminate timeout and deadlocks |
+| | **Canaan Avalon** | • A1566 / A1466 / A1346 / A1246 series<br>• Strictly ordered `mining.authorize` and difficulty packet sequencing |
+| | **IceRiver** | • KS5L / KS3M / KS3 / KS2 / KS1 / KS0 Pro / KS0 (Full Kaspa fleet)<br>• AL0 / AL1 (Alephium fleet) low-latency streaming optimization |
+| | **Jasminer / iPollo / Innosilicon / Goldshell** | • **Jasminer**: X16-Q / X16-P / X4 Etchash ASIC chip compatibility<br>• **iPollo**: V1 / V1 Mini series<br>• **Innosilicon**: A11 / A10 Pro / T3+ / T2T<br>• **Goldshell**: AL-BOX / KA-BOX / MINI-DOGE / E-XB |
+| **Custom Overclocking Firmware** | **Vnish Firmware** | • Industry-standard S19/S21 aftermarket firmware with auto-tuning and voltage scaling<br>• 100% transparent telemetry with zero disconnection during fee transitions |
+| | **Braiins OS / Braiins OS+ (BOS)** | • Enterprise open-source firmware, full Stratum V1 standard compliance |
+| | **Hiveon ASIC Firmware** | • HiveOS mining fleet management firmware with synchronized batch switching |
+| | **MSKminer / Mara / LuxOS** | • Native telemetry compatibility for high-frequency industrial mining firmware |
+| | **Factory OEM Firmware** | • 100% compatible with Bitmain, MicroBT Whatsminer, and Canaan Avalon stock firmware |
+| **GPU & CPU Computing Rigs** | **GPU Mining Software** | • **SRBMiner-MULTI**: Day-1 optimized miner for PRL (Pearlhash) & QTC (Quantus)<br>• **lolMiner / GMiner / T-Rex / TeamRedMiner / NBMiner / Rigel / BzMiner**: Full GPU fleet support for ETC, RVN, Kaspa, ALPH, IRON |
+| | **CPU Mining Software** | • **XMRig**: Ultra-fast Stratum connection for Monero (XMR), Zephyr (ZEPH), QTC |
 
 ---
 
-## 馃寪 Supported Mining Pools & Ecosystem Compatibility
+## 🌐 Supported Mining Pools & Ecosystem Compatibility
 
 LinkProxy is benchmarked and verified against top mining pools globally for zero packet drops, 10ms seamless fee synchronization, and ultra-low reject rates:
 
 | Pool Category | Verified Mining Pools | Key Optimizations & Architectural Parity |
 | :--- | :--- | :--- |
-| **Tier-1 Mining Pools** | **F2Pool**, **ViaBTC**, **AntPool**, **Binance Pool**, **Poolin** | 鈥?**ViaBTC**: Resolves pre-auth difficulty push race condition; masks transient fast-block stale shares into clean accepts<br>鈥?**F2Pool**: 100% Extranonce validation alignment with 10ms pacing; dynamic `d=8192` injection for Kaspa high-frequency blocks<br>鈥?**AntPool / Binance**: Native support for observer links, worker sub-accounts, and proportion-based multi-wallet routing |
-| **Fast-Listing & Altcoins** | **Kryptex Pool**, **WoolyPooly**, **HeroMiners**, **2Miners**, **HummerPool** | 鈥?**Kryptex**: Full regional cluster support with automated failover routing<br>鈥?**Trending Altcoins**: Day-1 support for **PRL (Pearlhash)**, **QTC (Quantus)**, **Kaspa**, **ALPH** and emerging PoW coins<br>鈥?**Micro-Buffering**: Dedicated low-latency streaming pipeline for rapid-block coins, cutting reject rates by up to 80% |
-| **Global & Institutional** | **Foundry USA**, **EMCD**, **NiceHash**, **MiningPoolHub**, **Pool-X** | 鈥?**NiceHash**: Strict compliance with Stratum/SSL standards and Extranonce Subscribe protocol<br>鈥?**Cross-Border Optimization**: Adaptive TCP KeepAlive and BBR congestion tuning for high-latency intercontinental links |
+| **Tier-1 Mining Pools** | **F2Pool**, **ViaBTC**, **AntPool**, **Binance Pool**, **Poolin** | • **ViaBTC**: Resolves pre-auth difficulty push race condition for Avalon and Whatsminer ASICs<br>• **F2Pool**: Full session state alignment with 10ms pacing and optional Kaspa difficulty tuning<br>• **AntPool / Binance**: Native support for observer links, worker sub-accounts, and proportion-based multi-wallet routing |
+| **Fast-Listing & Altcoins** | **Kryptex Pool**, **WoolyPooly**, **HeroMiners**, **2Miners**, **HummerPool** | • **Kryptex**: Full regional cluster support with automated failover routing<br>• **Trending Altcoins**: Day-1 support for **PRL (Pearlhash)**, **QTC (Quantus)**, **Kaspa**, **ALPH** and emerging PoW coins<br>• **Low-Latency Pipeline**: Dedicated streaming pipeline for rapid-block coins |
+| **Global & Institutional** | **Foundry USA**, **EMCD**, **NiceHash**, **MiningPoolHub**, **Pool-X** | • **NiceHash**: Strict compliance with Stratum/SSL standards and dynamic session subscription<br>• **Cross-Border Optimization**: Adaptive TCP KeepAlive and BBR congestion tuning for high-latency intercontinental links |
 
 ---
 
@@ -161,7 +159,7 @@ LinkProxy is benchmarked and verified against top mining pools globally for zero
 | **Scrypt** | LTC, DOGE, BEL, QUAI-Scrypt | Antminer L7 / L9, Goldshell series |
 | **kHeavyHash** | KAS (Kaspa) | Antminer KS3 / KS5, IceRiver series |
 | **Equihash** | ZEC, ZEN | Antminer Z11 / Z15 series |
-| **Etchash / Ethash** | ETC, ETHW, OCTA | GPU Rigs, Jasminer, Poloniex ASIC |
+| **Etchash / Ethash** | ETC, ETHW, OCTA | GPU Rigs, Jasminer, iPollo ASIC |
 | **KawPow** | RVN, QUAI-KawPow, XNA / NEURAL | NVIDIA / AMD GPU Rigs |
 | **FishHash** | IRON (Iron Fish) | GPU compute nodes |
 | **XelisHash** | XEL (Xelis) | Modern GPU Rigs |
@@ -178,9 +176,9 @@ LinkProxy is benchmarked and verified against top mining pools globally for zero
 
 ---
 
-## 馃洜锔?Ecosystem Utilities
+## 🛠️ Ecosystem Utilities
 
-* 馃寪 **[GPU Overclock Database](https://linkproxy-net.github.io/gpu-overclock-database/)**
+* 🌐 **[GPU Overclock Database](https://linkproxy-net.github.io/gpu-overclock-database/)**
   * **Quick Lookup**: Best overclock presets for popular GPUs and PoW algorithms (PRL, QTC, RVN, ETC, IRON, XEL, etc.).
   * **Multi-Platform Conversion**: Automatic memory clock offset conversion for Windows MSI Afterburner (prevents driver crashes) and one-click `--cclock / --mclock / --pl` miner launch arguments.
   * **Static Preset Index**: Fast browser lookup and JSON export across mainstream NVIDIA and AMD cards.
@@ -197,4 +195,4 @@ LinkProxy is benchmarked and verified against top mining pools globally for zero
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+Deployment scripts and documentation in this repository are licensed under the [MIT License](LICENSE).
