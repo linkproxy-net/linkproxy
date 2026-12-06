@@ -10,7 +10,7 @@ BINARY_NAME="linkproxy-linux-amd64"
 GITHUB_REPO="linkproxy-net/linkproxy"
 RAW_LATEST_URL="https://github.com/${GITHUB_REPO}/releases/latest"
 RAW_INSTALL_SH_URL="https://github.com/${GITHUB_REPO}/releases/latest/download/install.sh"
-SCRIPT_VERSION="v2.2.162"
+SCRIPT_VERSION="v2.2.164"
 
 ROUTE_CONF_FILE="/etc/default/linkproxy_route"
 CUSTOM_MIRROR="${LINKPROXY_MIRROR:-}"
@@ -167,7 +167,7 @@ get_latest_release_tag() {
         fi
     done
 
-    echo "v2.2.162"
+    echo "v2.2.164"
 }
 
 # Detect active working directory if already installed
