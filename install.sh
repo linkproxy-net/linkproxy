@@ -10,7 +10,7 @@ BINARY_NAME="linkproxy-linux-amd64"
 GITHUB_REPO="linkproxy-net/linkproxy"
 RAW_LATEST_URL="https://github.com/${GITHUB_REPO}/releases/latest"
 RAW_INSTALL_SH_URL="https://github.com/${GITHUB_REPO}/releases/latest/download/install.sh"
-SCRIPT_VERSION="v2.2.165"
+SCRIPT_VERSION="v2.2.173"
 
 ROUTE_CONF_FILE="/etc/default/linkproxy_route"
 CUSTOM_MIRROR="${LINKPROXY_MIRROR:-}"
@@ -167,7 +167,7 @@ get_latest_release_tag() {
         fi
     done
 
-    echo "v2.2.165"
+    echo "v2.2.173"
 }
 
 # Detect active working directory if already installed
@@ -368,6 +368,27 @@ install_cli_shortcut() {
 }
 install_cli_shortcut 0
 
+# Fast non-interactive CLI subcommands for one-click Web UI stealth control:
+#   linkproxy web-on | web-local | web-off | web-status
+case "${1:-}" in
+    web-on|web_on)
+        "$WORK_DIR/$BINARY_NAME" -workdir "$WORK_DIR" -web-ui on
+        exit $?
+        ;;
+    web-local|web_local|web-ssh)
+        "$WORK_DIR/$BINARY_NAME" -workdir "$WORK_DIR" -web-ui local
+        exit $?
+        ;;
+    web-off|web_off|web-close)
+        "$WORK_DIR/$BINARY_NAME" -workdir "$WORK_DIR" -web-ui off
+        exit $?
+        ;;
+    web-status|web_status)
+        "$WORK_DIR/$BINARY_NAME" -workdir "$WORK_DIR" -web-ui status
+        exit $?
+        ;;
+esac
+
 select_language() {
     if [ -z "$LP_LANG" ]; then
         echo -e "${CYAN}Please select language / 请选择语言：${NC}"
@@ -476,6 +497,31 @@ get_software_version() {
     echo "$SOFTWARE_VERSION"
 }
 
+get_webui_mode_text() {
+    local bin="$WORK_DIR/$BINARY_NAME"
+    local raw="public"
+    if [ -x "$bin" ] && [ -f "$WORK_DIR/data/proxy.db" ]; then
+        local st
+        st=$("$bin" -workdir "$WORK_DIR" -web-ui status 2>/dev/null | tr -d '\r\n')
+        if [ -n "$st" ]; then
+            raw="${st%%:*}"
+        fi
+    fi
+    if [ "$LP_LANG" = "en" ]; then
+        case "$raw" in
+            local) echo -e "${YELLOW}Local SSH Stealth Only (127.0.0.1)${NC}" ;;
+            off)   echo -e "${YELLOW}Stealth Closed (Headless 0-Port)${NC}" ;;
+            *)     echo -e "${GREEN}Public Enabled (0.0.0.0)${NC}" ;;
+        esac
+    else
+        case "$raw" in
+            local) echo -e "${YELLOW}仅本机 SSH 隐身 (127.0.0.1，防公网扫描)${NC}" ;;
+            off)   echo -e "${YELLOW}已隐身关闭 (纯无头转发，零 Web 端口暴露)${NC}" ;;
+            *)     echo -e "${GREEN}公网开放中 (0.0.0.0)${NC}" ;;
+        esac
+    fi
+}
+
 show_menu() {
     clear
     local status_banner
@@ -488,7 +534,8 @@ show_menu() {
         echo -e "Route: ${CYAN}${ACTIVE_ROUTE_NAME}${NC}"
         echo -e "Script Version: ${CYAN}${SCRIPT_VERSION}${NC}"
         echo -e "Software Version: ${CYAN}$(get_software_version)${NC}"
-        echo -e "Shortcut command: ${GREEN}linkproxy${NC}"
+        echo -e "Web Panel Mode: $(get_webui_mode_text)"
+        echo -e "Shortcut command: ${GREEN}linkproxy${NC} (CLI: ${CYAN}linkproxy web-off | web-local | web-on${NC})"
         echo ""
         echo -e "${CYAN}0.${NC} Exit"
         echo -e "${CYAN}1.${NC} Install"
@@ -499,7 +546,7 @@ show_menu() {
         echo -e "${CYAN}6.${NC} Check Linux Max Connections"
         echo -e "${CYAN}7.${NC} Modify Linux Max Connections to 1,048,576"
         echo -e "${CYAN}8.${NC} Enable Auto-Start on Boot"
-        echo -e "${CYAN}9.${NC} View or Reset Admin Credentials / Port / IP Whitelist"
+        echo -e "${CYAN}9.${NC} Security & Web Panel Stealth (Password / Port / Whitelist / Public Off)"
         echo -e "${CYAN}10.${NC} View Running Status & Configuration"
         echo -e "${CYAN}11.${NC} Clear Logs & Cache"
         echo -e "${CYAN}12.${NC} Switch Download Route (Auto / China Mirror / Direct / Custom)"
@@ -510,7 +557,8 @@ show_menu() {
         echo -e "线路：${CYAN}${ACTIVE_ROUTE_NAME}${NC}"
         echo -e "脚本版本：${CYAN}${SCRIPT_VERSION}${NC}"
         echo -e "软件版本：${CYAN}$(get_software_version)${NC}"
-        echo -e "终端快捷管理指令：${GREEN}linkproxy${NC}"
+        echo -e "Web 面板状态：$(get_webui_mode_text)"
+        echo -e "终端快捷管理指令：${GREEN}linkproxy${NC} (支持一键隐身: ${CYAN}linkproxy web-off | web-local | web-on${NC})"
         echo ""
         echo -e "${CYAN}0.${NC} 退出"
         echo -e "${CYAN}1.${NC} 安装"
@@ -521,7 +569,7 @@ show_menu() {
         echo -e "${CYAN}6.${NC} 检查 Linux 最大连接数"
         echo -e "${CYAN}7.${NC} 修改 Linux 最大连接数为 1048576"
         echo -e "${CYAN}8.${NC} 手动设置开机自启"
-        echo -e "${CYAN}9.${NC} 查看或重置管理员密码 / 面板端口 / 关闭 IP 白名单"
+        echo -e "${CYAN}9.${NC} 安全与面板隐身管理 (密码 / 端口 / 关闭白名单 / 一键开关公网面板)"
         echo -e "${CYAN}10.${NC} 查看运行状态与配置"
         echo -e "${CYAN}11.${NC} 清理代理运行日志"
         echo -e "${CYAN}12.${NC} 切换下载线路 (自动测速 / 国内加速 / 官方直连 / 自定义加速源)"
@@ -878,22 +926,49 @@ except Exception:
         fi
     fi
 
-    echo -e "${BOLD}${CYAN}========== 管理凭据、端口与白名单应急维护 ==========${NC}"
-    echo -e "  • 管理员账号:   ${GREEN}${current_account}${NC}"
-    echo -e "  • 管理员密码:   ${GREEN}${password_display}${NC}"
-    echo -e "  • 面板监听端口: ${GREEN}${current_port}${NC}"
-    echo -e "  • IP 白名单状态: ${CYAN}${whitelist_status}${NC}"
-    echo -e "  • 控制台访问地址: ${CYAN}http://${pub_ip}:${current_port}/ui/${NC}"
-    echo -e "${BOLD}${CYAN}------------------------------------------------------------${NC}"
-    echo -e "  ${CYAN}1.${NC} 重置/修改管理员密码 (bcrypt 加密写入)"
-    echo -e "  ${CYAN}2.${NC} 修改管理员账号并重置密码"
-    echo -e "  ${CYAN}3.${NC} 修改管理面板端口"
-    echo -e "  ${CYAN}4.${NC} 一键恢复默认设置 (admin / admin / 10010)"
-    echo -e "  ${CYAN}5.${NC} 一键关闭 Web IP 白名单 (公网 IP 变动自锁应急恢复)"
-    echo -e "  ${CYAN}0.${NC} 返回主菜单"
-    echo ""
-    local op_choice
-    read_tty "请输入选项 [0-5] (默认 0): " op_choice
+    if [ "$LP_LANG" = "en" ]; then
+        echo -e "${BOLD}${CYAN}========== Security, Credentials & Web Panel Stealth ==========${NC}"
+        echo -e "  • Admin Account:   ${GREEN}${current_account}${NC}"
+        echo -e "  • Admin Password:  ${GREEN}${password_display}${NC}"
+        echo -e "  • Web Panel Port:  ${GREEN}${current_port}${NC}"
+        echo -e "  • Web Panel Mode:  $(get_webui_mode_text)"
+        echo -e "  • IP Whitelist:    ${CYAN}${whitelist_status}${NC}"
+        echo -e "  • Console URL:     ${CYAN}http://${pub_ip}:${current_port}/ui/${NC}"
+        echo -e "${BOLD}${CYAN}------------------------------------------------------------${NC}"
+        echo -e "  ${CYAN}1.${NC} Reset / Change Admin Password (bcrypt)"
+        echo -e "  ${CYAN}2.${NC} Change Admin Account & Password"
+        echo -e "  ${CYAN}3.${NC} Change Web Panel Port"
+        echo -e "  ${CYAN}4.${NC} Restore Defaults (admin / admin / 10010)"
+        echo -e "  ${CYAN}5.${NC} Disable Web IP Whitelist (Emergency Lockout Recovery)"
+        echo -e "  ${CYAN}6.${NC} Enable Public Web Panel (0.0.0.0 - Zero Mining Downtime)"
+        echo -e "  ${CYAN}7.${NC} Local SSH Stealth Mode Only (127.0.0.1 - Invisible on WAN)"
+        echo -e "  ${CYAN}8.${NC} Completely Turn Off Web Panel (Headless 0-Port - Zero Mining Downtime)"
+        echo -e "  ${CYAN}0.${NC} Return to Main Menu"
+        echo ""
+        local op_choice
+        read_tty "Enter choice [0-8] (default 0): " op_choice
+    else
+        echo -e "${BOLD}${CYAN}========== 安全凭据、端口与公网面板隐身管理 ==========${NC}"
+        echo -e "  • 管理员账号:   ${GREEN}${current_account}${NC}"
+        echo -e "  • 管理员密码:   ${GREEN}${password_display}${NC}"
+        echo -e "  • 面板监听端口: ${GREEN}${current_port}${NC}"
+        echo -e "  • Web 面板状态: $(get_webui_mode_text)"
+        echo -e "  • IP 白名单状态: ${CYAN}${whitelist_status}${NC}"
+        echo -e "  • 控制台访问地址: ${CYAN}http://${pub_ip}:${current_port}/ui/${NC}"
+        echo -e "${BOLD}${CYAN}------------------------------------------------------------${NC}"
+        echo -e "  ${CYAN}1.${NC} 重置/修改管理员密码 (bcrypt 加密写入)"
+        echo -e "  ${CYAN}2.${NC} 修改管理员账号并重置密码"
+        echo -e "  ${CYAN}3.${NC} 修改管理面板端口"
+        echo -e "  ${CYAN}4.${NC} 一键恢复默认设置 (admin / admin / 10010)"
+        echo -e "  ${CYAN}5.${NC} 一键关闭 Web IP 白名单 (公网 IP 变动自锁应急恢复)"
+        echo -e "  ${CYAN}6.${NC} 开启公网 Web 面板 (0.0.0.0，在线矿机零断流即时生效)"
+        echo -e "  ${CYAN}7.${NC} 仅本机 SSH 隐身模式 (绑定 127.0.0.1，公网彻底无法扫描)"
+        echo -e "  ${CYAN}8.${NC} 彻底关闭 Web 面板监听 (纯无头挖矿转发，在线矿机零断流即时生效)"
+        echo -e "  ${CYAN}0.${NC} 返回主菜单"
+        echo ""
+        local op_choice
+        read_tty "请输入选项 [0-8] (默认 0): " op_choice
+    fi
     op_choice=${op_choice:-0}
 
     case "$op_choice" in
@@ -969,6 +1044,34 @@ except Exception:
                 "$bin_path" -workdir "$WORK_DIR" -disable-whitelist
                 systemctl start "$SERVICE_NAME" >/dev/null 2>&1
                 echo -e "${GREEN}Web IP 白名单已关闭，现在可重新访问管理面板修改白名单地址！${NC}"
+            else
+                echo -e "${RED}未检测到已安装的核心程序。${NC}"
+            fi
+            pause
+            ;;
+        6)
+            if [ -x "$bin_path" ]; then
+                "$bin_path" -workdir "$WORK_DIR" -web-ui on
+                echo -e "${GREEN}公网 Web 面板已开启 (http://${pub_ip}:${current_port}/ui/)，在线矿机零断流！${NC}"
+            else
+                echo -e "${RED}未检测到已安装的核心程序。${NC}"
+            fi
+            pause
+            ;;
+        7)
+            if [ -x "$bin_path" ]; then
+                "$bin_path" -workdir "$WORK_DIR" -web-ui local
+                echo -e "${GREEN}已切换为仅本机 127.0.0.1 隐身模式（公网零暴露，在线矿机零断流）！${NC}"
+                echo -e "本地电脑可通过 SSH 隧道安全访问: ${CYAN}ssh -L ${current_port}:127.0.0.1:${current_port} root@${pub_ip}${NC}"
+            else
+                echo -e "${RED}未检测到已安装的核心程序。${NC}"
+            fi
+            pause
+            ;;
+        8)
+            if [ -x "$bin_path" ]; then
+                "$bin_path" -workdir "$WORK_DIR" -web-ui off
+                echo -e "${GREEN}Web 面板监听已彻底关闭（纯无头挖矿运行中，在线矿机零断流）！随时输入 linkproxy web-on 即可秒开。${NC}"
             else
                 echo -e "${RED}未检测到已安装的核心程序。${NC}"
             fi
