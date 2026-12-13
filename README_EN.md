@@ -50,6 +50,7 @@ LinkProxy is an enterprise-grade PoW mining gateway engineered for large-scale m
 | **Strict 1:1 Stratum Mapping** | Maintains a dedicated physical Stratum session per miner. Avoids session multiplexing, eliminating upstream task collisions and VarDiff storms. |
 | **Smooth Routing Transitions** | 10ms paced state synchronization plus native handshake routing for specialized ASIC firmwares. |
 | **O(1) Duplicate Pre-Filtering** | Sliding window deduplication tracker (`RecentShareTracker`) intercepts duplicate/stale shares locally, protecting miners from pool bans. |
+| **ViaBTC IP Ban / Block Mitigation** | Outbound connection pacing and circuit breaking mitigate ViaBTC and pool IP blocking/banning when large farms reconnect through a single egress IP. |
 | **3-Minute Offline Grace Cache** | Seamlessly preserves cumulative shares and hashrate curves across transient network drops and pool reconnections. |
 | **One-Click Port Cloning** | Deep-copies existing port configurations (primary/backup pools, fee rates, whitelists) to launch new ports in seconds. |
 | **VIP Zero-Fee Whitelist** | Exclude VIP client sub-accounts or test rigs with O(1) hash lookup (`FilterWallet`). |
