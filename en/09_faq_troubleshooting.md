@@ -65,3 +65,16 @@ Type `linkproxy` in terminal and select option **`2`** (Check and upgrade to lat
 
 ### Windows Upgrade:
 Download the latest `linkproxy-windows-amd64.zip`, extract, replace the executable, and restart.
+---
+
+## Why does ViaBTC block or ban my IP when multiple miners reconnect?
+
+When a mining farm routes many rigs through a single egress IP to pools such as ViaBTC, temporary IP blocking or banning is usually triggered by:
+1. **Reconnect storms**: power recovery, WAN flaps, or pool failback causing hundreds of simultaneous TCP handshakes within a second (often observed as immediate 0-byte FIN/RST drops right after connect).
+2. **Repeated protocol probes**: sending TLS ClientHello packets to plaintext Stratum ports during transient disconnects.
+3. **Hard per-IP connection limits**: total concurrent miners behind one egress IP exceeding the pool's per-IP quota.
+
+**How LinkProxy mitigates this:**
+- Built-in outbound connection pacing, immediate FIN/RST circuit breaking with exponential backoff, and protocol affinity caching are enabled by default to smooth reconnect bursts and reduce ViaBTC / pool IP blocking.
+- Use explicit TCP or SSL when the upstream protocol is known, and configure a backup pool from a different provider.
+- If total concurrent rigs exceed a pool's hard per-IP cap, split traffic across multiple egress IPs or proxy nodes.
