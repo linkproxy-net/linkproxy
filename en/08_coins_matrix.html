@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>08. Supported Coins &amp; Miner Config | LinkProxy Docs</title>
+  <meta name="description" content="Full matrix of 15 supported PoW coins (BTC, BCH, LTC, ETC, ETHW, ZEC, KAS, CKB, PRL, QTC) and ASIC/GPU miner config examples.">
+  <meta name="keywords" content="LinkProxy, Stratum Proxy, 矿机代理, 算力中转, ViaBTC 封禁 IP, ViaBTC 阻断 IP, BTC中转, LTC代理, ETC代理, Kaspa代理, PRL, QTC, minerproxy">
+  <meta name="author" content="linkproxy-net">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://linkproxy-net.github.io/linkproxy/en/08_coins_matrix.html" />
+  <link rel="alternate" hreflang="zh-CN" href="https://linkproxy-net.github.io/linkproxy/08_coins_matrix.html" />
+  <link rel="alternate" hreflang="en" href="https://linkproxy-net.github.io/linkproxy/en/08_coins_matrix.html" />
+  <link rel="alternate" hreflang="x-default" href="https://linkproxy-net.github.io/linkproxy/08_coins_matrix.html" />
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="LinkProxy Documentation">
+  <meta property="og:title" content="08. Supported Coins &amp; Miner Config | LinkProxy Docs">
+  <meta property="og:description" content="Full matrix of 15 supported PoW coins (BTC, BCH, LTC, ETC, ETHW, ZEC, KAS, CKB, PRL, QTC) and ASIC/GPU miner config examples.">
+  <meta property="og:url" content="https://linkproxy-net.github.io/linkproxy/en/08_coins_matrix.html">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "08. Supported Coins & Miner Config | LinkProxy Docs",
+  "description": "Full matrix of 15 supported PoW coins (BTC, BCH, LTC, ETC, ETHW, ZEC, KAS, CKB, PRL, QTC) and ASIC/GPU miner config examples.",
+  "url": "https://linkproxy-net.github.io/linkproxy/en/08_coins_matrix.html",
+  "dateModified": "2026-12-14",
+  "inLanguage": "en",
+  "author": {
+    "@type": "Organization",
+    "name": "LinkProxy"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "LinkProxy"
+  }
+}
+  </script>
+  <style>
+:root {
+  --primary: #0284c7;
+  --primary-dark: #0369a1;
+  --bg: #ffffff;
+  --sidebar-bg: #f8fafc;
+  --border: #e2e8f0;
+  --text: #1e293b;
+  --muted: #64748b;
+  --code-bg: #0f172a;
+  --code-fg: #e2e8f0;
+  --sidebar-w: 280px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.72;
+  font-size: 15px;
+}
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 56px;
+  background: rgba(255,255,255,0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  z-index: 200;
+}
+.topbar-left { display: flex; align-items: center; gap: 12px; }
+.brand {
+  font-weight: 700;
+  font-size: 17px;
+  color: #0f172a;
+  letter-spacing: -0.2px;
+}
+.brand span { color: var(--primary); }
+.menu-btn {
+  display: none;
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 6px;
+  padding: 5px 10px;
+  cursor: pointer;
+  font-size: 15px;
+}
+.topbar-nav { display: flex; align-items: center; gap: 8px; }
+.topbar-nav a {
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 600;
+}
+.topbar-nav a:hover { background: #e2e8f0; text-decoration: none; }
+.topbar-nav a.active-lang { background: var(--primary); color: #fff; }
+.layout { display: flex; padding-top: 56px; min-height: 100vh; }
+.sidebar {
+  position: fixed;
+  top: 56px; bottom: 0; left: 0;
+  width: var(--sidebar-w);
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 18px 14px 32px;
+  z-index: 150;
+}
+.sidebar-group {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin: 16px 8px 6px;
+}
+.sidebar-link {
+  display: block;
+  padding: 7px 10px;
+  border-radius: 6px;
+  color: #334155;
+  font-size: 14px;
+  margin-bottom: 2px;
+}
+.sidebar-link:hover { background: #e2e8f0; text-decoration: none; color: #0f172a; }
+.sidebar-link.active {
+  background: #e0f2fe;
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+.content-wrap {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  min-width: 0;
+  padding: 32px 44px 64px;
+  max-width: calc(920px + var(--sidebar-w));
+}
+article h1 {
+  font-size: 28px;
+  line-height: 1.3;
+  margin: 0 0 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  color: #0f172a;
+}
+article h2 {
+  font-size: 20px;
+  margin: 30px 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #0f172a;
+}
+article h3 { font-size: 16.5px; margin: 22px 0 8px; color: #1e293b; }
+article p { margin: 12px 0; }
+article ul, article ol { margin: 10px 0 14px; padding-left: 24px; }
+article li { margin: 6px 0; }
+article hr { border: 0; border-top: 1px solid var(--border); margin: 26px 0; }
+article blockquote {
+  margin: 16px 0;
+  border-left: 4px solid #38bdf8;
+  background: #f0f9ff;
+  color: var(--primary-dark);
+  padding: 12px 16px;
+  border-radius: 0 6px 6px 0;
+}
+article blockquote p { margin: 0; }
+article code {
+  background: #f1f5f9;
+  color: #0f172a;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: "JetBrains Mono", Consolas, "Fira Code", monospace;
+  font-size: 13px;
+}
+.code-block { position: relative; margin: 14px 0; }
+.code-block pre {
+  margin: 0;
+  background: var(--code-bg);
+  color: var(--code-fg);
+  padding: 14px 16px;
+  border-radius: 8px;
+  overflow-x: auto;
+  line-height: 1.55;
+}
+.code-block pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  font-size: 13px;
+}
+.copy-btn {
+  position: absolute;
+  top: 8px; right: 8px;
+  background: rgba(255,255,255,0.12);
+  color: #e2e8f0;
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 5px;
+  padding: 3px 9px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.copy-btn:hover { background: rgba(255,255,255,0.24); }
+.table-wrap { overflow-x: auto; margin: 16px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+table th, table td {
+  border: 1px solid var(--border);
+  padding: 10px 12px;
+  text-align: left;
+}
+table th { background: #f8fafc; font-weight: 600; color: #0f172a; }
+table tr:nth-child(2n) { background: #fcfcfd; }
+.pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 44px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+.pager a {
+  display: inline-block;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 500;
+}
+.pager a:hover { border-color: var(--primary); color: var(--primary); text-decoration: none; }
+footer {
+  margin-top: 32px;
+  font-size: 13px;
+  color: var(--muted);
+}
+@media (max-width: 860px) {
+  .menu-btn { display: inline-block; }
+  .sidebar { transform: translateX(-100%); transition: transform 0.2s ease; }
+  .sidebar.open { transform: translateX(0); box-shadow: 0 8px 24px rgba(15,23,42,0.18); }
+  .content-wrap { margin-left: 0; padding: 24px 18px 48px; }
+}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" type="button" aria-label="Toggle Menu" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+      <a class="brand" href="./">Link<span>Proxy</span> Docs</a>
+    </div>
+    <nav class="topbar-nav" aria-label="Language and repository">
+      <a href="../08_coins_matrix.html" class="">简体中文</a>
+      <a href="08_coins_matrix.html" class="active-lang">English</a>
+      <a href="https://github.com/linkproxy-net/linkproxy" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar" aria-label="Documentation Navigation">
+      <a class="sidebar-link" href="./">Documentation Home</a>
+      <div class="sidebar-group">01. Deployment &amp; Quick Start</div>
+      <a class="sidebar-link" href="01_quickstart.html">Installation &amp; Quick Start</a>
+      <div class="sidebar-group">02. Networking &amp; Topology</div>
+      <a class="sidebar-link" href="02_architecture.html">Common Network Topologies</a>
+      <div class="sidebar-group">03. Ports &amp; Pool Config</div>
+      <a class="sidebar-link" href="03_ports_and_pools.html">Port Management &amp; Protocols</a>
+      <div class="sidebar-group">04. Fee Routing &amp; Multi-Wallet</div>
+      <a class="sidebar-link" href="04_fee_mining.html">Fee Mining &amp; PayList Distribution</a>
+      <div class="sidebar-group">05. Encrypted Tunnel</div>
+      <a class="sidebar-link" href="05_encrypted_tunnel.html">Encrypted Tunnel Guide</a>
+      <div class="sidebar-group">06. Advanced Settings &amp; Vardiff</div>
+      <a class="sidebar-link" href="06_advanced_vardiff.html">Advanced Parameters &amp; Vardiff</a>
+      <div class="sidebar-group">07. Security &amp; Telemetry</div>
+      <a class="sidebar-link" href="07_security_defense.html">Security Defense &amp; Live Logs</a>
+      <div class="sidebar-group">08. Supported Coins &amp; Miners</div>
+      <a class="sidebar-link active" href="08_coins_matrix.html">Coin Matrix &amp; Miner Config</a>
+      <div class="sidebar-group">09. Troubleshooting FAQ</div>
+      <a class="sidebar-link" href="09_faq_troubleshooting.html">Troubleshooting &amp; Ops FAQ</a>
+    </aside>
+
+    <main class="content-wrap">
+      <article>
+<h1 id="08-supported-coins-miner-setup">08. Supported Coins &amp; Miner Setup</h1>
+<p>LinkProxy provides native support for 15 major PoW algorithms and next-generation coins.</p>
+<hr />
+<h2 id="supported-coin-matrix">Supported Coin Matrix</h2>
+<div class="table-wrap"><table><thead><tr><th>Coin</th><th>Full Name</th><th>Algorithm (PoW)</th><th>Hashrate Unit</th><th>Recommended Protocol</th><th>Compatible Hardware</th></tr></thead><tbody><tr><td><strong>BTC</strong></td><td>Bitcoin</td><td>SHA256d</td><td>TH/s, EH/s</td><td>SSLMIX / ECCP256MIX</td><td>Antminer S19/S21, Whatsminer M30/M50</td></tr><tr><td><strong>BCH</strong></td><td>Bitcoin Cash</td><td>SHA256d</td><td>TH/s, PH/s</td><td>SSLMIX</td><td>Antminer, Whatsminer series</td></tr><tr><td><strong>LTC</strong></td><td>Litecoin</td><td>Scrypt</td><td>GH/s, TH/s</td><td>SSLMIX</td><td>Antminer L7/L9, Goldshell series</td></tr><tr><td><strong>ETC</strong></td><td>Ethereum Classic</td><td>Etchash</td><td>MH/s, GH/s</td><td>SSLMIX</td><td>Jasminer, Poloniex ASIC, GPU rigs</td></tr><tr><td><strong>ETHW</strong></td><td>EthereumPoW</td><td>Ethash</td><td>MH/s, GH/s</td><td>SSLMIX</td><td>GPU rigs, Ethash ASICs</td></tr><tr><td><strong>ZEC</strong></td><td>Zcash</td><td>Equihash</td><td>KSol/s</td><td>SSLMIX</td><td>Antminer Z15 series</td></tr><tr><td><strong>SC</strong></td><td>Siacoin</td><td>Blake2b-Sia</td><td>GH/s, TH/s</td><td>SSLMIX</td><td>Goldshell, Antminer SC series</td></tr><tr><td><strong>DASH</strong></td><td>Dash</td><td>X11</td><td>GH/s, TH/s</td><td>SSLMIX</td><td>Antminer D9 series</td></tr><tr><td><strong>CKB</strong></td><td>Nervos</td><td>Eaglesong</td><td>TH/s</td><td>SSLMIX</td><td>Antminer K7 series</td></tr><tr><td><strong>CFX</strong></td><td>Conflux</td><td>Octopus</td><td>MH/s, GH/s</td><td>SSLMIX</td><td>GPU rigs</td></tr><tr><td><strong>ALEO</strong></td><td>Aleo ZKP</td><td>SnarkVM</td><td>K/s, M/s</td><td>TCP / SSLMIX</td><td>Specialized GPU/CPU nodes</td></tr><tr><td><strong>KAS</strong></td><td>Kaspa</td><td>kHeavyHash</td><td>GH/s, TH/s</td><td>SSLMIX</td><td>Antminer KS3/KS5, IceRiver series</td></tr><tr><td><strong>ALPH</strong></td><td>Alephium</td><td>Blake3</td><td>GH/s, TH/s</td><td>SSLMIX</td><td>Specialized Blake3 ASICs</td></tr><tr><td><strong>PRL</strong></td><td>Pearlhash</td><td>Pearlhash</td><td>MH/s, GH/s</td><td>SSLMIX / TCP</td><td>SRBMiner, custom rigs</td></tr><tr><td><strong>QTC</strong></td><td>Quantus</td><td>Quantus PoW</td><td>GH/s, TH/s</td><td>SSLMIX / TCP</td><td>Official client, compute nodes</td></tr></tbody></table></div>
+<hr />
+<h2 id="next-gen-coins-native-support-prl-qtc">Next-Gen Coins Native Support (PRL &amp; QTC)</h2>
+<ul><li><strong>PRL (Pearlhash)</strong>: Dual-algorithm protocol frame unpacker aligns dashboard hashrate with real pool payouts in real time.</li><li><strong>QTC (Quantus)</strong>: Poseidon2 protocol state machine with ultra-low latency share forwarding.</li></ul>
+<hr />
+<h2 id="miner-configuration-examples">Miner Configuration Examples</h2>
+<p>Point your miner's pool setting to your LinkProxy server IP and port:</p>
+<h3 id="1-antminer-s19s21-btc-example">1. Antminer S19/S21 (BTC Example)</h3>
+<ul><li><strong>URL</strong>: <code>stratum+tcp://YOUR_PROXY_IP:8888</code></li><li><strong>Worker</strong>: <code>YourWallet.worker01</code></li><li><strong>Password</strong>: <code>123</code> or <code>x</code></li></ul>
+<h3 id="2-antminer-l7l9-ltcdoge-example">2. Antminer L7/L9 (LTC/DOGE Example)</h3>
+<ul><li><strong>URL</strong>: <code>stratum+tcp://YOUR_PROXY_IP:3333</code></li><li><strong>Worker</strong>: <code>YourLTCAccount.worker01</code></li><li><strong>Password</strong>: <code>x</code></li></ul>
+<h3 id="3-gpu-rig-srbminer-example-for-etc-prl">3. GPU Rig (SRBMiner Example for ETC / PRL)</h3>
+<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code class="language-bash"># ETC Example
+SRBMiner-MULTI.exe --algorithm etchash --pool YOUR_PROXY_IP:9999 --wallet YourETCWallet.gpu01
+
+# PRL Example
+SRBMiner-MULTI.exe --algorithm pearlhash --pool YOUR_PROXY_IP:7777 --wallet YourPRLWallet.worker01</code></pre></div>
+      </article>
+      <nav class="pager" aria-label="Page navigation">
+        <a href="07_security_defense.html">&larr; Security Defense &amp; Live Logs</a>
+        <a href="09_faq_troubleshooting.html">Troubleshooting &amp; Ops FAQ &rarr;</a>
+      </nav>
+      <footer>LinkProxy Official Documentation · <a href="https://github.com/linkproxy-net/linkproxy" target="_blank" rel="noopener noreferrer">GitHub Releases</a></footer>
+    </main>
+  </div>
+
+  <script>
+    function copyCode(btn) {
+      var code = btn.nextElementSibling ? btn.nextElementSibling.innerText : "";
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(code).then(function () {
+        btn.textContent = "Copied";
+        setTimeout(function () { btn.textContent = "Copy"; }, 1500);
+      });
+    }
+  </script>
+</body>
+</html>

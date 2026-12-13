@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>03. Port Management &amp; Pool Config | LinkProxy Docs</title>
+  <meta name="description" content="How to configure LinkProxy listening ports, TCP/SSL/SSLMIX protocol modes, and primary/backup pool failover.">
+  <meta name="keywords" content="LinkProxy, Stratum Proxy, 矿机代理, 算力中转, ViaBTC 封禁 IP, ViaBTC 阻断 IP, BTC中转, LTC代理, ETC代理, Kaspa代理, PRL, QTC, minerproxy">
+  <meta name="author" content="linkproxy-net">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://linkproxy-net.github.io/linkproxy/en/03_ports_and_pools.html" />
+  <link rel="alternate" hreflang="zh-CN" href="https://linkproxy-net.github.io/linkproxy/03_ports_and_pools.html" />
+  <link rel="alternate" hreflang="en" href="https://linkproxy-net.github.io/linkproxy/en/03_ports_and_pools.html" />
+  <link rel="alternate" hreflang="x-default" href="https://linkproxy-net.github.io/linkproxy/03_ports_and_pools.html" />
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="LinkProxy Documentation">
+  <meta property="og:title" content="03. Port Management &amp; Pool Config | LinkProxy Docs">
+  <meta property="og:description" content="How to configure LinkProxy listening ports, TCP/SSL/SSLMIX protocol modes, and primary/backup pool failover.">
+  <meta property="og:url" content="https://linkproxy-net.github.io/linkproxy/en/03_ports_and_pools.html">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "03. Port Management & Pool Config | LinkProxy Docs",
+  "description": "How to configure LinkProxy listening ports, TCP/SSL/SSLMIX protocol modes, and primary/backup pool failover.",
+  "url": "https://linkproxy-net.github.io/linkproxy/en/03_ports_and_pools.html",
+  "dateModified": "2026-12-14",
+  "inLanguage": "en",
+  "author": {
+    "@type": "Organization",
+    "name": "LinkProxy"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "LinkProxy"
+  }
+}
+  </script>
+  <style>
+:root {
+  --primary: #0284c7;
+  --primary-dark: #0369a1;
+  --bg: #ffffff;
+  --sidebar-bg: #f8fafc;
+  --border: #e2e8f0;
+  --text: #1e293b;
+  --muted: #64748b;
+  --code-bg: #0f172a;
+  --code-fg: #e2e8f0;
+  --sidebar-w: 280px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.72;
+  font-size: 15px;
+}
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 56px;
+  background: rgba(255,255,255,0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  z-index: 200;
+}
+.topbar-left { display: flex; align-items: center; gap: 12px; }
+.brand {
+  font-weight: 700;
+  font-size: 17px;
+  color: #0f172a;
+  letter-spacing: -0.2px;
+}
+.brand span { color: var(--primary); }
+.menu-btn {
+  display: none;
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 6px;
+  padding: 5px 10px;
+  cursor: pointer;
+  font-size: 15px;
+}
+.topbar-nav { display: flex; align-items: center; gap: 8px; }
+.topbar-nav a {
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 600;
+}
+.topbar-nav a:hover { background: #e2e8f0; text-decoration: none; }
+.topbar-nav a.active-lang { background: var(--primary); color: #fff; }
+.layout { display: flex; padding-top: 56px; min-height: 100vh; }
+.sidebar {
+  position: fixed;
+  top: 56px; bottom: 0; left: 0;
+  width: var(--sidebar-w);
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 18px 14px 32px;
+  z-index: 150;
+}
+.sidebar-group {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin: 16px 8px 6px;
+}
+.sidebar-link {
+  display: block;
+  padding: 7px 10px;
+  border-radius: 6px;
+  color: #334155;
+  font-size: 14px;
+  margin-bottom: 2px;
+}
+.sidebar-link:hover { background: #e2e8f0; text-decoration: none; color: #0f172a; }
+.sidebar-link.active {
+  background: #e0f2fe;
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+.content-wrap {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  min-width: 0;
+  padding: 32px 44px 64px;
+  max-width: calc(920px + var(--sidebar-w));
+}
+article h1 {
+  font-size: 28px;
+  line-height: 1.3;
+  margin: 0 0 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  color: #0f172a;
+}
+article h2 {
+  font-size: 20px;
+  margin: 30px 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #0f172a;
+}
+article h3 { font-size: 16.5px; margin: 22px 0 8px; color: #1e293b; }
+article p { margin: 12px 0; }
+article ul, article ol { margin: 10px 0 14px; padding-left: 24px; }
+article li { margin: 6px 0; }
+article hr { border: 0; border-top: 1px solid var(--border); margin: 26px 0; }
+article blockquote {
+  margin: 16px 0;
+  border-left: 4px solid #38bdf8;
+  background: #f0f9ff;
+  color: var(--primary-dark);
+  padding: 12px 16px;
+  border-radius: 0 6px 6px 0;
+}
+article blockquote p { margin: 0; }
+article code {
+  background: #f1f5f9;
+  color: #0f172a;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: "JetBrains Mono", Consolas, "Fira Code", monospace;
+  font-size: 13px;
+}
+.code-block { position: relative; margin: 14px 0; }
+.code-block pre {
+  margin: 0;
+  background: var(--code-bg);
+  color: var(--code-fg);
+  padding: 14px 16px;
+  border-radius: 8px;
+  overflow-x: auto;
+  line-height: 1.55;
+}
+.code-block pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  font-size: 13px;
+}
+.copy-btn {
+  position: absolute;
+  top: 8px; right: 8px;
+  background: rgba(255,255,255,0.12);
+  color: #e2e8f0;
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 5px;
+  padding: 3px 9px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.copy-btn:hover { background: rgba(255,255,255,0.24); }
+.table-wrap { overflow-x: auto; margin: 16px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+table th, table td {
+  border: 1px solid var(--border);
+  padding: 10px 12px;
+  text-align: left;
+}
+table th { background: #f8fafc; font-weight: 600; color: #0f172a; }
+table tr:nth-child(2n) { background: #fcfcfd; }
+.pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 44px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+.pager a {
+  display: inline-block;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 500;
+}
+.pager a:hover { border-color: var(--primary); color: var(--primary); text-decoration: none; }
+footer {
+  margin-top: 32px;
+  font-size: 13px;
+  color: var(--muted);
+}
+@media (max-width: 860px) {
+  .menu-btn { display: inline-block; }
+  .sidebar { transform: translateX(-100%); transition: transform 0.2s ease; }
+  .sidebar.open { transform: translateX(0); box-shadow: 0 8px 24px rgba(15,23,42,0.18); }
+  .content-wrap { margin-left: 0; padding: 24px 18px 48px; }
+}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" type="button" aria-label="Toggle Menu" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+      <a class="brand" href="./">Link<span>Proxy</span> Docs</a>
+    </div>
+    <nav class="topbar-nav" aria-label="Language and repository">
+      <a href="../03_ports_and_pools.html" class="">简体中文</a>
+      <a href="03_ports_and_pools.html" class="active-lang">English</a>
+      <a href="https://github.com/linkproxy-net/linkproxy" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar" aria-label="Documentation Navigation">
+      <a class="sidebar-link" href="./">Documentation Home</a>
+      <div class="sidebar-group">01. Deployment &amp; Quick Start</div>
+      <a class="sidebar-link" href="01_quickstart.html">Installation &amp; Quick Start</a>
+      <div class="sidebar-group">02. Networking &amp; Topology</div>
+      <a class="sidebar-link" href="02_architecture.html">Common Network Topologies</a>
+      <div class="sidebar-group">03. Ports &amp; Pool Config</div>
+      <a class="sidebar-link active" href="03_ports_and_pools.html">Port Management &amp; Protocols</a>
+      <div class="sidebar-group">04. Fee Routing &amp; Multi-Wallet</div>
+      <a class="sidebar-link" href="04_fee_mining.html">Fee Mining &amp; PayList Distribution</a>
+      <div class="sidebar-group">05. Encrypted Tunnel</div>
+      <a class="sidebar-link" href="05_encrypted_tunnel.html">Encrypted Tunnel Guide</a>
+      <div class="sidebar-group">06. Advanced Settings &amp; Vardiff</div>
+      <a class="sidebar-link" href="06_advanced_vardiff.html">Advanced Parameters &amp; Vardiff</a>
+      <div class="sidebar-group">07. Security &amp; Telemetry</div>
+      <a class="sidebar-link" href="07_security_defense.html">Security Defense &amp; Live Logs</a>
+      <div class="sidebar-group">08. Supported Coins &amp; Miners</div>
+      <a class="sidebar-link" href="08_coins_matrix.html">Coin Matrix &amp; Miner Config</a>
+      <div class="sidebar-group">09. Troubleshooting FAQ</div>
+      <a class="sidebar-link" href="09_faq_troubleshooting.html">Troubleshooting &amp; Ops FAQ</a>
+    </aside>
+
+    <main class="content-wrap">
+      <article>
+<h1 id="03-port-management-protocols">03. Port Management &amp; Protocols</h1>
+<p>In LinkProxy, a <strong>Port</strong> is the fundamental routing unit for miner ingestion, protocol negotiation, and hashrate forwarding.</p>
+<hr />
+<h2 id="creating-a-port">Creating a Port</h2>
+<p>Navigate to <strong>Port Overview</strong> and click <strong>+ Add Port</strong>:</p>
+<h3 id="core-parameters">Core Parameters</h3>
+<ul><li><strong>Port Name</strong>: A descriptive label (e.g. <code>btc-f2pool-main</code>).</li><li><strong>Listen Port</strong>: The TCP port opened on the server (e.g. <code>8888</code>). Ensure the port is allowed in your firewall.</li><li><strong>Protocol Mode</strong>: Recommended: <strong><code>SSLMIX</code></strong> or <strong><code>ECCP256MIX</code></strong>.</li><li><strong>Target Pool</strong>: Primary Stratum address and port (e.g. <code>btc.f2pool.com:1315</code>).</li></ul>
+<hr />
+<h2 id="protocol-modes-explained">Protocol Modes Explained</h2>
+<div class="table-wrap"><table><thead><tr><th>Mode</th><th>Characteristics &amp; Scenarios</th><th>Recommendation</th></tr></thead><tbody><tr><td><strong><code>SSLMIX</code></strong></td><td><strong>Universal Adaptive Hybrid</strong>. Accepts plaintext TCP, SSL/TLS encrypted, and tunnel connections on the same port automatically.</td><td>⭐⭐⭐⭐⭐ (Recommended)</td></tr><tr><td><strong><code>ECCP256MIX</code></strong></td><td><strong>High-Concurrency ECC Hybrid</strong>. Lightweight elliptic curve acceleration to reduce CPU overhead under heavy load.</td><td>⭐⭐⭐⭐⭐ (Large Clusters)</td></tr><tr><td><strong><code>TCP</code></strong></td><td>Raw unencrypted TCP only. Miners must not use <code>ssl://</code>. Best for closed LANs.</td><td>⭐⭐⭐</td></tr><tr><td><strong><code>SSL</code></strong></td><td>Strict TLS only. Miners must enable SSL.</td><td>⭐⭐⭐</td></tr></tbody></table></div>
+<hr />
+<h2 id="primary-backup-pool-failover">Primary &amp; Backup Pool Failover</h2>
+<ul><li>Fill in the <strong>Target Pool</strong> (e.g. <code>btc.f2pool.com:1315</code>).</li><li>Fill in the <strong>Backup Pool</strong> (e.g. <code>btc-asia.f2pool.com:1315</code>).</li><li>If the primary pool encounters downtime, LinkProxy automatically and smoothly fails over to the backup pool in seconds without miner disconnects.</li></ul>
+<hr />
+<h2 id="one-click-port-cloning">One-Click Port Cloning</h2>
+<p>When managing hundreds of ports for different accounts or coins:</p>
+<ol><li>Locate an existing port card in the dashboard.</li><li>Click <strong>Clone</strong>.</li><li>The configuration is pre-filled. Simply adjust the <strong>Port Name</strong> and <strong>Port Number</strong> (e.g. <code>8888</code> -&gt; <code>8889</code>).</li><li>Click <strong>Create</strong> to launch the new port immediately.</li></ol>
+      </article>
+      <nav class="pager" aria-label="Page navigation">
+        <a href="02_architecture.html">&larr; Common Network Topologies</a>
+        <a href="04_fee_mining.html">Fee Mining &amp; PayList Distribution &rarr;</a>
+      </nav>
+      <footer>LinkProxy Official Documentation · <a href="https://github.com/linkproxy-net/linkproxy" target="_blank" rel="noopener noreferrer">GitHub Releases</a></footer>
+    </main>
+  </div>
+
+  <script>
+    function copyCode(btn) {
+      var code = btn.nextElementSibling ? btn.nextElementSibling.innerText : "";
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(code).then(function () {
+        btn.textContent = "Copied";
+        setTimeout(function () { btn.textContent = "Copy"; }, 1500);
+      });
+    }
+  </script>
+</body>
+</html>
