@@ -10,7 +10,7 @@ BINARY_NAME="linkproxy-linux-amd64"
 GITHUB_REPO="linkproxy-net/linkproxy"
 RAW_LATEST_URL="https://github.com/${GITHUB_REPO}/releases/latest"
 RAW_INSTALL_SH_URL="https://github.com/${GITHUB_REPO}/releases/latest/download/install.sh"
-SCRIPT_VERSION="v2.2.173"
+SCRIPT_VERSION="v2.3.0"
 
 ROUTE_CONF_FILE="/etc/default/linkproxy_route"
 CUSTOM_MIRROR="${LINKPROXY_MIRROR:-}"
@@ -22,6 +22,16 @@ MIRROR_PREFIXES=(
     "https://gh-proxy.com/"
     "https://ghproxy.net/"
 )
+
+# Overridable system paths (sandbox tests point these at temp dirs)
+PROC_ROOT="${LP_PROC_ROOT:-/proc}"
+SYSTEMD_UNIT_DIR="${LP_SYSTEMD_UNIT_DIR:-/etc/systemd/system}"
+SYSCTL_D_DIR="${LP_SYSCTL_D_DIR:-/etc/sysctl.d}"
+MODULES_LOAD_DIR="${LP_MODULES_LOAD_DIR:-/etc/modules-load.d}"
+MODPROBE_D_DIR="${LP_MODPROBE_D_DIR:-/etc/modprobe.d}"
+CONNTRACK_PROC_FILE="${LP_CONNTRACK_PROC_FILE:-/proc/sys/net/netfilter/nf_conntrack_max}"
+CONNTRACK_HASHSIZE_FILE="${LP_CONNTRACK_HASHSIZE_FILE:-/sys/module/nf_conntrack/parameters/hashsize}"
+MEMINFO_FILE="${LP_MEMINFO_FILE:-/proc/meminfo}"
 
 load_route_config() {
     if [ -f "$ROUTE_CONF_FILE" ]; then
@@ -167,7 +177,7 @@ get_latest_release_tag() {
         fi
     done
 
-    echo "v2.2.173"
+    echo "v2.3.0"
 }
 
 # Detect active working directory if already installed
@@ -236,6 +246,30 @@ is_safe_workdir() {
 
 check_root
 
+# Print the lowercase SHA-256 of $1 (sha256sum -> shasum -a 256 -> openssl). Returns 1 when no tool works.
+compute_sha256() {
+    local file_path="$1"
+    local sum=""
+    [ -f "$file_path" ] || return 1
+    if [ -z "$sum" ] && command -v sha256sum >/dev/null 2>&1; then
+        sum=$(sha256sum "$file_path" 2>/dev/null | awk '{print $1}')
+    fi
+    if ! [[ "$sum" =~ ^[0-9a-fA-F]{64}$ ]] && command -v shasum >/dev/null 2>&1; then
+        sum=$(shasum -a 256 "$file_path" 2>/dev/null | awk '{print $1}')
+    fi
+    if ! [[ "$sum" =~ ^[0-9a-fA-F]{64}$ ]] && command -v openssl >/dev/null 2>&1; then
+        sum=$(openssl dgst -sha256 "$file_path" 2>/dev/null | awk '{print $NF}')
+    fi
+    sum=$(printf '%s' "$sum" | tr 'A-F' 'a-f')
+    if [[ "$sum" =~ ^[0-9a-f]{64}$ ]]; then
+        printf '%s\n' "$sum"
+        return 0
+    fi
+    return 1
+}
+
+# Print the expected SHA-256 of asset $2 from the SHA256SUMS of release tag $1.
+# Order: custom mirror, official GitHub release, public mirror prefixes. HTML error pages are skipped.
 fetch_expected_sha256() {
     local tag="$1"
     local asset_name="$2"
@@ -243,6 +277,7 @@ fetch_expected_sha256() {
     local sum_urls=()
 
     if [ -n "$CUSTOM_MIRROR" ]; then
+        sum_urls+=("${CUSTOM_MIRROR}/releases/download/${tag}/SHA256SUMS")
         sum_urls+=("${CUSTOM_MIRROR}/SHA256SUMS")
     fi
     local gh_sums="https://github.com/${GITHUB_REPO}/releases/download/${tag}/SHA256SUMS"
@@ -252,35 +287,43 @@ fetch_expected_sha256() {
     done
 
     for u in "${sum_urls[@]}"; do
+        sums_body=""
         if command -v curl >/dev/null 2>&1; then
             sums_body=$(curl -fsSL --connect-timeout 2 --max-time 4 "$u" 2>/dev/null || true)
         elif command -v wget >/dev/null 2>&1; then
             sums_body=$(wget -q --timeout=4 --tries=1 -O - "$u" 2>/dev/null || true)
         fi
-        if [ -n "$sums_body" ]; then
-            local matched
-            matched=$(echo "$sums_body" | awk -v target="$asset_name" '$2 == target || $2 == ("*" target) { print tolower($1); exit }')
-            if [[ "$matched" =~ ^[0-9a-f]{64}$ ]]; then
-                echo "$matched"
-                return 0
-            fi
+        [ -n "$sums_body" ] || continue
+        sums_body=$(printf '%s\n' "$sums_body" | tr -d '\r')
+        if printf '%s\n' "$sums_body" | head -n 1 | grep -qE '^[[:space:]]*<'; then
+            continue
+        fi
+        local matched
+        matched=$(printf '%s\n' "$sums_body" | awk -v target="$asset_name" '{ name = $2; sub(/^\*/, "", name); sub(/^\.\//, "", name); if (name == target) { print tolower($1); exit } }')
+        if [[ "$matched" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "$matched"
+            return 0
         fi
     done
     return 1
 }
 
+# Fail-closed download validation: a hash mismatch is always rejected; a missing hash is only accepted
+# when the operator explicitly sets LP_INSECURE_SKIP_SHA=1.
 validate_downloaded_file() {
     local file_path="$1"
     local raw_url="$2"
     local expected_sha="$3"
     [ -s "$file_path" ] || return 1
 
-    if [ -n "$expected_sha" ] && command -v sha256sum >/dev/null 2>&1; then
-        local actual_sha
-        actual_sha=$(sha256sum "$file_path" 2>/dev/null | awk '{print tolower($1)}')
-        if [ "$actual_sha" != "$expected_sha" ]; then
-            return 1
-        fi
+    if [ -n "$expected_sha" ]; then
+        expected_sha=$(printf '%s' "$expected_sha" | tr 'A-F' 'a-f')
+        [[ "$expected_sha" =~ ^[0-9a-f]{64}$ ]] || return 1
+        local actual_sha=""
+        actual_sha=$(compute_sha256 "$file_path") || return 1
+        [ "$actual_sha" = "$expected_sha" ] || return 1
+    elif [ "${LP_INSECURE_SKIP_SHA:-0}" != "1" ]; then
+        return 1
     fi
 
     case "$raw_url" in
@@ -343,43 +386,166 @@ download_with_fallback() {
     return 1
 }
 
+# Return 0 only when PID $1 is positively identified as a linkproxy process (expected binary $2).
+# Fail-closed: unknown or unrelated processes return 1.
+is_pid_linkproxy() {
+    local pid="$1"
+    local expected_bin_path="${2:-}"
+    [[ "$pid" =~ ^[1-9][0-9]*$ ]] || return 1
+    [ "$pid" -gt 1 ] || return 1
+    [ "$pid" -ne "$$" ] || return 1
+    [ -d "$PROC_ROOT/$pid" ] || return 1
+
+    local exe_path=""
+    exe_path=$(readlink "$PROC_ROOT/$pid/exe" 2>/dev/null || true)
+    if [ -n "$exe_path" ]; then
+        exe_path="${exe_path% (deleted)}"
+        if [ -n "$expected_bin_path" ] && [ "$exe_path" = "$expected_bin_path" ]; then
+            return 0
+        fi
+        local exe_base
+        exe_base=$(basename -- "$exe_path" | tr 'A-Z' 'a-z')
+        case "$exe_base" in
+            linkproxy*) return 0 ;;
+        esac
+        return 1
+    fi
+
+    # exe link unreadable (restricted /proc): require comm and cmdline to agree on linkproxy.
+    local comm="" arg0="" known=0
+    if [ -r "$PROC_ROOT/$pid/comm" ]; then
+        comm=$(head -n 1 "$PROC_ROOT/$pid/comm" 2>/dev/null | tr -d '\r\n' | tr 'A-Z' 'a-z')
+    fi
+    if [ -r "$PROC_ROOT/$pid/cmdline" ]; then
+        arg0=$(tr '\0' '\n' < "$PROC_ROOT/$pid/cmdline" 2>/dev/null | head -n 1)
+        [ -n "$arg0" ] && arg0=$(basename -- "$arg0" | tr 'A-Z' 'a-z')
+    fi
+    if [ -n "$comm" ]; then
+        case "$comm" in
+            linkproxy*) known=1 ;;
+            *) return 1 ;;
+        esac
+    fi
+    if [ -n "$arg0" ]; then
+        case "$arg0" in
+            linkproxy*) known=1 ;;
+            *) return 1 ;;
+        esac
+    fi
+    [ "$known" = "1" ]
+}
+
+# Remove PID file $1 only when it is provably stale (invalid PID, dead process, or a readable exe link to an
+# unrelated binary). When /proc cannot be inspected the file is kept, so a live daemon stays reachable.
+clean_stale_pid_file() {
+    local pid_file="$1"
+    local expected_bin_path="${2:-}"
+    [ -f "$pid_file" ] || return 0
+
+    local pid=""
+    pid=$(head -n 1 "$pid_file" 2>/dev/null | tr -d '[:space:]')
+    if ! [[ "$pid" =~ ^[0-9]+$ ]] || [ "$pid" -le 1 ]; then
+        rm -f -- "$pid_file"
+        return 0
+    fi
+    if [ ! -d "$PROC_ROOT/$pid" ]; then
+        rm -f -- "$pid_file"
+        return 0
+    fi
+
+    local exe_path=""
+    exe_path=$(readlink "$PROC_ROOT/$pid/exe" 2>/dev/null || true)
+    if [ -n "$exe_path" ]; then
+        exe_path="${exe_path% (deleted)}"
+        if [ -n "$expected_bin_path" ] && [ "$exe_path" = "$expected_bin_path" ]; then
+            return 0
+        fi
+        local exe_base
+        exe_base=$(basename -- "$exe_path" | tr 'A-Z' 'a-z')
+        case "$exe_base" in
+            linkproxy*) return 0 ;;
+        esac
+        rm -f -- "$pid_file"
+    fi
+    return 0
+}
+
+# Register the CLI shortcut ONLY if missing (never silently self-overwrite on routine menu launches).
+# Network copies are pinned to the release tag, verified against SHA256SUMS and bash -n, then atomically
+# moved into place; /usr/local/bin/linkproxy is never overwritten by an unverified script.
+install_cli_shortcut() {
+    local force_refresh="${1:-0}"
+    local target="/usr/local/bin/linkproxy"
+    local staged="/usr/local/bin/.linkproxy.new.$$"
+    if [ ! -f "$target" ] || [ "$force_refresh" = "1" ]; then
+        mkdir -p /usr/local/bin 2>/dev/null || true
+        if [ -f "$0" ] && grep -q "LinkProxy Management" "$0" 2>/dev/null; then
+            if [ "$0" -ef "$target" ]; then
+                chmod 0755 "$target" 2>/dev/null || true
+            else
+                if ! { cp -f -- "$0" "$staged" && chmod 0755 "$staged" && mv -f -- "$staged" "$target"; } 2>/dev/null; then
+                    rm -f -- "$staged" 2>/dev/null
+                    return 1
+                fi
+            fi
+        else
+            local tmp_dir
+            tmp_dir=$(mktemp -d "${TMPDIR:-/tmp}/linkproxy_sc.XXXXXX") || return 1
+            chmod 0700 "$tmp_dir" 2>/dev/null || true
+            local tmp_sc="$tmp_dir/install.sh"
+            local pinned_install_url="https://github.com/${GITHUB_REPO}/releases/download/${SOFTWARE_VERSION}/install.sh"
+            local expected_sc_sha=""
+            expected_sc_sha=$(fetch_expected_sha256 "$SOFTWARE_VERSION" "install.sh" || true)
+            if [ -z "$expected_sc_sha" ] && [ "${LP_INSECURE_SKIP_SHA:-0}" != "1" ]; then
+                echo -e "${YELLOW}[警告] 未获取到 ${SOFTWARE_VERSION} install.sh 的 SHA256SUMS 校验值，已拒绝更新 ${target}（如确认风险可设置 LP_INSECURE_SKIP_SHA=1）${NC}"
+                rm -rf -- "$tmp_dir"
+                return 1
+            fi
+            if ! download_with_fallback "$tmp_sc" "$pinned_install_url" "$expected_sc_sha"; then
+                rm -rf -- "$tmp_dir"
+                return 1
+            fi
+            if ! bash -n "$tmp_sc" >/dev/null 2>&1; then
+                rm -rf -- "$tmp_dir"
+                return 1
+            fi
+            if ! { cp -f -- "$tmp_sc" "$staged" && chmod 0755 "$staged" && mv -f -- "$staged" "$target"; } 2>/dev/null; then
+                rm -f -- "$staged" 2>/dev/null
+                rm -rf -- "$tmp_dir"
+                return 1
+            fi
+            rm -rf -- "$tmp_dir"
+        fi
+    fi
+    if [ -f "$target" ]; then
+        ln -sf "$target" /usr/bin/linkproxy 2>/dev/null
+    fi
+    return 0
+}
+
 probe_fastest_route
 SOFTWARE_VERSION="$(get_latest_release_tag)"
 DOWNLOAD_URL="https://github.com/${GITHUB_REPO}/releases/download/${SOFTWARE_VERSION}/linkproxy-linux-amd64.tar.gz"
 
-# Register CLI shortcut ONLY if missing (never silently self-overwrite on routine menu launches)
-install_cli_shortcut() {
-    local force_refresh="${1:-0}"
-    if [ ! -f "/usr/local/bin/linkproxy" ] || [ "$force_refresh" = "1" ]; then
-        if [ -f "$0" ] && grep -q "LinkProxy Management" "$0" 2>/dev/null; then
-            cp -f "$0" /usr/local/bin/linkproxy 2>/dev/null && chmod 0755 /usr/local/bin/linkproxy 2>/dev/null
-        else
-            local tmp_sc="/tmp/.linkproxy_install_$$.sh"
-            if download_with_fallback "$tmp_sc" "$RAW_INSTALL_SH_URL"; then
-                mv -f "$tmp_sc" /usr/local/bin/linkproxy 2>/dev/null && chmod 0755 /usr/local/bin/linkproxy 2>/dev/null
-            else
-                rm -f "$tmp_sc"
-            fi
-        fi
-    fi
-    if [ -f "/usr/local/bin/linkproxy" ]; then
-        ln -sf /usr/local/bin/linkproxy /usr/bin/linkproxy 2>/dev/null
-    fi
-}
-install_cli_shortcut 0
+if ! install_cli_shortcut 0; then
+    echo -e "${YELLOW}[提示] 快捷命令 linkproxy 未能注册或更新，不影响当前菜单使用。${NC}"
+fi
 
 # Fast non-interactive CLI subcommands for one-click Web UI stealth control:
 #   linkproxy web-on | web-local | web-off | web-status
 case "${1:-}" in
     web-on|web_on)
+        clean_stale_pid_file "$WORK_DIR/data/linkproxy.pid" "$WORK_DIR/$BINARY_NAME"
         "$WORK_DIR/$BINARY_NAME" -workdir "$WORK_DIR" -web-ui on
         exit $?
         ;;
     web-local|web_local|web-ssh)
+        clean_stale_pid_file "$WORK_DIR/data/linkproxy.pid" "$WORK_DIR/$BINARY_NAME"
         "$WORK_DIR/$BINARY_NAME" -workdir "$WORK_DIR" -web-ui local
         exit $?
         ;;
     web-off|web_off|web-close)
+        clean_stale_pid_file "$WORK_DIR/data/linkproxy.pid" "$WORK_DIR/$BINARY_NAME"
         "$WORK_DIR/$BINARY_NAME" -workdir "$WORK_DIR" -web-ui off
         exit $?
         ;;
@@ -586,6 +752,53 @@ pause() {
     fi
 }
 
+# N-62: persist nf_conntrack_max to a dedicated sysctl.d file, but only on hosts where conntrack is already in
+# use (never force-load the module). The limit scales with RAM and never lowers an existing larger value.
+persist_conntrack_tuning() {
+    if [ ! -e "$CONNTRACK_PROC_FILE" ] && ! lsmod 2>/dev/null | awk '$1 == "nf_conntrack" { found=1 } END { exit !found }'; then
+        echo -e "${YELLOW}[提示] 未检测到 nf_conntrack 连接跟踪（容器或未启用 netfilter），跳过 conntrack 持久化调优。${NC}"
+        return 0
+    fi
+
+    local target=262144
+    local mem_kb=""
+    mem_kb=$(awk '$1 == "MemTotal:" { print $2; exit }' "$MEMINFO_FILE" 2>/dev/null)
+    if [[ "$mem_kb" =~ ^[0-9]+$ ]] && [ "$mem_kb" -gt 0 ]; then
+        target=$(( (mem_kb / 1024) * 256 ))
+        [ "$target" -lt 65536 ] && target=65536
+        [ "$target" -gt 1048576 ] && target=1048576
+    fi
+    local current=""
+    if [ -r "$CONNTRACK_PROC_FILE" ]; then
+        current=$(head -n 1 "$CONNTRACK_PROC_FILE" 2>/dev/null | tr -d '[:space:]')
+    fi
+    if [[ "$current" =~ ^[0-9]+$ ]] && [ "$current" -gt "$target" ]; then
+        target="$current"
+    fi
+    local hashsize=$((target / 4))
+
+    mkdir -p "$SYSCTL_D_DIR" "$MODULES_LOAD_DIR" "$MODPROBE_D_DIR" 2>/dev/null || true
+    printf '# Managed by LinkProxy install.sh\nnet.netfilter.nf_conntrack_max = %s\n' "$target" > "${SYSCTL_D_DIR}/99-linkproxy-conntrack.conf" 2>/dev/null || true
+    printf 'nf_conntrack\n' > "${MODULES_LOAD_DIR}/nf_conntrack.conf" 2>/dev/null || true
+    printf 'options nf_conntrack hashsize=%s\n' "$hashsize" > "${MODPROBE_D_DIR}/nf_conntrack.conf" 2>/dev/null || true
+
+    if [ -w "$CONNTRACK_HASHSIZE_FILE" ]; then
+        echo "$hashsize" > "$CONNTRACK_HASHSIZE_FILE" 2>/dev/null || true
+    fi
+    sysctl -e -p "${SYSCTL_D_DIR}/99-linkproxy-conntrack.conf" >/dev/null 2>&1 || sysctl -p "${SYSCTL_D_DIR}/99-linkproxy-conntrack.conf" >/dev/null 2>&1 || true
+    echo -e "${GREEN}nf_conntrack_max 已持久化为 ${target} (hashsize=${hashsize})${NC}"
+    return 0
+}
+
+# N-43: exit code 3 (Web console "shut down") must not be restarted by systemd and counts as a clean stop.
+ensure_systemd_exit_policy() {
+    local dropin_dir="${SYSTEMD_UNIT_DIR}/${SERVICE_NAME}.service.d"
+    mkdir -p "$dropin_dir" 2>/dev/null || return 0
+    printf '[Service]\nRestartPreventExitStatus=3\nSuccessExitStatus=3\n' > "${dropin_dir}/10-linkproxy-exit.conf" 2>/dev/null || return 0
+    systemctl daemon-reload >/dev/null 2>&1 || true
+    return 0
+}
+
 optimize_system() {
     echo -e "${CYAN}[1/3] 安装基础工具与同步时间服务...${NC}"
     if command -v apt-get >/dev/null 2>&1; then
@@ -645,6 +858,8 @@ EOF
     if [ -f "/etc/systemd/system.conf" ]; then
         sed -i 's/^#*DefaultLimitNOFILE=.*/DefaultLimitNOFILE=1048576/g' /etc/systemd/system.conf
     fi
+
+    persist_conntrack_tuning
 }
 
 install_proxy() {
@@ -691,6 +906,12 @@ install_proxy() {
     expected_sha=$(fetch_expected_sha256 "$SOFTWARE_VERSION" "linkproxy-linux-amd64.tar.gz" || true)
     local dl_url="https://github.com/${GITHUB_REPO}/releases/download/${SOFTWARE_VERSION}/linkproxy-linux-amd64.tar.gz"
 
+    if [ -z "$expected_sha" ] && [ "${LP_INSECURE_SKIP_SHA:-0}" != "1" ]; then
+        echo -e "${RED}[错误] 未能获取 ${SOFTWARE_VERSION} 的 SHA256SUMS 校验值，已中止安装（请配置 LINKPROXY_MIRROR 可信源，或确认风险后设置 LP_INSECURE_SKIP_SHA=1）！${NC}"
+        pause
+        return 1
+    fi
+
     if download_with_fallback linkproxy-linux-amd64.tar.gz "$dl_url" "$expected_sha"; then
         tar --no-same-owner -zxf linkproxy-linux-amd64.tar.gz
         chmod 0755 "$BINARY_NAME"
@@ -713,12 +934,15 @@ WorkingDirectory=$WORK_DIR
 ExecStart=$WORK_DIR/$BINARY_NAME $port_flag
 Restart=always
 RestartSec=3
+RestartPreventExitStatus=3
+SuccessExitStatus=3
 LimitNOFILE=1048576
 
 [Install]
 WantedBy=multi-user.target
 EOF
 
+    ensure_systemd_exit_policy
     systemctl daemon-reload
     systemctl enable "$SERVICE_NAME" >/dev/null 2>&1
     systemctl restart "$SERVICE_NAME" >/dev/null 2>&1
@@ -773,6 +997,12 @@ update_proxy() {
     fi
 
     cd "$WORK_DIR" || exit 1
+    if [ -z "$expected_sha" ] && [ "${LP_INSECURE_SKIP_SHA:-0}" != "1" ]; then
+        echo -e "${RED}[错误] 未能获取 ${SOFTWARE_VERSION} 的 SHA256SUMS 校验值，已中止更新且未停服（请配置 LINKPROXY_MIRROR 可信源，或确认风险后设置 LP_INSECURE_SKIP_SHA=1）！${NC}"
+        pause
+        return 1
+    fi
+    ensure_systemd_exit_policy
     if download_with_fallback linkproxy-linux-amd64-new.tar.gz "$dl_url" "$expected_sha"; then
         systemctl stop "$SERVICE_NAME" >/dev/null 2>&1
         local bak_ts
@@ -866,6 +1096,14 @@ check_limits() {
     echo -e "当前 Shell 最大文件描述符 (ulimit -n): ${GREEN}$(ulimit -n)${NC}"
     echo -e "系统级最大文件句柄数 (fs.file-max):    ${GREEN}$(cat /proc/sys/fs/file-max 2>/dev/null)${NC}"
     echo -e "TCP 全连接队列上限 (somaxconn):       ${GREEN}$(cat /proc/sys/net/core/somaxconn 2>/dev/null)${NC}"
+    if [ -r "$CONNTRACK_PROC_FILE" ]; then
+        echo -e "连接跟踪上限 (nf_conntrack_max):      ${GREEN}$(cat "$CONNTRACK_PROC_FILE" 2>/dev/null)${NC}"
+    else
+        echo -e "连接跟踪上限 (nf_conntrack_max):      ${YELLOW}未启用 nf_conntrack${NC}"
+    fi
+    if [ -f "${SYSCTL_D_DIR}/99-linkproxy-conntrack.conf" ]; then
+        echo -e "conntrack 持久化配置:                 ${GREEN}${SYSCTL_D_DIR}/99-linkproxy-conntrack.conf${NC}"
+    fi
     echo ""
     echo -e "limits.conf 配置项:"
     grep -E 'nofile' /etc/security/limits.conf 2>/dev/null || echo "  未找到自定义配置"
@@ -884,6 +1122,25 @@ enable_autostart() {
     systemctl enable "$SERVICE_NAME" >/dev/null 2>&1
     echo -e "${GREEN}开机自启已成功启用！${NC}"
     pause
+}
+
+generate_random_password() {
+    local alphabet='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+    local candidate=""
+    if [ -r /dev/urandom ]; then
+        candidate=$(LC_ALL=C tr -dc "$alphabet" < /dev/urandom 2>/dev/null | head -c 16 || true)
+    fi
+    if [ "${#candidate}" -ne 16 ] && command -v openssl >/dev/null 2>&1; then
+        candidate=$(openssl rand -base64 48 2>/dev/null | LC_ALL=C tr -dc "$alphabet" | head -c 16 || true)
+    fi
+    if [ "${#candidate}" -ne 16 ] && command -v python3 >/dev/null 2>&1; then
+        candidate=$(python3 -c "import secrets; a='$alphabet'; print(''.join(secrets.choice(a) for _ in range(16)))" 2>/dev/null | tr -d '\r\n' || true)
+    fi
+    if [[ "$candidate" =~ ^[A-Za-z0-9]{16}$ ]]; then
+        printf '%s' "$candidate"
+        return 0
+    fi
+    return 1
 }
 
 reset_admin() {
@@ -938,7 +1195,7 @@ except Exception:
         echo -e "  ${CYAN}1.${NC} Reset / Change Admin Password (bcrypt)"
         echo -e "  ${CYAN}2.${NC} Change Admin Account & Password"
         echo -e "  ${CYAN}3.${NC} Change Web Panel Port"
-        echo -e "  ${CYAN}4.${NC} Restore Defaults (admin / admin / 10010)"
+        echo -e "  ${CYAN}4.${NC} Reset Default Account/Port with Random Password (admin / <random> / 10010, keeps IP Whitelist)"
         echo -e "  ${CYAN}5.${NC} Disable Web IP Whitelist (Emergency Lockout Recovery)"
         echo -e "  ${CYAN}6.${NC} Enable Public Web Panel (0.0.0.0 - Zero Mining Downtime)"
         echo -e "  ${CYAN}7.${NC} Local SSH Stealth Mode Only (127.0.0.1 - Invisible on WAN)"
@@ -959,7 +1216,7 @@ except Exception:
         echo -e "  ${CYAN}1.${NC} 重置/修改管理员密码 (bcrypt 加密写入)"
         echo -e "  ${CYAN}2.${NC} 修改管理员账号并重置密码"
         echo -e "  ${CYAN}3.${NC} 修改管理面板端口"
-        echo -e "  ${CYAN}4.${NC} 一键恢复默认设置 (admin / admin / 10010)"
+        echo -e "  ${CYAN}4.${NC} 重置默认账号与端口并生成随机强口令 (admin / 随机强密码 / 10010，保留 IP 白名单)"
         echo -e "  ${CYAN}5.${NC} 一键关闭 Web IP 白名单 (公网 IP 变动自锁应急恢复)"
         echo -e "  ${CYAN}6.${NC} 开启公网 Web 面板 (0.0.0.0，在线矿机零断流即时生效)"
         echo -e "  ${CYAN}7.${NC} 仅本机 SSH 隐身模式 (绑定 127.0.0.1，公网彻底无法扫描)"
@@ -1023,18 +1280,42 @@ except Exception:
             pause
             ;;
         4)
-            read_tty "确认将账号、密码及面板端口恢复为 admin / admin / 10010 并关闭白名单吗？[y/N]: " confirm_reset
+            local confirm_reset=""
+            if [ "$LP_LANG" = "en" ]; then
+                read_tty "Reset account to 'admin', port to 10010, and generate a new random strong password (IP Whitelist will NOT be disabled)? [y/N]: " confirm_reset
+            else
+                read_tty "确认将账号重置为 admin、端口设为 10010 并生成全新随机强口令吗（不会关闭 Web IP 白名单）？[y/N]: " confirm_reset
+            fi
             if { [ "$confirm_reset" = "y" ] || [ "$confirm_reset" = "Y" ]; } && [ -x "$bin_path" ]; then
+                local rand_pass=""
+                if ! rand_pass=$(generate_random_password) || [ -z "$rand_pass" ]; then
+                    echo -e "${RED}[错误 / Error] 无法从系统安全熵源生成随机强口令，已中止重置！${NC}"
+                    pause
+                    return 1
+                fi
                 systemctl stop "$SERVICE_NAME" >/dev/null 2>&1
-                "$bin_path" -workdir "$WORK_DIR" -reset-account "admin" -reset-password "admin" -set-port 10010 -disable-whitelist
+                if ! "$bin_path" -workdir "$WORK_DIR" -reset-account "admin" -reset-password "$rand_pass" -set-port 10010; then
+                    systemctl start "$SERVICE_NAME" >/dev/null 2>&1 || true
+                    echo -e "${RED}[错误 / Error] 重置管理员凭据失败，请检查数据库权限或磁盘空间！${NC}"
+                    pause
+                    return 1
+                fi
                 if [ -f "/etc/systemd/system/${SERVICE_NAME}.service" ] && grep -q -- '-api-port' "/etc/systemd/system/${SERVICE_NAME}.service"; then
                     sed -i "s/-api-port [0-9]*/-api-port 10010/g" "/etc/systemd/system/${SERVICE_NAME}.service"
                 fi
                 systemctl daemon-reload
                 systemctl start "$SERVICE_NAME" >/dev/null 2>&1
-                echo -e "${GREEN}已恢复默认凭据 (admin / admin / 端口 10010) 并解除 IP 白名单限制！${NC}"
+                if systemctl is-active --quiet "$SERVICE_NAME"; then
+                    echo -e "${GREEN}管理员凭据与默认端口已安全重置并重启生效（Web IP 白名单状态保持不变）！${NC}"
+                else
+                    echo -e "${YELLOW}[警告 / Warning] 凭据已更新，但服务未处于运行态，请执行 journalctl -u ${SERVICE_NAME} -n 30 排查。${NC}"
+                fi
+                echo -e "  • 管理员账号 (Account):  ${BOLD}${GREEN}admin${NC}"
+                echo -e "  • 新随机密码 (Password): ${BOLD}${YELLOW}${rand_pass}${NC}  ${RED}(仅本次终端显示一次，请立即妥善保存 / Shown once only!)${NC}"
+                echo -e "  • 面板端口 (Web Port):   ${GREEN}10010${NC}"
+                echo -e "  • 提示: Web IP 白名单未作改动（如需应急解除白名单自锁请使用菜单项 [5]；若面板处于 local/off 隐身模式请通过 SSH 隧道或 linkproxy web-on 访问）。"
             else
-                echo "已取消。"
+                echo "已取消 / Cancelled."
             fi
             pause
             ;;
@@ -1051,6 +1332,7 @@ except Exception:
             ;;
         6)
             if [ -x "$bin_path" ]; then
+                clean_stale_pid_file "$WORK_DIR/data/linkproxy.pid" "$bin_path"
                 "$bin_path" -workdir "$WORK_DIR" -web-ui on
                 echo -e "${GREEN}公网 Web 面板已开启 (http://${pub_ip}:${current_port}/ui/)，在线矿机零断流！${NC}"
             else
@@ -1060,6 +1342,7 @@ except Exception:
             ;;
         7)
             if [ -x "$bin_path" ]; then
+                clean_stale_pid_file "$WORK_DIR/data/linkproxy.pid" "$bin_path"
                 "$bin_path" -workdir "$WORK_DIR" -web-ui local
                 echo -e "${GREEN}已切换为仅本机 127.0.0.1 隐身模式（公网零暴露，在线矿机零断流）！${NC}"
                 echo -e "本地电脑可通过 SSH 隧道安全访问: ${CYAN}ssh -L ${current_port}:127.0.0.1:${current_port} root@${pub_ip}${NC}"
@@ -1070,6 +1353,7 @@ except Exception:
             ;;
         8)
             if [ -x "$bin_path" ]; then
+                clean_stale_pid_file "$WORK_DIR/data/linkproxy.pid" "$bin_path"
                 "$bin_path" -workdir "$WORK_DIR" -web-ui off
                 echo -e "${GREEN}Web 面板监听已彻底关闭（纯无头挖矿运行中，在线矿机零断流）！随时输入 linkproxy web-on 即可秒开。${NC}"
             else
@@ -1110,13 +1394,22 @@ show_status() {
 }
 
 clean_logs() {
-    echo -e "${CYAN}正在清理代理运行日志...${NC}"
-    journalctl --rotate --unit="$SERVICE_NAME" >/dev/null 2>&1 || true
-    journalctl --vacuum-time=1d --unit="$SERVICE_NAME" >/dev/null 2>&1 || true
+    if [ "$LP_LANG" = "en" ]; then
+        echo -e "${CYAN}Cleaning LinkProxy application logs under ${WORK_DIR}/data ...${NC}"
+    else
+        echo -e "${CYAN}正在清理 ${WORK_DIR}/data 下的代理运行日志...${NC}"
+    fi
     if [ -d "$WORK_DIR/data" ]; then
         find "$WORK_DIR/data" -name "*.log" -type f -exec truncate -s 0 {} + 2>/dev/null || true
     fi
-    echo -e "${GREEN}代理运行日志已安全截断清理（不影响系统其他服务日志）！${NC}"
+    if [ -d "$WORK_DIR/data/logs" ]; then
+        find "$WORK_DIR/data/logs" -name "*.log.gz" -type f -delete 2>/dev/null || true
+    fi
+    if [ "$LP_LANG" = "en" ]; then
+        echo -e "${GREEN}LinkProxy data logs truncated & rotated .log.gz archives removed (system systemd-journald logs untouched; set SystemMaxUse= in /etc/systemd/journald.conf if you need to cap journal size).${NC}"
+    else
+        echo -e "${GREEN}代理运行日志（*.log 与历史 *.log.gz）已安全清理（未触碰 systemd-journald 全局系统日志，绝不影响其他服务审计；如需限制系统 journal 体积请在 /etc/systemd/journald.conf 配置 SystemMaxUse=）！${NC}"
+    fi
     pause
 }
 
