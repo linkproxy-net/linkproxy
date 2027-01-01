@@ -10,7 +10,7 @@ BINARY_NAME="linkproxy-linux-amd64"
 GITHUB_REPO="linkproxy-net/linkproxy"
 RAW_LATEST_URL="https://github.com/${GITHUB_REPO}/releases/latest"
 RAW_INSTALL_SH_URL="https://github.com/${GITHUB_REPO}/releases/latest/download/install.sh"
-SCRIPT_VERSION="v2.3.2"
+SCRIPT_VERSION="v2.5.0"
 
 ROUTE_CONF_FILE="/etc/default/linkproxy_route"
 CUSTOM_MIRROR="${LINKPROXY_MIRROR:-}"
@@ -177,7 +177,7 @@ get_latest_release_tag() {
         fi
     done
 
-    echo "v2.3.2"
+    echo "v2.5.0"
 }
 
 # Detect active working directory if already installed
@@ -470,56 +470,77 @@ clean_stale_pid_file() {
     return 0
 }
 
-# Register the CLI shortcut ONLY if missing (never silently self-overwrite on routine menu launches).
+# Register / refresh the CLI shortcut /usr/local/bin/linkproxy.
+#   force_refresh=0 (routine menu launch): only when missing (never silently self-overwrite); prefer the local
+#                   script, otherwise the verified network copy.
+#   force_refresh=1 (after install / update): refresh from the verified network copy first. On failure an existing
+#                   shortcut is left untouched (return 1); only a missing shortcut falls back to the local script.
 # Network copies are pinned to the release tag, verified against SHA256SUMS and bash -n, then atomically
 # moved into place; /usr/local/bin/linkproxy is never overwritten by an unverified script.
 install_cli_shortcut() {
     local force_refresh="${1:-0}"
     local target="/usr/local/bin/linkproxy"
     local staged="/usr/local/bin/.linkproxy.new.$$"
-    if [ ! -f "$target" ] || [ "$force_refresh" = "1" ]; then
-        mkdir -p /usr/local/bin 2>/dev/null || true
-        if [ -f "$0" ] && grep -q "LinkProxy Management" "$0" 2>/dev/null; then
-            if [ "$0" -ef "$target" ]; then
-                chmod 0755 "$target" 2>/dev/null || true
+    local local_script_ok=0
+    local net_refreshed=0
+    local tmp_dir=""
+    local tmp_sc=""
+    local pinned_install_url=""
+    local expected_sc_sha=""
+
+    if [ "$force_refresh" != "1" ] && [ -f "$target" ]; then
+        ln -sf "$target" /usr/bin/linkproxy 2>/dev/null
+        return 0
+    fi
+    mkdir -p /usr/local/bin 2>/dev/null || true
+    if [ -f "$0" ] && grep -q "LinkProxy Management" "$0" 2>/dev/null; then
+        local_script_ok=1
+    fi
+
+    if [ "$force_refresh" != "1" ] && [ "$local_script_ok" = "1" ]; then
+        if [ "$0" -ef "$target" ]; then
+            chmod 0755 "$target" 2>/dev/null || true
+        elif ! { cp -f -- "$0" "$staged" && chmod 0755 "$staged" && mv -f -- "$staged" "$target"; } 2>/dev/null; then
+            rm -f -- "$staged" 2>/dev/null
+            return 1
+        fi
+        ln -sf "$target" /usr/bin/linkproxy 2>/dev/null
+        return 0
+    fi
+
+    tmp_dir=$(mktemp -d "${TMPDIR:-/tmp}/linkproxy_sc.XXXXXX" 2>/dev/null) || tmp_dir=""
+    if [ -n "$tmp_dir" ] && [ -d "$tmp_dir" ]; then
+        chmod 0700 "$tmp_dir" 2>/dev/null || true
+        tmp_sc="$tmp_dir/install.sh"
+        pinned_install_url="https://github.com/${GITHUB_REPO}/releases/download/${SOFTWARE_VERSION}/install.sh"
+        expected_sc_sha=$(fetch_expected_sha256 "$SOFTWARE_VERSION" "install.sh" || true)
+        if [ -z "$expected_sc_sha" ] && [ "${LP_INSECURE_SKIP_SHA:-0}" != "1" ]; then
+            echo -e "${YELLOW}[警告] 未获取到 ${SOFTWARE_VERSION} install.sh 的 SHA256SUMS 校验值，已拒绝更新 ${target}（如确认风险可设置 LP_INSECURE_SKIP_SHA=1）${NC}"
+        elif download_with_fallback "$tmp_sc" "$pinned_install_url" "$expected_sc_sha" && bash -n "$tmp_sc" >/dev/null 2>&1; then
+            if { cp -f -- "$tmp_sc" "$staged" && chmod 0755 "$staged" && mv -f -- "$staged" "$target"; } 2>/dev/null; then
+                net_refreshed=1
             else
-                if ! { cp -f -- "$0" "$staged" && chmod 0755 "$staged" && mv -f -- "$staged" "$target"; } 2>/dev/null; then
-                    rm -f -- "$staged" 2>/dev/null
-                    return 1
-                fi
-            fi
-        else
-            local tmp_dir
-            tmp_dir=$(mktemp -d "${TMPDIR:-/tmp}/linkproxy_sc.XXXXXX") || return 1
-            chmod 0700 "$tmp_dir" 2>/dev/null || true
-            local tmp_sc="$tmp_dir/install.sh"
-            local pinned_install_url="https://github.com/${GITHUB_REPO}/releases/download/${SOFTWARE_VERSION}/install.sh"
-            local expected_sc_sha=""
-            expected_sc_sha=$(fetch_expected_sha256 "$SOFTWARE_VERSION" "install.sh" || true)
-            if [ -z "$expected_sc_sha" ] && [ "${LP_INSECURE_SKIP_SHA:-0}" != "1" ]; then
-                echo -e "${YELLOW}[警告] 未获取到 ${SOFTWARE_VERSION} install.sh 的 SHA256SUMS 校验值，已拒绝更新 ${target}（如确认风险可设置 LP_INSECURE_SKIP_SHA=1）${NC}"
-                rm -rf -- "$tmp_dir"
-                return 1
-            fi
-            if ! download_with_fallback "$tmp_sc" "$pinned_install_url" "$expected_sc_sha"; then
-                rm -rf -- "$tmp_dir"
-                return 1
-            fi
-            if ! bash -n "$tmp_sc" >/dev/null 2>&1; then
-                rm -rf -- "$tmp_dir"
-                return 1
-            fi
-            if ! { cp -f -- "$tmp_sc" "$staged" && chmod 0755 "$staged" && mv -f -- "$staged" "$target"; } 2>/dev/null; then
                 rm -f -- "$staged" 2>/dev/null
-                rm -rf -- "$tmp_dir"
-                return 1
             fi
-            rm -rf -- "$tmp_dir"
+        fi
+        rm -rf -- "$tmp_dir"
+    fi
+
+    if [ "$net_refreshed" != "1" ]; then
+        # Never replace an existing shortcut with an unverified script.
+        if [ -f "$target" ]; then
+            return 1
+        fi
+        # Offline first install from a local script file (bash install.sh): register the local copy.
+        if [ "$force_refresh" != "1" ] || [ "$local_script_ok" != "1" ]; then
+            return 1
+        fi
+        if ! { cp -f -- "$0" "$staged" && chmod 0755 "$staged" && mv -f -- "$staged" "$target"; } 2>/dev/null; then
+            rm -f -- "$staged" 2>/dev/null
+            return 1
         fi
     fi
-    if [ -f "$target" ]; then
-        ln -sf "$target" /usr/bin/linkproxy 2>/dev/null
-    fi
+    ln -sf "$target" /usr/bin/linkproxy 2>/dev/null
     return 0
 }
 
@@ -1003,33 +1024,156 @@ update_proxy() {
         return 1
     fi
     ensure_systemd_exit_policy
-    if download_with_fallback linkproxy-linux-amd64-new.tar.gz "$dl_url" "$expected_sha"; then
-        systemctl stop "$SERVICE_NAME" >/dev/null 2>&1
-        local bak_ts
-        bak_ts="$(date +%Y%m%d%H%M%S)"
-        if [ -f "data/proxy.db" ]; then
-            cp -af "data/proxy.db" "data/proxy.db.bak.${bak_ts}"
-            chmod 0600 "data/proxy.db.bak.${bak_ts}" 2>/dev/null || true
-            ls -1t data/proxy.db.bak.* 2>/dev/null | tail -n +6 | xargs -r rm -f 2>/dev/null || true
-        fi
-        cp -af "$BINARY_NAME" "${BINARY_NAME}.old"
-        tar --no-same-owner -zxf linkproxy-linux-amd64-new.tar.gz
-        chmod 0755 "$BINARY_NAME"
-        rm -f linkproxy-linux-amd64-new.tar.gz
-        systemctl start "$SERVICE_NAME" >/dev/null 2>&1
-        sleep 1.5
-        if systemctl is-active --quiet "$SERVICE_NAME"; then
-            install_cli_shortcut 1
-            echo -e "${GREEN}更新成功 (${SOFTWARE_VERSION})，代理服务已平滑重启！${NC}"
-        else
-            echo -e "${RED}新版本启动异常，正在自动回滚至上一稳定版本...${NC}"
-            cp -af "${BINARY_NAME}.old" "$BINARY_NAME"
-            chmod 0755 "$BINARY_NAME"
-            systemctl start "$SERVICE_NAME" >/dev/null 2>&1
-            echo -e "${YELLOW}已自动回滚并恢复原服务运行。${NC}"
-        fi
-    else
+    if ! download_with_fallback linkproxy-linux-amd64-new.tar.gz "$dl_url" "$expected_sha"; then
         echo -e "${RED}下载或 SHA-256 校验最新更新包失败，请检查网络！${NC}"
+        pause
+        return 1
+    fi
+
+    # Extract into a same-filesystem staging dir while the service still runs; the live binary is later
+    # replaced by a single atomic mv.
+    local stage_dir=""
+    stage_dir=$(mktemp -d "./.lp_update.XXXXXX" 2>/dev/null) || stage_dir=""
+    if [ -z "$stage_dir" ] || ! tar --no-same-owner -zxf linkproxy-linux-amd64-new.tar.gz -C "$stage_dir" >/dev/null 2>&1 || [ ! -f "$stage_dir/$BINARY_NAME" ]; then
+        [ -n "$stage_dir" ] && rm -rf -- "$stage_dir"
+        rm -f linkproxy-linux-amd64-new.tar.gz
+        echo -e "${RED}[错误] 更新包解压失败或缺少 ${BINARY_NAME}，已中止更新且未停服！${NC}"
+        pause
+        return 1
+    fi
+    rm -f linkproxy-linux-amd64-new.tar.gz
+    chmod 0755 "$stage_dir/$BINARY_NAME"
+
+    # SQLite backup (same order as linux/update.sh): online .backup before the stop, otherwise a cold copy of
+    # .db plus its -wal / -shm companions after the stop.
+    local bak_ts=""
+    bak_ts="$(date +%Y%m%d%H%M%S)"
+    local db_bak="data/proxy.db.bak.${bak_ts}"
+    local db_backed_up=0
+    local db_path_safe=1
+    local side=""
+    case "$db_bak" in
+        *\'* | *\\* | *$'\n'*)
+            db_path_safe=0
+            ;;
+    esac
+    if [ -f "data/proxy.db" ] && [ "$db_path_safe" = "1" ] && command -v sqlite3 >/dev/null 2>&1; then
+        if (umask 077 && printf '.timeout 5000\n.backup %s\n' "'${db_bak}'" | sqlite3 "data/proxy.db" >/dev/null 2>&1) && [ -s "$db_bak" ]; then
+            chmod 0600 "$db_bak" 2>/dev/null || true
+            db_backed_up=1
+        else
+            rm -f -- "$db_bak"
+        fi
+    fi
+
+    systemctl stop "$SERVICE_NAME" >/dev/null 2>&1
+
+    if [ -f "data/proxy.db" ]; then
+        if [ "$db_backed_up" != "1" ] && cp -af -- "data/proxy.db" "$db_bak" 2>/dev/null; then
+            chmod 0600 "$db_bak" 2>/dev/null || true
+            for side in wal shm; do
+                if [ -f "data/proxy.db-${side}" ]; then
+                    cp -af -- "data/proxy.db-${side}" "${db_bak}-${side}" 2>/dev/null || true
+                    chmod 0600 "${db_bak}-${side}" 2>/dev/null || true
+                fi
+            done
+            db_backed_up=1
+        fi
+        # Keep the newest 5 backups by file name (timestamp order); -wal / -shm companions follow their backup.
+        ls -1 data/proxy.db.bak.* 2>/dev/null | grep -Ev -- '-(wal|shm)$' | sort -r | tail -n +6 | while IFS= read -r old_bak; do
+            rm -f -- "$old_bak" "${old_bak}-wal" "${old_bak}-shm"
+        done
+    fi
+
+    if ! cp -af -- "$BINARY_NAME" "${BINARY_NAME}.old"; then
+        rm -rf -- "$stage_dir"
+        systemctl start "$SERVICE_NAME" >/dev/null 2>&1
+        echo -e "${RED}[错误] 备份当前二进制失败（请检查磁盘空间），已中止更新并恢复原服务运行。${NC}"
+        pause
+        return 1
+    fi
+    if ! mv -f -- "$stage_dir/$BINARY_NAME" "$BINARY_NAME"; then
+        rm -rf -- "$stage_dir"
+        systemctl start "$SERVICE_NAME" >/dev/null 2>&1
+        echo -e "${RED}[错误] 替换新版本二进制失败，已中止更新并恢复原服务运行。${NC}"
+        pause
+        return 1
+    fi
+    rm -rf -- "$stage_dir"
+
+    # 10s stability check (same as linux/update.sh): active, unchanged MainPID, no extra NRestarts.
+    echo -e "${CYAN}正在启动新版本并进行 10 秒稳定性检测...${NC}"
+    local health_ok=1
+    local init_pid=""
+    local cur_pid=""
+    local raw_pid=""
+    local raw_nr=""
+    local restarts_base=0
+    local cur_nr=0
+    local tick=0
+    if ! systemctl start "$SERVICE_NAME" >/dev/null 2>&1; then
+        health_ok=0
+    else
+        raw_pid=$(systemctl show -p MainPID "$SERVICE_NAME" 2>/dev/null | tr -d '\r\n')
+        init_pid="${raw_pid#MainPID=}"
+        if ! [[ "$init_pid" =~ ^[1-9][0-9]*$ ]]; then
+            sleep 1
+            raw_pid=$(systemctl show -p MainPID "$SERVICE_NAME" 2>/dev/null | tr -d '\r\n')
+            init_pid="${raw_pid#MainPID=}"
+        fi
+        raw_nr=$(systemctl show -p NRestarts "$SERVICE_NAME" 2>/dev/null | tr -d '\r\n')
+        restarts_base="${raw_nr#NRestarts=}"
+        [[ "$restarts_base" =~ ^[0-9]+$ ]] || restarts_base=0
+        if ! [[ "$init_pid" =~ ^[1-9][0-9]*$ ]]; then
+            health_ok=0
+        else
+            while [ "$tick" -lt 10 ]; do
+                sleep 1
+                tick=$((tick + 1))
+                if ! systemctl is-active --quiet "$SERVICE_NAME" 2>/dev/null; then
+                    health_ok=0
+                    break
+                fi
+                raw_pid=$(systemctl show -p MainPID "$SERVICE_NAME" 2>/dev/null | tr -d '\r\n')
+                cur_pid="${raw_pid#MainPID=}"
+                if [ "$cur_pid" != "$init_pid" ]; then
+                    health_ok=0
+                    break
+                fi
+                raw_nr=$(systemctl show -p NRestarts "$SERVICE_NAME" 2>/dev/null | tr -d '\r\n')
+                cur_nr="${raw_nr#NRestarts=}"
+                [[ "$cur_nr" =~ ^[0-9]+$ ]] || cur_nr=0
+                if [ "$cur_nr" -gt "$restarts_base" ]; then
+                    health_ok=0
+                    break
+                fi
+            done
+        fi
+    fi
+
+    if [ "$health_ok" = "1" ]; then
+        if ! install_cli_shortcut 1; then
+            echo -e "${YELLOW}[提示] 管理脚本自身未能刷新（快捷命令 linkproxy 保持原版本），不影响本次核心程序更新。${NC}"
+        fi
+        echo -e "${GREEN}更新成功 (${SOFTWARE_VERSION})，代理服务已平滑重启！${NC}"
+    else
+        echo -e "${RED}新版本启动异常（进程失活、MainPID 变化或发生自动重启），正在自动回滚至上一稳定版本...${NC}"
+        systemctl stop "$SERVICE_NAME" >/dev/null 2>&1
+        local restore_stage="./.${BINARY_NAME}.rollback.$$"
+        if ! { cp -f -- "${BINARY_NAME}.old" "$restore_stage" && chmod 0755 "$restore_stage" && mv -f -- "$restore_stage" "$BINARY_NAME"; }; then
+            rm -f -- "$restore_stage" 2>/dev/null
+            echo -e "${RED}[错误] 旧版本二进制还原失败，请手动执行: cp -af '${WORK_DIR}/${BINARY_NAME}.old' '${WORK_DIR}/${BINARY_NAME}'${NC}"
+        fi
+        systemctl start "$SERVICE_NAME" >/dev/null 2>&1
+        sleep 1
+        if systemctl is-active --quiet "$SERVICE_NAME" 2>/dev/null; then
+            echo -e "${YELLOW}已自动回滚并恢复原服务运行（数据库未做回滚）。${NC}"
+        else
+            echo -e "${RED}[错误] 回滚后服务仍未运行，请执行 journalctl -u ${SERVICE_NAME} -n 50 排查。${NC}"
+        fi
+        if [ "$db_backed_up" = "1" ]; then
+            echo -e "${YELLOW}数据库备份文件: ${WORK_DIR}/${db_bak}${NC}"
+        fi
     fi
     pause
 }
