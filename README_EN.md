@@ -16,14 +16,14 @@
     ·
     <a href="https://linkproxy-net.github.io/linkproxy/">在线手册 (中文)</a>
     ·
-    <a href="https://linkproxy-net.github.io/linkproxy/#/en/">Online Manual (EN)</a>
+    <a href="https://linkproxy-net.github.io/linkproxy/en/">Online Manual (EN)</a>
     ·
     <a href="https://linkproxy-net.github.io/gpu-overclock-database/">⚡ GPU Overclock Database</a>
   </p>
 
   <p align="center">
     <a href="https://github.com/linkproxy-net/linkproxy/releases/latest"><img src="https://img.shields.io/badge/Release-v2.5.0-blue.svg?style=flat-square" alt="Version"></a>
-    <a href="https://linkproxy-net.github.io/linkproxy/#/en/"><img src="https://img.shields.io/badge/Docs-Online%20Manual-brightgreen.svg?style=flat-square" alt="Docs"></a>
+    <a href="https://linkproxy-net.github.io/linkproxy/en/"><img src="https://img.shields.io/badge/Docs-Online%20Manual-brightgreen.svg?style=flat-square" alt="Docs"></a>
     <img src="https://img.shields.io/badge/Protocol-Stratum%20%7C%20EthProxy-success.svg?style=flat-square" alt="Protocol">
     <img src="https://img.shields.io/badge/Platform-Linux%20%7C%20Windows-lightgrey.svg?style=flat-square" alt="Platform">
     <img src="https://img.shields.io/badge/License-MIT-orange.svg?style=flat-square" alt="License">
@@ -48,27 +48,25 @@ LinkProxy is an enterprise-grade PoW mining gateway engineered for large-scale m
 | Capability | Description |
 | :--- | :--- |
 | **Strict 1:1 Stratum Mapping** | Maintains a dedicated physical Stratum session per miner. Avoids session multiplexing, eliminating upstream task collisions and VarDiff storms. |
-| **Smooth Routing Transitions** | 10ms paced state synchronization plus native handshake routing for specialized ASIC firmwares. |
-| **O(1) Duplicate Pre-Filtering** | Sliding window deduplication tracker (`RecentShareTracker`) intercepts duplicate/stale shares locally, protecting miners from pool bans. |
-| **ViaBTC IP Ban / Block Mitigation** | Outbound connection pacing and circuit breaking mitigate ViaBTC and pool IP blocking/banning when large farms reconnect through a single egress IP. |
-| **3-Minute Offline Grace Cache** | Seamlessly preserves cumulative shares and hashrate curves across transient network drops and pool reconnections. |
-| **One-Click Port Cloning** | Deep-copies existing port configurations (primary/backup pools, fee rates, whitelists) to launch new ports in seconds. |
-| **VIP Zero-Fee Whitelist** | Exclude VIP client sub-accounts or test rigs with O(1) hash lookup (`FilterWallet`). |
-| **Zero-Config Encrypted Tunnel** | Bidirectional TLS/AES-GCM encrypted tunnel with stream compression reduces public bandwidth usage by 60%~75%. |
+| **Seamless Fee Transitions & Warm Slot Pool** | Built-in persistent warm `FeeSlotPool` (zero handshake storms), 10ms paced sync, lossless Coinbase Prefix Splicing, and native handshake tickets for specialized ASIC firmwares. |
+| **Dual-Layer Outbound Anti-Ban (`OutboundGovernor`)** | Provider-level outbound dial pacing (default 25/s, tunable 5–100/s) and `<2.5s` 0-byte immediate-FIN exponential circuit breaker to mitigate ViaBTC and pool IP bans on mass reconnects. |
+| **O(1) Duplicate & Stale Pre-Filtering** | Sliding window deduplication (`RecentShareTracker`) and cross-parent stale suppression protect rigs from upstream penalties. |
+| **Stealth HTTPS/WSS Anti-DPI Tunnel** | Standard `TLS 1.2+` (`ALPN: http/1.1`) + RFC 5705 exporter auth + `SPKI SHA-256` pinning + nginx 404 probe decoy, with **Zstd (90%+ compression)** and **Snappy** engines; single-binary clients support Linux & Windows 7–11. |
+| **Enterprise Ops & Multi-Device Console** | 49 built-in coin presets + custom coins, Multi-Node Cluster Control (`X-API-Key`), L4 NetSwap + sniffer, Read-Only Customer Observer Links, mobile portrait responsive UI, Secondary Password, TOTP 2FA, and Prometheus `/metrics`. |
 
 ---
 
 ## 💡 Why LinkProxy? (Comparison with Legacy Proxies)
 
-| Dimension | Legacy Proxies (minerProxy / Early Clones) | LinkProxy Enterprise Gateway |
+| Dimension | Legacy Proxies (minerProxy / Early Clones) | LinkProxy v2.5.0 Enterprise Gateway |
 | :--- | :--- | :--- |
 | **Session Discipline** | Multiplexing multiple rigs onto one upstream socket; causes task collisions | **Strict 1:1 Stratum session mapping** per physical miner |
-| **Pipeline Stability** | Abrupt pipeline flushes during pool switches; triggers S19/S21 hashboard resets | **10ms paced synchronization** aligned with ASIC controller state machines |
-| **Duplicate Share Pre-filtering** | No local interception; forwards blindly to pool, triggering bans | **O(1) sliding window tracker (`RecentShareTracker`)** local filtering |
-| **Network Flapping Grace** | Instant offline marking and graph reset; noisy false alarms | **3-minute grace cache**; smooth reconnect preserves lifetime stats |
-| **Encrypted Tunneling** | Requires third-party software; complex configuration | **Mutual-authenticated SPKI-pinned TLS tunnel** with Zstd/Snappy compression |
-| **Console Security** | Default weak credentials and exposed web login surface | **First-boot random strong credentials, bcrypt, Web IP Whitelist (404 stealth), and custom URL prefix** |
-| **New Coin Support** | Limited to legacy PoW; fails on modern dynamic algorithms | Native support for **PRL (Pearlhash)**, **QTC (Quantus)**, **Kaspa**, etc. |
+| **Pipeline & Fee Stability** | Repeated short fee dials & abrupt job flushes; triggers S19/S21 resets & bans | **Warm `FeeSlotPool` + 10ms sync + Coinbase Prefix Splicing + Special-ASIC tickets** |
+| **Anti-Ban & Share Hygiene** | Unthrottled reconnect floods & blind forwarding of malformed/duplicate shares | **Provider-wide dial pacing + FIN circuit breaker + ViaBTC frame guards + O(1) dedup** |
+| **Network Flapping Grace** | Instant offline marking and graph reset; noisy false alarms | **3-minute grace cache + 2-minute alert damping**; smooth reconnect preserves stats |
+| **Encrypted Tunneling** | Plaintext headers detectable by DPI or complex third-party proxy setups | **Stealth HTTPS/WSS tunnel (nginx 404 decoy) + Zstd(90%+)/Snappy**, Win7–Win11 ready |
+| **Console & Hosting Ops** | Weak defaults, no 2FA, no audit trail, no client read-only dashboard | **Random strong creds + bcrypt + Secondary Password + TOTP + IP Whitelist (404) + Observer Links + Cluster Control** |
+| **Multi-Coin Support** | Limited to legacy PoW; fails on modern algorithms or ticker collisions | **49 built-in coin presets + custom tickers** (PRL, QTC/QUBIT isolated, ZEC ZIP-301, Kaspa, etc.) |
 
 ---
 
@@ -98,19 +96,19 @@ After installation:
 
 ## Documentation Navigation
 
-Comprehensive guides are available at the **[LinkProxy Online Documentation Manual](https://linkproxy-net.github.io/linkproxy/#/en/)**:
+Comprehensive guides are available at the **[LinkProxy Online Documentation Manual](https://linkproxy-net.github.io/linkproxy/en/)**:
 
 | Topic | Guide Link | Key Content |
 | :--- | :--- | :--- |
-| **01. Quick Start** | [Installation Guide](https://linkproxy-net.github.io/linkproxy/#/en/01_quickstart) | Hardware specs, Linux & Windows deployment, default credentials |
-| **02. Topologies** | [Networking Schemes](https://linkproxy-net.github.io/linkproxy/#/en/02_architecture) | Local farm gateway vs cross-border encrypted tunnel |
-| **03. Ports & Protocols** | [Port Management](https://linkproxy-net.github.io/linkproxy/#/en/03_ports_and_pools) | Protocol modes (SSLMIX, ECCP256MIX), primary/backup pool failover |
-| **04. Fee Routing** | [Fee & PayList](https://linkproxy-net.github.io/linkproxy/#/en/04_fee_mining) | Multi-wallet percentage distribution, VIP zero-fee whitelist |
-| **05. Encrypted Tunnel** | [Tunnel Guide](https://linkproxy-net.github.io/linkproxy/#/en/05_encrypted_tunnel) | Single-binary client deployment, traffic compression, remote restart |
-| **06. Advanced VarDiff** | [Advanced Tuning](https://linkproxy-net.github.io/linkproxy/#/en/06_advanced_vardiff) | Starting difficulty, ViaBTC optimization, chip defense flags |
-| **07. Security & Logs** | [Security Defense](https://linkproxy-net.github.io/linkproxy/#/en/07_security_defense) | Fail2Ban brute-force lock, 2-minute damping, per-miner diagnostics |
-| **08. Supported Coins** | [Coin Matrix](https://linkproxy-net.github.io/linkproxy/#/en/08_coins_matrix) | 15+ coins setup, Antminer / Whatsminer / GPU rig config examples |
-| **09. Troubleshooting** | [FAQ & Troubleshooting](https://linkproxy-net.github.io/linkproxy/#/en/09_faq_troubleshooting) | Connectivity checks, reject rate diagnostics, password reset |
+| **01. Quick Start** | [Installation Guide](https://linkproxy-net.github.io/linkproxy/en/01_quickstart.html) | Hardware & memory sizing, Linux & Windows service setup, first login |
+| **02. Topologies & Cluster** | [Networking Schemes](https://linkproxy-net.github.io/linkproxy/en/02_architecture.html) | Direct gateway, Stealth WSS tunnel, L4 NetSwap, Cluster Control & Observer Links |
+| **03. Ports & Protocols** | [Port Management](https://linkproxy-net.github.io/linkproxy/en/03_ports_and_pools.html) | Downstream (`SSLMIX`/`ZSTD-TLS`) & 6 upstream protocols, AutoSwitchBack, FX/RMS/CSV import |
+| **04. Fee & Pool Mode** | [Fee & PayList](https://linkproxy-net.github.io/linkproxy/en/04_fee_mining.html) | Same-pool vs cross-pool, multi-wallet tabs, live per-miner overrides, unified wallet/worker mode |
+| **05. Encrypted Tunnel** | [Tunnel Guide](https://linkproxy-net.github.io/linkproxy/en/05_encrypted_tunnel.html) | Stealth WSS anti-DPI, Zstd/Snappy engines, one-liner script & Win7–11 clients, `-max-streams` |
+| **06. Advanced & Directives** | [Advanced Tuning](https://linkproxy-net.github.io/linkproxy/en/06_advanced_vardiff.html) | 8 built-in kernel protections, anti-hijack admission, `SpecialPoolRules` & `AdvanceParams` |
+| **07. Security & Monitoring** | [Security Defense](https://linkproxy-net.github.io/linkproxy/en/07_security_defense.html) | Secondary password, TOTP 2FA, IP whitelist, Observer links, Prometheus `/metrics`, alerts & audit |
+| **08. Supported Coins** | [Coin Matrix](https://linkproxy-net.github.io/linkproxy/en/08_coins_matrix.html) | 49 built-in coin presets, `QTC`/`QUBIT` & `QUAI` isolation, ASIC/GPU/CPU rig configs |
+| **09. Troubleshooting** | [FAQ & Troubleshooting](https://linkproxy-net.github.io/linkproxy/en/09_faq_troubleshooting.html) | Connectivity checks, stale vs invalid vs fee rejects, ViaBTC anti-ban & CLI recovery flags |
 
 ---
 
@@ -189,11 +187,11 @@ LinkProxy is benchmarked and verified against top mining pools globally for zero
 ## Community & Support
 
 - **Telegram Group**: [https://t.me/+fKG-u6OEDexlMDIx](https://t.me/+fKG-u6OEDexlMDIx)
-- **Online Documentation**: [https://linkproxy-net.github.io/linkproxy/#/en/](https://linkproxy-net.github.io/linkproxy/#/en/)
+- **Online Documentation**: [https://linkproxy-net.github.io/linkproxy/en/](https://linkproxy-net.github.io/linkproxy/en/)
 - **Bug Reports & Feedback**: Please submit via GitHub Issues.
 
 ---
 
 ## License
 
-Deployment scripts and documentation in this repository are licensed under the [MIT License](LICENSE).
+Deployment scripts and documentation in this repository are licensed under the [MIT License](https://github.com/linkproxy-net/linkproxy/blob/main/LICENSE).

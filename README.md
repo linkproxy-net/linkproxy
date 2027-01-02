@@ -10,7 +10,7 @@
   </p>
 
   <p>
-    万台高并发 · 零漏报转发 · 毫秒级防抖 · 混淆加密中转 · 深度硬件兼容 (BTC / LTC / KAS / ETC / PRL / QTC)
+    万台高并发 · 严格 1:1 会话 · 隐身 WSS 加密隧道 · 厂商级防封熔断 · 49 币种深度兼容 (BTC / LTC / KAS / ETC / ZEC / PRL / QTC)
   </p>
 
   <p align="center">
@@ -20,7 +20,7 @@
     ·
     <a href="https://linkproxy-net.github.io/linkproxy/">在线手册 (中文)</a>
     ·
-    <a href="https://linkproxy-net.github.io/linkproxy/#/en/">Online Manual (EN)</a>
+    <a href="https://linkproxy-net.github.io/linkproxy/en/">Online Manual (EN)</a>
     ·
     <a href="https://linkproxy-net.github.io/gpu-overclock-database/">⚡ 显卡超频数据库</a>
   </p>
@@ -47,28 +47,26 @@ LinkProxy 针对 BTC、LTC、Kaspa、ETC、PRL、QTC 等主流 ASIC 算力芯片
 
 ### 核心优势
 
-- **严格 1:1 Stratum 会话纪律**：拒绝粗暴的多矿机复用上游连接，彻底杜绝上游任务空间冲突、芯片寄存器溢出与矿池拒绝率激增。
-- **平滑切池无感分流**：基于标准 10ms 步进会话同步与特殊机型原生握手双模式机制，矿机在分流切换期间保持稳定算力曲线。
-- **O(1) 预判式重复份额拦截**：集成滑动窗口去重过滤引擎，在本地毫秒级截获并过滤无效/重复份额，保护矿机免遭矿池拉黑。
-- **防矿池风控与 ViaBTC 阻断/封禁 IP 优化**：缓解单公网 IP 汇聚大量矿机重连时触发 ViaBTC 等矿池封禁 IP。
-- **免配置加密中转隧道**：自带全景监控的双向控制信道与长连接管理引擎，支持客户端一键远程热重启与加密数据管道穿越。
-- **3 分钟优雅离线防抖**：矿池瞬断或网络波动时，3 分钟内重连无缝迁移累积有效份额与历史折线图，杜绝僵尸矿机与频繁误报警。
-- **端口参数一键深度克隆**：管理后台支持现有端口参数一键深拷贝，无需重复填写目标矿池、备用矿池与高级参数，秒级派生新端口。
-- **大客户免抽水白名单**：支持精确至子账户/钱包的 O(1) 免抽白名单分流。
+- **严格 1:1 Stratum 会话纪律**：每台矿机独享物理上游会话，彻底杜绝粗暴复用引发的任务空间冲突、芯片寄存器溢出与矿池拒绝率激增。
+- **平滑切池与常驻预热抽水槽位池 (`FeeSlotPool`)**：默认内置预热抽水槽位池（单 IP 零重复握手）、10ms 步进同步、Coinbase 前缀无损拼接（阿瓦隆等锁寄存器机型免断连热切）及特殊机型原生握手票据双模式，切池期间 **0 算力板复位**。
+- **厂商级双层出站防封与 ViaBTC 专项加固 (`OutboundGovernor`)**：自动聚合同一矿池厂商（如 ViaBTC 全域）进行 25 连接/秒平滑拨号整形，遇到 `<2.5s` 0 字节即时 FIN/RST 时自动指数退避熔断并禁止切向同厂商备池；内置 ViaBTC 只读保活与畸形帧本地预检，大幅缓解单公网 IP 集体重连触发封禁。
+- **隐身 HTTPS/WebSocket (Stealth WSS) 抗 DPI 加密隧道**：基于标准 `TLS 1.2+` + `SPKI SHA-256` 指纹锁定 + RFC 5705 双向鉴权（主动探测回显标准 `nginx` 404 诱饵），支持 **Zstd（90%+ 压缩比）** 与 **Snappy** 双引擎切换；单文件免配置客户端原生兼容 **Linux 与 Win7~Win11（32/64 位）**，支持在线热下发端口映射与远程重启。
+- **O(1) 重复份额预拦截 & 跨块陈旧包净化**：本地滑动窗口去重（`RecentShareTracker`）与跨父块陈旧废包智能净化，保护矿机免遭矿池风控惩罚。
+- **全能企业级运维与多端面板**：内置 **49 个币种预设 + 自定义币种**、**多机群控**、**L4 纯转发与实时嗅探器**、**客户只读观察者看板**、**手机竖屏自适应控制台**，以及 **二级操作密码 + TOTP 双因素认证 + Web IP 白名单 (404 隐匿) + Prometheus `/metrics`**。
 
 ### 💡 为什么选择 LinkProxy？（对标传统代理）
 
 针对传统矿机中转软件在实机运维中的历史硬伤，LinkProxy 进行了底层重构：
 
-| 对比维度 | 传统中转软件 (minerProxy / 早期代理) | LinkProxy 企业级网关 |
+| 对比维度 | 传统中转软件 (minerProxy / 早期代理) | LinkProxy v2.5.0 企业级网关 |
 | :--- | :--- | :--- |
 | **会话复用** | 强行将多台矿机复用单条上游连接，易导致会话空间冲突与拒绝率飙升 | **严格 1:1 Stratum 独立会话**，每台矿机状态隔离，符合主流矿池规范 |
-| **切池与芯片稳定性** | 切池时强制刷新任务队列，易引发蚂蚁 S19/S21 算力板流水线重置 | **10ms 步进平滑同步 + 特殊机型自适应**，对齐硬件状态机，**0 芯片重启** |
-| **重复份额过滤** | 本地无预判，原样转发至矿池，易导致矿池风控拉黑或显示无效份额 | **O(1) 滑动窗口拦截 (`RecentShareTracker`)**，本地毫秒级预判去重 |
-| **网络闪断防抖** | 矿池或本地网络秒级断开即判定离线并重置数据，控制台频繁报警 | **3 分钟优雅离线防抖缓存**，断线平滑重连，无缝保留累积份额与折线图 |
-| **跨国抗干扰** | 需额外安装第三方复杂代理，配置繁琐且易被运营商识别阻断 | **内置双向鉴权加密隧道**，单文件客户端即开即用，支持 Zstd/Snappy 压缩 |
-| **Web 安全加固** | 默认弱口令暴露，缺少后台白名单与防重放校验 | **首次启动随机高强度账密 + bcrypt 存储 + Web IP 白名单 (404 隐匿) + 安全路径前缀** |
-| **新算法与新币支持** | 仅支持传统老币，新币无法解析分流或算力折损 | 原生深度支持 **PRL (Pearlhash)**、**QTC (Quantus)**、**Kaspa** 等全系算法 |
+| **切池与抽水稳定性** | 每次切抽高频短建连、强刷任务队列，易引发芯片复位与 ViaBTC 风控 | **常驻预热槽位池 + 10ms 步进 + Coinbase 前缀无损拼接 + 特殊机型票据**，**0 芯片重启** |
+| **防封与重复份额过滤** | 无出站限速且原样透传重复/畸形份额，集体重连极易触发封 IP | **厂商级出站拨号限流 + 0 字节 FIN 熔断 (`OutboundGovernor`) + O(1) 本地去重** |
+| **网络闪断防抖** | 矿池或本地网络秒级断开即判定离线并重置数据，控制台频繁报警 | **3 分钟优雅离线防抖缓存 + 2 分钟告警防抖**，重连无缝保留累积份额与曲线 |
+| **跨国抗干扰隧道** | 明文特征头易被 DPI 识别阻断，或需额外配置复杂第三方代理 | **隐身 HTTPS/WSS 隧道 + nginx 404 诱饵 + Zstd(90%+)/Snappy 双引擎**，单文件兼容 Win7~Win11 |
+| **安全与托管运维** | 弱口令暴露，缺乏操作审计、二次校验与客户只读查看能力 | **随机强账密 + bcrypt + 二级密码 + TOTP + IP 白名单(404) + 客户观察者链接 + 多机群控** |
+| **多币种与新算法** | 仅支持少数老币，同名币种易混算，新币难以解析分流 | 原生支持 **49 个内置币种预设 + 自定义代号**（PRL / QTC / QUBIT / KAS / ZEC ZIP-301 等） |
 
 ---
 
@@ -76,13 +74,18 @@ LinkProxy 针对 BTC、LTC、Kaspa、ETC、PRL、QTC 等主流 ASIC 算力芯片
 
 | 章节 | 文档说明 | 重点关注内容 |
 | :--- | :--- | :--- |
-| **[01. 快速上手指南](docs/01_quickstart.md)** | 安装部署与初始化 | 推荐硬件规格、Linux/Windows 部署、默认管理凭据 |
-| **[02. 高并发系统调优](docs/02_linux_tuning.md)** | 万台矿机高并发参数手册 | 解除句柄限制 (1048576)、TCP 网络栈调优、BBR 拥塞控制 |
-| **[03. 币种与矿池矩阵](docs/03_coins_and_pools.md)** | 15+ 种主流币种对接实践 | BTC/LTC/KAS/ETC/PRL/QTC 推荐端口与主备容灾模式 |
-| **[04. 安全防护与生产加固](docs/04_security_defense.md)** | 防御加固与加密隧道 | 后台防爆破、IP 白名单、加密中转隧道、大客户免抽白名单 |
-| **[05. 故障排查手册 (FAQ)](docs/05_faq_troubleshooting.md)** | 常见问题自检与排查 | 连不上排查、拒绝率偏高分析、管理员密码重置 |
+| **[00. 用户手册总览](docs/README.md)** | 产品全景与导航 | 7 大控制台模块总览、3 种推荐组网与按场景快捷入口 |
+| **[01. 安装部署与快速上手](docs/01_quickstart.md)** | 安装部署与初始化 | 服务器与内存规划、Linux 一键安装、Windows 服务部署、首次登录 |
+| **[02. 组网、群控与纯转发](docs/02_architecture.md)** | 生产组网与拓扑设计 | 直连代理、跨境隐身 WSS 隧道、L4 纯转发、多机群控与客户观察者看板 |
+| **[03. 端口管理与矿池配置](docs/03_ports_and_pools.md)** | 端口与上下游协议 | `SSLMIX`/`ZSTD-TLS` 下游协议、6 种上游协议、地址簿、主备自动回切、FX/RMS/CSV 导入 |
+| **[04. 抽水设置与矿池模式](docs/04_fee_mining.md)** | 抽水分账与归集 | 同池/跨池平滑抽水、多钱包标签、VIP 免抽与定向比例、在线热改抽水、统一归集 |
+| **[05. 隐身加密中转隧道](docs/05_encrypted_tunnel.md)** | 跨境加密专线教程 | Stealth WSS 防探测、Zstd/Snappy 选择、一键脚本与 Win7~Win11 客户端、`-max-streams` |
+| **[06. 高级设置与专家指令](docs/06_advanced_vardiff.md)** | 内核防封与准入控制 | 8 大默认内核能力、木马黑名单重定向、`SpecialPoolRules`、`AdvanceParams` 全表 |
+| **[07. 安全加固与监控告警](docs/07_security_defense.md)** | 生产安全与诊断 | 二级密码、TOTP、IP 白名单/安全路径、观察者链接、Prometheus、多渠道告警与 5 维日志 |
+| **[08. 币种矩阵与矿机配置](docs/08_coins_matrix.md)** | 49 币种配置实战 | 49 个内置币种总表、`QTC`/`QUBIT` 与 `QUAI` 隔离、主流 ASIC/GPU/CPU 配置示例 |
+| **[09. 常见问题排错 FAQ](docs/09_faq_troubleshooting.md)** | 排错与应急急救 | 连不上自检、陈旧/拒绝/抽水拒绝诊断、ViaBTC 防拉黑说明、全套 CLI 急救参数 |
 
-> 📖 **官方在线完整手册**：[https://linkproxy-net.github.io/linkproxy/](https://linkproxy-net.github.io/linkproxy/)
+> 📖 **官方在线完整手册**：[https://linkproxy-net.github.io/linkproxy/](https://linkproxy-net.github.io/linkproxy/) · [目录索引](docs/SUMMARY.md)
 
 ---
 
@@ -121,10 +124,10 @@ curl -fsSL https://github.com/linkproxy-net/linkproxy/releases/latest/download/i
 ## 🛠️ 仓库生态与实用工具导航
 
 * **运维脚本库 (`scripts/`)**：
-  * [scripts/sysctl-tune.sh](scripts/sysctl-tune.sh) —— 一键配置万台矿机高并发 Linux 内核网络栈与 BBR 拥塞控制
-  * [scripts/check-ports.sh](scripts/check-ports.sh) —— 本地与远程矿池端口连通性及延迟自检
+  * [scripts/sysctl-tune.sh](https://github.com/linkproxy-net/linkproxy/blob/main/scripts/sysctl-tune.sh) —— 一键配置万台矿机高并发 Linux 内核网络栈与 BBR 拥塞控制
+  * [scripts/check-ports.sh](https://github.com/linkproxy-net/linkproxy/blob/main/scripts/check-ports.sh) —— 本地与远程矿池端口连通性及延迟自检
 * **系统服务与运维 (`linux/`)**：
-  * [linux/linkproxy.service](linux/linkproxy.service) —— 标准生产级 Systemd 服务单元
+  * [linux/linkproxy.service](https://github.com/linkproxy-net/linkproxy/blob/main/linux/linkproxy.service) —— 标准生产级 Systemd 服务单元
   * [linux/update.sh](linux/update.sh) —— 独立平滑热升级与失败自动回滚脚本
 * **Windows 支持套件 (`windows/`)**：
   * [windows/start.bat](windows/start.bat) —— 前台带日志启动脚本
@@ -214,7 +217,7 @@ LinkProxy 针对国内外顶级矿池的 Stratum 协议方言、VarDiff 动态�
 
 * **Telegram 官方交流群**：[点击加入 Telegram 群组](https://t.me/+fKG-u6OEDexlMDIx)
 * **官方在线手册**：[https://linkproxy-net.github.io/linkproxy/](https://linkproxy-net.github.io/linkproxy/)
-* **开源许可说明**：本仓库内的部署运维脚本与技术文档基于 [MIT License](LICENSE) 授权发布。
+* **开源许可说明**：本仓库内的部署运维脚本与技术文档基于 [MIT License](https://github.com/linkproxy-net/linkproxy/blob/main/LICENSE) 授权发布。
 
 * 点击链接加入群聊【珍珠币prl/kas/asic】：https://qm.qq.com/q/RXC3uypUs0
 <div align="center">
