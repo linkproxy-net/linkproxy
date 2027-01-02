@@ -107,12 +107,14 @@
 
 ---
 
+<a id="新币种原生支持-prl--qtc"></a>
+
 ## 新币种原生支持与同名币种隔离
 
 - **PRL（Perle / Pearlhash）与 QTC（Quantus / Poseidon2）**：内置原生帧解析与精确算力折算（PRL 默认 `GH/s`，QTC 默认 `KH/s`）。
 - **QTC 与 QUBIT 严格隔离**：`QTC` 是 Quantus（Poseidon2，`KH/s`），`QUBIT` 是 Qubitcoin（QHash，`MH/s`）。矿机固件若标注「K1-QTC」，实际为 QHash 链，请务必选择 **`QUBIT`** 建端口，切勿混用。
 - **Quai 三算法独立建口**：`QUAI` / `QUAI-KAWPOW` 为显卡 KawPow，`QUAI-SHA256` 为 SHA256 ASIC，`QUAI-SCRYPT` 为 Scrypt ASIC，三者难度口径互不相通，须分别创建独立端口。
-- **Siacoin (`SC`) 钱包模式提示**：鱼池等主流矿池已取消 `SC` 子账户模式，改用 76 位十六进制纯钱包地址直挖，配置矿机及抽水钱包时请直接使用完整 SC 钱包地址。
+- **Siacoin (`SC`) 钱包模式提示**：鱼池等主流矿池已取消 `SC` 子账户模式，改用 76 位十六进制纯钱包地址直挖，配置矿机及分账钱包时请直接使用完整 SC 钱包地址。
 
 ---
 
