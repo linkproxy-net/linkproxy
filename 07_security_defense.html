@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>07. 安全防护与运行日志 | LinkProxy 官方用户手册</title>
-  <meta name="description" content="LinkProxy 防扫端口、防 CC 攻击、管理后台安全加固与实时运行日志监控说明。">
-  <meta name="keywords" content="LinkProxy, Stratum Proxy, 矿机代理, 算力中转, ViaBTC 封禁 IP, ViaBTC 阻断 IP, BTC中转, LTC代理, ETC代理, Kaspa代理, PRL, QTC, minerproxy">
+  <title>07. 安全加固、告警通知、备份审计与监控 | LinkProxy 官方用户手册</title>
+  <meta name="description" content="LinkProxy 二级操作密码、TOTP 双因素认证、Web IP 白名单、观察者链接、Prometheus /metrics、多渠道告警、只读配置审计与单矿机 5 维日志。">
+  <meta name="keywords" content="LinkProxy, Stratum Proxy, 矿机代理, 算力中转, ViaBTC 封禁 IP, ViaBTC 阻断 IP, Stealth WSS, Zstd 加密隧道, BTC中转, LTC代理, ETC代理, Kaspa代理, ZEC, PRL, QTC, QUBIT, minerproxy">
   <meta name="author" content="linkproxy-net">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://linkproxy-net.github.io/linkproxy/07_security_defense.html" />
@@ -14,17 +14,17 @@
   <link rel="alternate" hreflang="x-default" href="https://linkproxy-net.github.io/linkproxy/07_security_defense.html" />
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LinkProxy Documentation">
-  <meta property="og:title" content="07. 安全防护与运行日志 | LinkProxy 官方用户手册">
-  <meta property="og:description" content="LinkProxy 防扫端口、防 CC 攻击、管理后台安全加固与实时运行日志监控说明。">
+  <meta property="og:title" content="07. 安全加固、告警通知、备份审计与监控 | LinkProxy 官方用户手册">
+  <meta property="og:description" content="LinkProxy 二级操作密码、TOTP 双因素认证、Web IP 白名单、观察者链接、Prometheus /metrics、多渠道告警、只读配置审计与单矿机 5 维日志。">
   <meta property="og:url" content="https://linkproxy-net.github.io/linkproxy/07_security_defense.html">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "TechArticle",
-  "headline": "07. 安全防护与运行日志 | LinkProxy 官方用户手册",
-  "description": "LinkProxy 防扫端口、防 CC 攻击、管理后台安全加固与实时运行日志监控说明。",
+  "headline": "07. 安全加固、告警通知、备份审计与监控 | LinkProxy 官方用户手册",
+  "description": "LinkProxy 二级操作密码、TOTP 双因素认证、Web IP 白名单、观察者链接、Prometheus /metrics、多渠道告警、只读配置审计与单矿机 5 维日志。",
   "url": "https://linkproxy-net.github.io/linkproxy/07_security_defense.html",
-  "dateModified": "2026-12-14",
+  "dateModified": "2027-01-02",
   "inLanguage": "zh-CN",
   "author": {
     "@type": "Organization",
@@ -171,6 +171,9 @@ article blockquote {
   border-radius: 0 6px 6px 0;
 }
 article blockquote p { margin: 0; }
+article blockquote p + p,
+article blockquote ul,
+article blockquote ol { margin: 8px 0 0; }
 article code {
   background: #f1f5f9;
   color: #0f172a;
@@ -265,49 +268,66 @@ footer {
     <aside id="sidebar" class="sidebar" aria-label="Documentation Navigation">
       <a class="sidebar-link" href="./">用户手册首页</a>
       <div class="sidebar-group">01. 部署与快速上手</div>
-      <a class="sidebar-link" href="01_quickstart.html">安装与快速上手</a>
-      <div class="sidebar-group">02. 组网与连接模式</div>
-      <a class="sidebar-link" href="02_architecture.html">常见组网方案</a>
+      <a class="sidebar-link" href="01_quickstart.html">安装部署与快速上手</a>
+      <div class="sidebar-group">02. 组网、群控与纯转发</div>
+      <a class="sidebar-link" href="02_architecture.html">常见组网、多机群控与纯转发</a>
       <div class="sidebar-group">03. 端口与矿池配置</div>
-      <a class="sidebar-link" href="03_ports_and_pools.html">端口管理与协议选择</a>
-      <div class="sidebar-group">04. 抽水与多钱包分流</div>
-      <a class="sidebar-link" href="04_fee_mining.html">抽水设置与多钱包分流</a>
-      <div class="sidebar-group">05. 加密中转隧道</div>
-      <a class="sidebar-link" href="05_encrypted_tunnel.html">加密中转隧道使用教程</a>
-      <div class="sidebar-group">06. 高级设置与难度微调</div>
-      <a class="sidebar-link" href="06_advanced_vardiff.html">高级设置与难度微调</a>
-      <div class="sidebar-group">07. 安全防护与日志</div>
-      <a class="sidebar-link active" href="07_security_defense.html">安全防护与运行日志</a>
+      <a class="sidebar-link" href="03_ports_and_pools.html">端口管理、上下游协议与配置迁移</a>
+      <div class="sidebar-group">04. 抽水与矿池模式</div>
+      <a class="sidebar-link" href="04_fee_mining.html">抽水设置、多钱包分流与矿池归集</a>
+      <div class="sidebar-group">05. 隐身加密中转隧道</div>
+      <a class="sidebar-link" href="05_encrypted_tunnel.html">隐身加密中转隧道使用教程</a>
+      <div class="sidebar-group">06. 高级设置与专家指令</div>
+      <a class="sidebar-link" href="06_advanced_vardiff.html">高级设置、防劫持准入与专家指令</a>
+      <div class="sidebar-group">07. 安全加固与监控告警</div>
+      <a class="sidebar-link active" href="07_security_defense.html">安全加固、告警通知、备份审计与监控</a>
       <div class="sidebar-group">08. 支持币种与矿机配置</div>
-      <a class="sidebar-link" href="08_coins_matrix.html">币种矩阵与矿机配置</a>
+      <a class="sidebar-link" href="08_coins_matrix.html">支持币种与矿机配置示例</a>
       <div class="sidebar-group">09. 常见问题排错 FAQ</div>
-      <a class="sidebar-link" href="09_faq_troubleshooting.html">常见问题排错与运维 FAQ</a>
+      <a class="sidebar-link" href="09_faq_troubleshooting.html">常见问题排错与运维急救手册</a>
     </aside>
 
     <main class="content-wrap">
       <article>
-<h1 id="07-安全防护与运行日志">07. 安全防护与运行日志</h1>
-<p>LinkProxy 提供了多维度的系统安全防护机制与透明的可视化日志追踪体系，帮助管理员实时掌握集群运行动态。</p>
+<h1 id="07-安全加固告警通知备份审计与监控">07. 安全加固、告警通知、备份审计与监控</h1>
+<p>LinkProxy v2.5.0 在顶部 <strong>「设置」</strong>（含 7 个子栏目）与 <strong>「运行日志」</strong> 模块中内置了完整的企业级安全防护、多渠道告警、配置审计与 Prometheus 监控体系。</p>
 <hr />
-<h2 id="后台防暴力破解与密码安全">后台防暴力破解与密码安全</h2>
-<ol><li><strong>自动防暴力破解机制 (Fail2Ban)</strong>：<ul><li>当某个来源 IP 在 10 分钟内连续输错密码达到 5 次，系统将自动将其识别为恶意源并实施封禁；</li><li>封禁期内该 IP 的所有访问请求将被协议层直接拒绝，有效防御公网扫描与字典破解；</li><li>封禁持续 30 分钟后自动解除，管理员亦可在终端通过管理脚本重置密码并立刻清除封禁。</li></ul></li><li><strong>2 小时安全会话超时</strong>：<ul><li>为防止在矿场公共电脑或跳板机上因遗忘关闭浏览器导致控制台凭证被滥用，系统设置了 2 小时安全有效生命周期，超时后需重新登录，保护资产安全。</li></ul></li></ol>
+<h2 id="基础设置访问模式与出站限流">基础设置、访问模式与出站限流</h2>
+<p>进入 <strong>「设置 → 基础设置」</strong>：</p>
+<ul><li><strong>Web 控制台端口</strong>：自定义管理面板监听端口（修改保存后自动平滑切换监听）。</li><li><strong>Web 访问模式 (<code>WebUIMode</code>)</strong>：
+<ul><li><code>public</code>：公网可访问（配合下文的 IP 白名单、安全路径、HTTPS 与 TOTP 加固）；</li><li><code>local</code>：仅监听 <code>127.0.0.1</code> 本机回环，需通过 SSH 隧道访问，彻底隐藏公网管理面；</li><li><code>off</code>：纯无头转发模式，完全关闭 Web HTTP 服务（矿机代理 0 中断；后续可通过命令行 <code>-web-ui on</code> 一键恢复）。</li></ul></li><li><strong>全局出站拨号限流 (<code>OutboundRatePerSec</code>)</strong>：默认 <strong><code>25</code> 连接/秒</strong>（可调范围 <code>5 ~ 100 /s</code>），作用于同一上游矿池厂商的所有端口聚合拨号速率，用于保护单公网 IP 免遭矿池 L4 防火墙限流封禁。</li></ul>
 <hr />
-<h2 id="实时系统事件与关键日志">实时系统事件与关键日志</h2>
-<p>点击顶部导航栏进入 <strong>「运行日志」</strong>，页面上方显示 <strong>「关键事件日志」</strong>：</p>
-<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>[00:48:18] [BTC] 矿机 004 (whff88) ── 断开连接
-[00:43:18] [BTC] 矿机 004 (whff88) ── 重新上线</code></pre></div>
-<h3 id="1-2-分钟智能防抖过滤机制">1. 2 分钟智能防抖过滤机制</h3>
-<ul><li>在实际生产中，矿场局域网偶尔会出现几秒钟的短暂网络抖动。若矿机断线后在 <strong>2 分钟内</strong>迅速重连恢复，系统会自动识别为常规网络抖动，<strong>不在全局关键事件日志中频繁刷屏报错</strong>，保证报警面板的清爽高效；</li><li>只有真实离线超过 2 分钟的矿机，才会触发全局「断开连接」告警，帮助运维人员精准定位真正的死机或跳闸设备。</li></ul>
-<h3 id="2-备用待机矿机智能降噪">2. 备用待机矿机智能降噪</h3>
-<ul><li>很多矿机配置了备用矿池（例如 Pool 2/3）。在主矿池正常工作时，备用矿池连接处于 0 算力待机状态；</li><li>当上游矿池因超时正常回收此类空闲待机连接时，系统会自动静默处理，不会触发全局离线误报。</li></ul>
+<h2 id="账号防线二级操作密码与-totp-双因素认证">账号防线、二级操作密码与 TOTP 双因素认证</h2>
+<ol><li><strong>高强度账密与防暴力破解（<code>账号设置</code>）</strong>：
+<ul><li>管理员密码采用 <code>bcrypt</code> 单向加盐哈希存储；修改密码后所有历史登录 JWT 会话<strong>立即失效</strong>；</li><li>单 IP（IPv6 按 <code>/64</code> 网段聚合）连续输错密码 5 次自动锁定 15 分钟。</li></ul></li><li><strong>静态群控密钥 (<code>X-API-Key</code>)</strong>：
+<ul><li>供「多机群控」主节点调用，服务端在数据库仅存储 SHA-256 摘要，并<strong>硬性限权仅允许访问 <code>/api/system/status</code>、<code>/api/stats</code>、<code>/api/config/batch</code> 三个接口</strong>，访问日志、备份、密钥轮换等任何管理接口均直接拒绝。</li></ul></li><li><strong>二级操作密码 (<code>SecondPassword</code>)</strong>：
+<ul><li>开启后，删除端口、清空日志、修改抽水/安全配置、导出备份等敏感写操作均会触发二次密码验证（解锁后 15 分钟内免重复输入）。</li></ul></li><li><strong>TOTP 双因素认证（<code>安全防护</code>）</strong>：
+<ul><li>支持绑定 Google Authenticator / Microsoft Authenticator 等标准动态口令应用，即使管理员密码意外泄露也无法登录后台。</li></ul></li></ol>
 <hr />
-<h2 id="单台矿机专有日志诊断">单台矿机专有日志诊断</h2>
-<p>如果您需要精确追踪某一台特定矿机的底层所有网络数据和心跳明细：</p>
-<ol><li>在 <strong>「端口总览」</strong> 或 <strong>「全局矿机」</strong> 列表中找到目标矿机；</li><li>点击该矿机行右侧的 <strong>「日志」</strong> 按钮；</li><li>在弹出的 <code>MinerLogModal</code> 矿机专属日志弹窗中：<ul><li><strong>「常规日志」</strong>：显示该矿机每一次成功的身份认证、心跳保活与网络重连详情；</li><li><strong>「拒绝日志」</strong>：若该矿机提交了被矿池拒绝的份额，此处会精确显示拒绝原因、提交时间、难度与响应时延，便于精准排查。</li></ul></li></ol>
+<h2 id="web-ip-白名单安全路径https-与多证书库">Web IP 白名单、安全路径、HTTPS 与多证书库</h2>
+<p>在 <strong>「设置 → 安全防护」</strong> 中按需启用纵深隐匿防线：</p>
+<ul><li><strong>Web IP 白名单</strong>：启用后支持填写单个 IP 或 CIDR 网段；非白名单 IP 访问管理端口直接返回裸 HTTP <strong><code>404 page not found</code></strong>，不暴露任何 LinkProxy 指纹。保存时自动执行防自锁校验，若公网 IP 变动导致误锁可用 CLI <code>-disable-whitelist</code> 秒级解除。</li><li><strong>自定义安全路径前缀 (<code>-spec_url</code>)</strong>：例如设为 <code>/my-secret-entry</code> 后，浏览器必须先访问该专属入口写入校验 Cookie，直接扫描 <code>/ui/</code> 或 <code>/api/</code> 一律返回 404。</li><li><strong>控制台 HTTPS (<code>TLS 1.2+</code>) 与多证书库</strong>：支持上传自有 PEM 证书/私钥，或在多证书库中统一管理多个证书文件；也支持为隐身隧道配置自定义域名与 Let's Encrypt ACME 自动续签证书。</li></ul>
+<hr />
+<h2 id="客户只读观察者链接与-prometheus-监控">客户只读观察者链接与 Prometheus 监控</h2>
+<h3 id="1-客户只读观察者链接-observer-links">1. 客户只读观察者链接 (<code>Observer Links</code>)</h3>
+<ul><li>在 <strong>「设置 → 安全防护」</strong> 中可为托管客户创建独立的免登录只读链接，支持：
+<ul><li>按<strong>指定业务端口</strong>或<strong>指定客户钱包</strong>精细隔离数据范围；</li><li>设置链接备注、有效期、一键启停或随时吊销；</li><li>可选配置独立<strong>观察者监听端口 (<code>observer_port</code>)</strong>，将客户查算力入口与管理员 Web 端口彻底物理隔离；</li><li>客户在手机竖屏浏览器即可流畅查看实时算力曲线、在线矿机状态与有效/陈旧/拒绝统计，<strong>零抽水痕迹泄露</strong>。</li></ul></li></ul>
+<h3 id="2-prometheus-metrics-指标接口">2. Prometheus <code>/metrics</code> 指标接口</h3>
+<ul><li>在安全防护中开启 Prometheus 指标导出并生成独立的 <strong><code>MetricsToken</code></strong>（数据库仅存 SHA-256 摘要）；</li><li>抓取方式：<code>GET http(s)://&lt;管理地址&gt;/metrics</code>，请求头携带 <strong><code>Authorization: Bearer &lt;MetricsToken&gt;</code></strong>（拒绝静态 <code>X-API-Key</code>、管理员登录 JWT 与 URL <code>?token=</code> 传参），并受 Web 访问模式与 Web IP 白名单保护。</li></ul>
+<hr />
+<h2 id="多渠道告警通知克隆备份与配置审计">多渠道告警通知、克隆备份与配置审计</h2>
+<ul><li><strong>告警通知（<code>设置 → 告警通知</code>）</strong>：支持同时启用 <strong>SMTP 邮件（支持 SSL）</strong>、<strong>Server酱微信推送</strong> 与 <strong>全局 Webhook（钉钉 / 飞书 / 企微 / Telegram）</strong>；可按需勾选 8 类告警事件（矿机离线、钱包全离线、矿机算力异常、矿池断连、主备矿池切换、服务重启、配置变更、管理员登录）并自定义离线重复提醒间隔。</li><li><strong>克隆备份与还原（<code>设置 → 克隆备份</code>）</strong>：一键导出全量端口与全局配置（<code>LinkProxy_Backup.json</code>），新机器部署后直接上传即可整机迁移恢复。</li><li><strong>系统信息与一键热升级（<code>设置 → 系统信息</code>）</strong>：查看当前版本与系统环境，支持直接点击检查更新并执行 SHA-256 校验在线无损热升级。</li><li><strong>配置审计（<code>设置 → 配置审计</code>）</strong>：不可删除的只读变更审计日志，完整记录每一次端口增删改锁、全局设置与安全变更的操作人、来源 IP、时间与字段前后 Diff。</li></ul>
+<hr />
+<h2 id="运行日志与单矿机-5-维专属诊断">运行日志与单矿机 5 维专属诊断</h2>
+<p>进入顶部 <strong>「运行日志」</strong> 可查看全局系统日志与<strong>关键事件日志</strong>：</p>
+<ul><li><strong>2 分钟智能离线防抖</strong>：矿场网络偶发几秒闪断并在 2 分钟内自动恢复时，不刷屏触发全局离线告警，仅对真正离线超过 2 分钟的死机/断电设备发出事件；</li><li><strong>备用待机矿机降噪</strong>：矿池正常回收 0 算力的 Pool 2 / Pool 3 备用待机连接时静默处理，杜绝误报。</li></ul>
+<h3 id="单矿机-5-维日志弹窗-minerlogmodal">单矿机 5 维日志弹窗 (<code>MinerLogModal</code>)</h3>
+<p>在 <strong>「端口总览 → 端口详情」</strong> 或 <strong>「全局矿机」</strong> 中点击任意矿机右侧的 <strong>「日志」</strong> 按钮，即可查看该矿机内存保留的 5 维诊断记录（每类独立环形缓存最近 200 条，互不挤占）：</p>
+<ul><li><strong>常规份额</strong>：有效提交记录、难度与矿池回执延迟 (ms)；</li><li><strong>拒绝份额</strong>：主池拒绝的原始矿池错误码与原因（如 <code>[21 Job not found]</code>、<code>[23 Low difficulty]</code>）；</li><li><strong>抽水记录</strong>：运营抽水的接受与拒绝明细；</li><li><strong>网络事件</strong>：上线、鉴权、内核识别与断连重连记录；</li><li><strong>提交明细导出</strong>：支持查看最近 100 笔结构化 Share 记录并一键导出 TSV 表格用于深度复盘。</li></ul>
       </article>
       <nav class="pager" aria-label="Page navigation">
-        <a href="06_advanced_vardiff.html">&larr; 高级设置与难度微调</a>
-        <a href="08_coins_matrix.html">币种矩阵与矿机配置 &rarr;</a>
+        <a href="06_advanced_vardiff.html">&larr; 高级设置、防劫持准入与专家指令</a>
+        <a href="08_coins_matrix.html">支持币种与矿机配置示例 &rarr;</a>
       </nav>
       <footer>LinkProxy 官方用户手册 · <a href="https://github.com/linkproxy-net/linkproxy" target="_blank" rel="noopener noreferrer">GitHub Releases</a></footer>
     </main>

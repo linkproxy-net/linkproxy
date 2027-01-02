@@ -1,28 +1,28 @@
 * [📖 用户手册首页](README.md)
 
 * **01. 部署与快速上手**
-  * [安装与快速上手](01_quickstart.md)
+  * [安装部署与快速上手](01_quickstart.md)
 
-* **02. 组网与连接模式**
-  * [常见组网方案](02_architecture.md)
+* **02. 组网、群控与纯转发**
+  * [常见组网、多机群控与纯转发](02_architecture.md)
 
 * **03. 端口与矿池配置**
-  * [端口管理与协议选择](03_ports_and_pools.md)
+  * [端口管理、上下游协议与配置迁移](03_ports_and_pools.md)
 
-* **04. 抽水与多钱包分流**
-  * [抽水设置与多钱包分流](04_fee_mining.md)
+* **04. 抽水与矿池模式**
+  * [抽水设置、多钱包分流与矿池归集](04_fee_mining.md)
 
-* **05. 加密中转隧道**
-  * [加密中转隧道使用教程](05_encrypted_tunnel.md)
+* **05. 隐身加密中转隧道**
+  * [隐身加密中转隧道使用教程](05_encrypted_tunnel.md)
 
-* **06. 高级设置与难度微调**
-  * [高级设置与难度微调](06_advanced_vardiff.md)
+* **06. 高级设置与专家指令**
+  * [高级设置、防劫持准入与专家指令](06_advanced_vardiff.md)
 
-* **07. 安全防护与日志**
-  * [安全防护与运行日志](07_security_defense.md)
+* **07. 安全加固与监控告警**
+  * [安全加固、告警通知、备份审计与监控](07_security_defense.md)
 
 * **08. 支持币种与矿机配置**
-  * [币种矩阵与矿机配置](08_coins_matrix.md)
+  * [支持币种与矿机配置示例](08_coins_matrix.md)
 
 * **09. 常见问题排错 FAQ**
-  * [常见问题排错与运维 FAQ](09_faq_troubleshooting.md)
+  * [常见问题排错与运维急救手册](09_faq_troubleshooting.md)

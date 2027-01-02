@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>01. Installation &amp; Quick Start | LinkProxy Docs</title>
-  <meta name="description" content="Quick start guide for deploying LinkProxy on Linux and Windows, systemd service management, and initial Web UI setup.">
-  <meta name="keywords" content="LinkProxy, Stratum Proxy, 矿机代理, 算力中转, ViaBTC 封禁 IP, ViaBTC 阻断 IP, BTC中转, LTC代理, ETC代理, Kaspa代理, PRL, QTC, minerproxy">
+  <meta name="description" content="Server &amp; Zstd/Snappy RAM sizing, Linux one-click installer, 12-item CLI menu, Windows service setup, and initial Web console walkthrough for LinkProxy v2.5.0.">
+  <meta name="keywords" content="LinkProxy, Stratum Proxy, 矿机代理, 算力中转, ViaBTC 封禁 IP, ViaBTC 阻断 IP, Stealth WSS, Zstd 加密隧道, BTC中转, LTC代理, ETC代理, Kaspa代理, ZEC, PRL, QTC, QUBIT, minerproxy">
   <meta name="author" content="linkproxy-net">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://linkproxy-net.github.io/linkproxy/en/01_quickstart.html" />
@@ -15,16 +15,16 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LinkProxy Documentation">
   <meta property="og:title" content="01. Installation &amp; Quick Start | LinkProxy Docs">
-  <meta property="og:description" content="Quick start guide for deploying LinkProxy on Linux and Windows, systemd service management, and initial Web UI setup.">
+  <meta property="og:description" content="Server &amp; Zstd/Snappy RAM sizing, Linux one-click installer, 12-item CLI menu, Windows service setup, and initial Web console walkthrough for LinkProxy v2.5.0.">
   <meta property="og:url" content="https://linkproxy-net.github.io/linkproxy/en/01_quickstart.html">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "TechArticle",
   "headline": "01. Installation & Quick Start | LinkProxy Docs",
-  "description": "Quick start guide for deploying LinkProxy on Linux and Windows, systemd service management, and initial Web UI setup.",
+  "description": "Server & Zstd/Snappy RAM sizing, Linux one-click installer, 12-item CLI menu, Windows service setup, and initial Web console walkthrough for LinkProxy v2.5.0.",
   "url": "https://linkproxy-net.github.io/linkproxy/en/01_quickstart.html",
-  "dateModified": "2026-12-14",
+  "dateModified": "2027-01-02",
   "inLanguage": "en",
   "author": {
     "@type": "Organization",
@@ -171,6 +171,9 @@ article blockquote {
   border-radius: 0 6px 6px 0;
 }
 article blockquote p { margin: 0; }
+article blockquote p + p,
+article blockquote ul,
+article blockquote ol { margin: 8px 0 0; }
 article code {
   background: #f1f5f9;
   color: #0f172a;
@@ -266,53 +269,74 @@ footer {
       <a class="sidebar-link" href="./">Documentation Home</a>
       <div class="sidebar-group">01. Deployment &amp; Quick Start</div>
       <a class="sidebar-link active" href="01_quickstart.html">Installation &amp; Quick Start</a>
-      <div class="sidebar-group">02. Networking &amp; Topology</div>
-      <a class="sidebar-link" href="02_architecture.html">Common Network Topologies</a>
-      <div class="sidebar-group">03. Ports &amp; Pool Config</div>
-      <a class="sidebar-link" href="03_ports_and_pools.html">Port Management &amp; Protocols</a>
-      <div class="sidebar-group">04. Fee Routing &amp; Multi-Wallet</div>
-      <a class="sidebar-link" href="04_fee_mining.html">Fee Mining &amp; PayList Distribution</a>
-      <div class="sidebar-group">05. Encrypted Tunnel</div>
-      <a class="sidebar-link" href="05_encrypted_tunnel.html">Encrypted Tunnel Guide</a>
-      <div class="sidebar-group">06. Advanced Settings &amp; Vardiff</div>
-      <a class="sidebar-link" href="06_advanced_vardiff.html">Advanced Parameters &amp; Vardiff</a>
-      <div class="sidebar-group">07. Security &amp; Telemetry</div>
-      <a class="sidebar-link" href="07_security_defense.html">Security Defense &amp; Live Logs</a>
+      <div class="sidebar-group">02. Topologies, Cluster &amp; NetSwap</div>
+      <a class="sidebar-link" href="02_architecture.html">Topologies, Cluster &amp; L4 NetSwap</a>
+      <div class="sidebar-group">03. Ports, Protocols &amp; Migration</div>
+      <a class="sidebar-link" href="03_ports_and_pools.html">Ports, Protocols &amp; Migration</a>
+      <div class="sidebar-group">04. Fee Routing &amp; Pool Mode</div>
+      <a class="sidebar-link" href="04_fee_mining.html">Fee Routing, Multi-Wallet &amp; Pool Mode</a>
+      <div class="sidebar-group">05. Stealth Encrypted Tunnel</div>
+      <a class="sidebar-link" href="05_encrypted_tunnel.html">Stealth WSS Encrypted Tunnel Guide</a>
+      <div class="sidebar-group">06. Advanced &amp; Directives</div>
+      <a class="sidebar-link" href="06_advanced_vardiff.html">Advanced Settings, Anti-Hijack &amp; Directives</a>
+      <div class="sidebar-group">07. Security, Alerts &amp; Telemetry</div>
+      <a class="sidebar-link" href="07_security_defense.html">Security, Alerts, Audit &amp; Monitoring</a>
       <div class="sidebar-group">08. Supported Coins &amp; Miners</div>
-      <a class="sidebar-link" href="08_coins_matrix.html">Coin Matrix &amp; Miner Config</a>
-      <div class="sidebar-group">09. Troubleshooting FAQ</div>
-      <a class="sidebar-link" href="09_faq_troubleshooting.html">Troubleshooting &amp; Ops FAQ</a>
+      <a class="sidebar-link" href="08_coins_matrix.html">49-Coin Matrix &amp; Rig Configs</a>
+      <div class="sidebar-group">09. Troubleshooting &amp; Recovery</div>
+      <a class="sidebar-link" href="09_faq_troubleshooting.html">Troubleshooting &amp; Emergency Recovery</a>
     </aside>
 
     <main class="content-wrap">
       <article>
-<h1 id="01-installation-quick-start">01. Installation &amp; Quick Start</h1>
-<p>This guide walks you through deploying LinkProxy on Linux or Windows in under 3 minutes.</p>
+<h1 id="01-installation--quick-start">01. Installation &amp; Quick Start</h1>
+<p>This chapter covers hardware and memory sizing by fleet scale, fast deployment of LinkProxy v2.5.0 on Linux or Windows, and your first Web console walkthrough.</p>
 <hr />
-<h2 id="hardware-recommendations">Hardware Recommendations</h2>
-<p>LinkProxy is built on a high-concurrency Go runtime with minimal resource usage:</p>
-<div class="table-wrap"><table><thead><tr><th>Connected Miners</th><th>Recommended CPU</th><th>Recommended RAM</th><th>Network Bandwidth</th><th>Recommended OS</th></tr></thead><tbody><tr><td><strong>1 ~ 500 miners</strong></td><td>1 ~ 2 Cores</td><td>1 GB ~ 2 GB</td><td>10 Mbps</td><td>Debian 11/12, Ubuntu 20.04+</td></tr><tr><td><strong>500 ~ 3,000 miners</strong></td><td>2 ~ 4 Cores</td><td>2 GB ~ 4 GB</td><td>20 Mbps ~ 30 Mbps</td><td>Debian 12, Rocky Linux 9</td></tr><tr><td><strong>3,000 ~ 15,000 miners</strong></td><td>4 ~ 8 Cores</td><td>8 GB</td><td>50 Mbps ~ 100 Mbps</td><td>Debian 12 (with BBR enabled)</td></tr><tr><td><strong>15,000+ miners</strong></td><td>8 ~ 16 Cores</td><td>16 GB ~ 32 GB</td><td>100 Mbps+</td><td>High-performance Cloud VPS</td></tr></tbody></table></div>
+<h2 id="server-sizing--memory-planning">Server Sizing &amp; Memory Planning</h2>
+<p>LinkProxy uses a native Go high-concurrency engine with minimal memory overhead for direct TCP/TLS proxying. When running large-scale <strong>Zstd encrypted tunnels</strong>, size RAM according to active concurrent streams:</p>
+<div class="table-wrap"><table><thead><tr><th>Connected Miners</th><th>Recommended CPU</th><th>Recommended RAM (Direct / Snappy)</th><th>Recommended RAM (Zstd Tunnel)</th><th>Bandwidth</th><th>Recommended OS</th></tr></thead><tbody><tr><td><strong>1 ~ 500 miners</strong></td><td>1 ~ 2 Cores</td><td>1 GB ~ 2 GB</td><td>2 GB</td><td>10 Mbps</td><td>Debian 12 / Ubuntu 22.04+</td></tr><tr><td><strong>500 ~ 3,000 miners</strong></td><td>2 ~ 4 Cores</td><td>2 GB ~ 4 GB</td><td>4 GB ~ 6 GB</td><td>20 ~ 30 Mbps</td><td>Debian 12 / Rocky Linux 9</td></tr><tr><td><strong>3,000 ~ 10,000 miners</strong></td><td>4 ~ 8 Cores</td><td>8 GB</td><td>12 GB ~ 16 GB</td><td>50 ~ 100 Mbps</td><td>Debian 12 (with BBR enabled)</td></tr><tr><td><strong>10,000+ miners</strong></td><td>8 ~ 16 Cores</td><td>16 GB</td><td>24 GB ~ 32 GB</td><td>100 Mbps+</td><td>Debian 12 Cloud VPS / Bare Metal</td></tr></tbody></table></div>
+<blockquote><p><strong>Memory Sizing Notes</strong>:</p>
+<ul><li><strong>Zstd engine</strong> (90%+ compression ratio): each active tunnel stream uses roughly <code>0.45 ~ 0.56 MiB</code> of codec window buffers.</li><li><strong>Snappy engine</strong> (~65%–75% compression ratio): borrows buffers on demand via <code>sync.Pool</code> with <strong>0 B resident memory for idle streams</strong>, making it ideal for low-RAM hosts or 32-bit legacy systems at high concurrency.</li><li>For Linux servers exceeding 1,000 miners, run CLI menu option <strong><code>[7]</code></strong> (sets <code>NOFILE = 1048576</code>) and execute <code>scripts/sysctl-tune.sh</code> from the repository to enable BBR and high-concurrency TCP tuning.</li></ul></blockquote>
 <hr />
-<h2 id="linux-one-click-installation">Linux One-Click Installation</h2>
-<h3 id="1-execute-installer">1. Execute Installer</h3>
-<p>Run the following command in your terminal:</p>
-<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code class="language-bash">bash &lt;(curl -s -L https://github.com/linkproxy-net/linkproxy/releases/latest/download/install.sh)</code></pre></div>
-<p>The script will automatically download the binary, configure system permissions, and set up the systemd service. Upon completion, the terminal displays:</p>
-<ul><li><strong>Web Console URL</strong> (e.g. <code>http://YOUR_SERVER_IP:10010/ui/</code>)</li><li><strong>Default Username</strong>: <code>admin</code></li><li><strong>Default Password</strong>: <code>admin</code></li></ul>
-<h3 id="2-interactive-cli-manager">2. Interactive CLI Manager</h3>
-<p>Type <code>linkproxy</code> in any terminal to open the management menu:</p>
-<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code class="language-bash">linkproxy</code></pre></div>
-<p>From this menu, you can start/stop the service, check status, optimize system file descriptors (<code>LimitNOFILE</code>), and perform seamless updates.</p>
+<h2 id="linux-one-click-installation--cli-manager">Linux One-Click Installation &amp; CLI Manager</h2>
+<h3 id="1-fully-automated-one-click-install">1. Fully Automated One-Click Install</h3>
+<p><strong>International English Installation (GitHub Direct):</strong></p>
+<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>curl -fsSL https://github.com/linkproxy-net/linkproxy/releases/latest/download/install.sh | sudo LP_LANG=en bash</code></pre></div>
+<p><strong>Mainland China Accelerated Mirror (auto-selects fastest mirror):</strong></p>
+<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>curl -fsSL https://ghfast.top/https://github.com/linkproxy-net/linkproxy/releases/latest/download/install.sh | sudo bash</code></pre></div>
+<p>The installer automatically downloads the release archive, verifies its SHA-256 checksum, tunes file descriptor limits, and registers the <code>systemd</code> auto-start service. On first boot, LinkProxy <strong>automatically generates a random non-default Web port, a random admin username, and a 12-character strong random password</strong>, printing them once to the terminal—record them immediately.</p>
+<h3 id="2-interactive-terminal-management-menu">2. Interactive Terminal Management Menu</h3>
+<p>After installation, run <code>linkproxy</code> from any terminal to open the interactive manager:</p>
+<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>linkproxy</code></pre></div>
+<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>==============================================
+        LinkProxy Console Management Menu
+==============================================
+ 1. Install / Reinstall LinkProxy
+ 2. Check and upgrade online to latest (preserves config)
+ 3. Completely uninstall LinkProxy
+ 4. Start proxy service
+ 5. Stop proxy service
+ 6. Check current file descriptor limit
+ 7. Adjust file descriptor limit (1048576)
+ 8. Enable auto-start on boot
+ 9. View or reset admin password / Web port / disable IP whitelist
+ 10. View service status and listening ports
+ 11. Clean proxy runtime logs
+ 12. Switch download source (auto / mirror / GitHub direct / custom)
+ 0. Exit management script
+==============================================</code></pre></div>
 <hr />
-<h2 id="windows-installation">Windows Installation</h2>
-<ol><li>Download <code>linkproxy-windows-amd64.zip</code> from <a href="https://github.com/linkproxy-net/linkproxy/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>.</li><li>Extract to a directory of your choice (e.g. <code>D:\LinkProxy</code>).</li><li>Double-click <code>start.bat</code> for interactive console mode.</li><li>For production auto-start, right-click <code>install-service.bat</code> and select <strong>Run as Administrator</strong>.</li><li>Open your browser and navigate to <code>http://127.0.0.1:10010/ui/</code>.</li></ol>
+<h2 id="windows-64-bit-deployment--background-service">Windows 64-Bit Deployment &amp; Background Service</h2>
+<ol><li>Download <code>linkproxy-windows-amd64.zip</code> from <a href="https://github.com/linkproxy-net/linkproxy/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>;</li><li>Extract to a directory without spaces or non-ASCII characters (for example, <code>D:\LinkProxy</code>);</li><li><strong>Foreground / Testing Mode</strong>: Double-click <code>windows\start.bat</code> and note the initial random console URL and admin credentials printed in the console window;</li><li><strong>Production Auto-Start Service (Recommended)</strong>: Right-click <code>windows\install-service.bat</code> and choose <strong>Run as Administrator</strong> to register a supervised SYSTEM boot service; run <code>windows\uninstall-service.bat</code> as Administrator to remove the background task.</li></ol>
+<blockquote><p><strong>Firewall Tip</strong>: On cloud servers, make sure inbound TCP rules in your cloud <strong>Security Group</strong> allow both the Web console port and every mining business port you create.</p></blockquote>
 <hr />
-<h2 id="first-login-security">First Login &amp; Security</h2>
-<ol><li>Navigate to the console address in your browser (<code>http://YOUR_SERVER_IP:10010/ui/</code>).</li><li>Log in using <code>admin</code> / <code>admin</code>.</li><li><strong>Important</strong>: Change the default admin password immediately in the <strong>Settings</strong> tab.</li></ol>
+<h2 id="first-login--live-status-bar-overview">First Login &amp; Live Status Bar Overview</h2>
+<ol><li>Open the console URL in a desktop or mobile browser (e.g. <code>http://YOUR_SERVER_IP:PORT/ui/</code>) and sign in with the random initial credentials printed on first boot;</li><li>The console provides a <strong>desktop + mobile portrait responsive layout</strong>, allowing smooth port card browsing, horizontally scrollable miner tables with a sticky first column, and compact action menus on mobile phones;</li><li>Inspect the live top status bar (auto-refreshes every 30 seconds):
+<ul><li><strong>Miners</strong>: Global online miner total and backup connection breakdown;</li><li><strong>System</strong>: High-precision 3-second sliding-window <strong>CPU usage (1 decimal place, eliminating false 0% rounding under 1% load)</strong> and physical/process memory details;</li><li><strong>Bandwidth</strong>: Real-time RX/TX throughput (minimum unit <code>KB/s</code>) and cumulative traffic (<code>KB</code> under <code>1MB</code>, <code>MB</code> from <code>1MB</code>, <code>GB</code> from <code>1GB</code>); click to expand pool ACK latency (<code>P50 / P95 / P99</code>), upstream/downstream socket counts, and <strong>anti-ban cooldown target count</strong>;</li><li><strong>Version &amp; Language</strong>: When a newer release is available, a green <code>● Update</code> badge appears in the top-right corner for one-click SHA-256 verified hot upgrade; click <strong><code>EN / 中文</code></strong> to switch interface language instantly.</li></ul></li><li><strong>Recommended First Actions</strong>: Open <strong>Settings → Account / Security</strong> to set your preferred strong credentials and configure Web IP Whitelist, custom security path, or Secondary Password (see <a href="07_security_defense.html">07. Security Hardening, Alerts, Audit &amp; Monitoring</a>).</li></ol>
       </article>
       <nav class="pager" aria-label="Page navigation">
         <a href="./">&larr; Documentation Home</a>
-        <a href="02_architecture.html">Common Network Topologies &rarr;</a>
+        <a href="02_architecture.html">Topologies, Cluster &amp; L4 NetSwap &rarr;</a>
       </nav>
       <footer>LinkProxy Official Documentation · <a href="https://github.com/linkproxy-net/linkproxy" target="_blank" rel="noopener noreferrer">GitHub Releases</a></footer>
     </main>

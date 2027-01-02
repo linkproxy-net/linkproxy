@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LinkProxy 官方用户手册 - 矿机 Stratum 代理与算力中转网关</title>
-  <meta name="description" content="LinkProxy 官方用户手册：支持 BTC、LTC、ETC、Kaspa、PRL、QTC 等 15 种 PoW 币种的矿机 Stratum 代理与加密中转网关，具备平滑切池分流、加密隧道与防 ViaBTC 等矿池封禁 IP 优化。">
-  <meta name="keywords" content="LinkProxy, Stratum Proxy, 矿机代理, 算力中转, ViaBTC 封禁 IP, ViaBTC 阻断 IP, BTC中转, LTC代理, ETC代理, Kaspa代理, PRL, QTC, minerproxy">
+  <title>LinkProxy 官方用户手册 (v2.5.0) - 矿机 Stratum 代理与隐身加密中转网关</title>
+  <meta name="description" content="LinkProxy v2.5.0 官方用户手册：支持 49 个内置 PoW 币种预设的矿机 Stratum / EthProxy 代理与隐身 WSS 加密中转网关，具备常驻抽水槽位池、厂商级防封熔断、多机群控与客户观察者看板。">
+  <meta name="keywords" content="LinkProxy, Stratum Proxy, 矿机代理, 算力中转, ViaBTC 封禁 IP, ViaBTC 阻断 IP, Stealth WSS, Zstd 加密隧道, BTC中转, LTC代理, ETC代理, Kaspa代理, ZEC, PRL, QTC, QUBIT, minerproxy">
   <meta name="author" content="linkproxy-net">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://linkproxy-net.github.io/linkproxy/" />
@@ -14,8 +14,8 @@
   <link rel="alternate" hreflang="x-default" href="https://linkproxy-net.github.io/linkproxy/" />
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LinkProxy Documentation">
-  <meta property="og:title" content="LinkProxy 官方用户手册 - 矿机 Stratum 代理与算力中转网关">
-  <meta property="og:description" content="LinkProxy 官方用户手册：支持 BTC、LTC、ETC、Kaspa、PRL、QTC 等 15 种 PoW 币种的矿机 Stratum 代理与加密中转网关，具备平滑切池分流、加密隧道与防 ViaBTC 等矿池封禁 IP 优化。">
+  <meta property="og:title" content="LinkProxy 官方用户手册 (v2.5.0) - 矿机 Stratum 代理与隐身加密中转网关">
+  <meta property="og:description" content="LinkProxy v2.5.0 官方用户手册：支持 49 个内置 PoW 币种预设的矿机 Stratum / EthProxy 代理与隐身 WSS 加密中转网关，具备常驻抽水槽位池、厂商级防封熔断、多机群控与客户观察者看板。">
   <meta property="og:url" content="https://linkproxy-net.github.io/linkproxy/">
   <script type="application/ld+json">
 {
@@ -25,8 +25,8 @@
   "applicationCategory": "NetworkingApplication",
   "operatingSystem": "Linux, Windows",
   "url": "https://linkproxy-net.github.io/linkproxy/",
-  "description": "LinkProxy 官方用户手册：支持 BTC、LTC、ETC、Kaspa、PRL、QTC 等 15 种 PoW 币种的矿机 Stratum 代理与加密中转网关，具备平滑切池分流、加密隧道与防 ViaBTC 等矿池封禁 IP 优化。",
-  "softwareVersion": "2.3.0",
+  "description": "LinkProxy v2.5.0 官方用户手册：支持 49 个内置 PoW 币种预设的矿机 Stratum / EthProxy 代理与隐身 WSS 加密中转网关，具备常驻抽水槽位池、厂商级防封熔断、多机群控与客户观察者看板。",
+  "softwareVersion": "2.5.0",
   "inLanguage": "zh-CN",
   "codeRepository": "https://github.com/linkproxy-net/linkproxy"
 }
@@ -48,7 +48,6 @@
       }
     })();
   </script>
-
   <style>
 :root {
   --primary: #0284c7;
@@ -184,6 +183,9 @@ article blockquote {
   border-radius: 0 6px 6px 0;
 }
 article blockquote p { margin: 0; }
+article blockquote p + p,
+article blockquote ul,
+article blockquote ol { margin: 8px 0 0; }
 article code {
   background: #f1f5f9;
   color: #0f172a;
@@ -278,48 +280,52 @@ footer {
     <aside id="sidebar" class="sidebar" aria-label="Documentation Navigation">
       <a class="sidebar-link active" href="./">用户手册首页</a>
       <div class="sidebar-group">01. 部署与快速上手</div>
-      <a class="sidebar-link" href="01_quickstart.html">安装与快速上手</a>
-      <div class="sidebar-group">02. 组网与连接模式</div>
-      <a class="sidebar-link" href="02_architecture.html">常见组网方案</a>
+      <a class="sidebar-link" href="01_quickstart.html">安装部署与快速上手</a>
+      <div class="sidebar-group">02. 组网、群控与纯转发</div>
+      <a class="sidebar-link" href="02_architecture.html">常见组网、多机群控与纯转发</a>
       <div class="sidebar-group">03. 端口与矿池配置</div>
-      <a class="sidebar-link" href="03_ports_and_pools.html">端口管理与协议选择</a>
-      <div class="sidebar-group">04. 抽水与多钱包分流</div>
-      <a class="sidebar-link" href="04_fee_mining.html">抽水设置与多钱包分流</a>
-      <div class="sidebar-group">05. 加密中转隧道</div>
-      <a class="sidebar-link" href="05_encrypted_tunnel.html">加密中转隧道使用教程</a>
-      <div class="sidebar-group">06. 高级设置与难度微调</div>
-      <a class="sidebar-link" href="06_advanced_vardiff.html">高级设置与难度微调</a>
-      <div class="sidebar-group">07. 安全防护与日志</div>
-      <a class="sidebar-link" href="07_security_defense.html">安全防护与运行日志</a>
+      <a class="sidebar-link" href="03_ports_and_pools.html">端口管理、上下游协议与配置迁移</a>
+      <div class="sidebar-group">04. 抽水与矿池模式</div>
+      <a class="sidebar-link" href="04_fee_mining.html">抽水设置、多钱包分流与矿池归集</a>
+      <div class="sidebar-group">05. 隐身加密中转隧道</div>
+      <a class="sidebar-link" href="05_encrypted_tunnel.html">隐身加密中转隧道使用教程</a>
+      <div class="sidebar-group">06. 高级设置与专家指令</div>
+      <a class="sidebar-link" href="06_advanced_vardiff.html">高级设置、防劫持准入与专家指令</a>
+      <div class="sidebar-group">07. 安全加固与监控告警</div>
+      <a class="sidebar-link" href="07_security_defense.html">安全加固、告警通知、备份审计与监控</a>
       <div class="sidebar-group">08. 支持币种与矿机配置</div>
-      <a class="sidebar-link" href="08_coins_matrix.html">币种矩阵与矿机配置</a>
+      <a class="sidebar-link" href="08_coins_matrix.html">支持币种与矿机配置示例</a>
       <div class="sidebar-group">09. 常见问题排错 FAQ</div>
-      <a class="sidebar-link" href="09_faq_troubleshooting.html">常见问题排错与运维 FAQ</a>
+      <a class="sidebar-link" href="09_faq_troubleshooting.html">常见问题排错与运维急救手册</a>
     </aside>
 
     <main class="content-wrap">
       <article>
-<h1 id="linkproxy-官方用户手册">LinkProxy 官方用户手册</h1>
-<p>LinkProxy 是一套专为数字货币矿场、算力分流托管与跨境网络中转设计的企业级高性能算力路由系统。</p>
-<p>系统提供现代化的 Web 可视化控制台，支持万台矿机高并发稳定连接，具备平滑无损分流、多协议自动识别、加密中转隧道以及完备的运维监控能力。</p>
+<h1 id="linkproxy-官方用户手册-v250">LinkProxy 官方用户手册 (v2.5.0)</h1>
+<p>LinkProxy 是一套面向专业矿场、算力代管服务商与跨境网络中转的企业级高性能 Stratum / EthProxy 路由网关。系统基于 Go 语言高并发内核与现代化 Web 控制台（同时支持桌面端与<strong>手机竖屏自适应浏览</strong>），在单机万台矿机规模下提供零算力折损的平滑路由、抗 DPI 隐身加密隧道与企业级安全防护。</p>
 <hr />
-<h2 id="软件简介与核心功能">软件简介与核心功能</h2>
-<ul><li><strong>多币种深度支持</strong>：支持 BTC、BCH、LTC、ETC、ETHW、ZEC、SC、DASH、CKB、CFX、ALEO、KAS、ALPH，以及新一代算法 PRL、QTC 等 15 个主流币种。</li><li><strong>单端口全协议通吃</strong>：单个业务端口支持同时接收普通 TCP、SSL/TLS 加密以及专属加密隧道流量，矿机无论开不开 SSL 都能一键接入。</li><li><strong>平滑无感分流</strong>：在分流或切抽过程中，矿机算力保持全速平稳运行，彻底杜绝算力板跳水、掉板与硬件重启。</li><li><strong>多钱包比例分流</strong>：支持配置多个钱包按比例精准分账，支持设置 VIP 客户免抽水白名单。</li><li><strong>极速加密中转隧道</strong>：一键生成单文件免配置中转客户端，跨国中转全流量加密伪装，大幅节省网络带宽。</li><li><strong>实时监控与精准算力</strong>：提供 10 分钟、1 小时、24 小时真实算力曲线图，实时刷新矿机在线列表与提交明细。</li></ul>
+<h2 id="软件简介与核心特性">软件简介与核心特性</h2>
+<ul><li><strong>49 个内置币种预设 + 自定义代号</strong>：覆盖 BTC、BCH、LTC（含 DOGE/BEL 联合挖矿）、KAS、ZEC（ZIP-301）、ETC、ETHW、PRL、QTC、QUBIT、ALEO、ALPH、XMR 等全系 ASIC / GPU / CPU 币种，同时提供 <code>ANY_COIN</code> 通用直通模式。</li><li><strong>单端口全协议通吃</strong>：下游端口选用 <code>SSLMIX</code> 即可同时承接明文 TCP、标准 SSL/TLS 以及隐身 HTTPS/WSS 加密隧道；上游连池提供 <code>AUTO</code> / <code>TCP</code> / <code>SSL</code> / <code>SSL_NOSNI</code> / <code>DNS_TCP</code> / <code>DNS_SSL</code> 六种模式。</li><li><strong>开箱即用防封与平滑切池</strong>：默认内置<strong>常驻预热抽水槽位池 (<code>FeeSlotPool</code>)</strong>、<strong>厂商级出站限流与 0 字节 FIN 熔断 (<code>OutboundGovernor</code>)</strong>、<strong>Coinbase 前缀无损拼接</strong>与 <strong>10ms 步进 / 特殊机型原生握手</strong>，无需繁琐勾选即可保护矿机 0 重启、缓解 ViaBTC 等矿池风控。</li><li><strong>新一代隐身加密隧道 (Stealth WSS)</strong>：淘汰明文特征头，采用标准 <code>TLS 1.2+</code> + <code>SPKI SHA-256</code> 指纹锁定 + nginx 404 抗探测诱饵，内置 <strong>Zstd（90%+ 压缩比）</strong> 与 <strong>Snappy</strong> 双引擎；客户端免配置且兼容 <strong>Linux 与 Win7~Win11</strong>。</li><li><strong>托管运营与安全闭环</strong>：可视化多钱包抽水分账、在线单机热改抽水、木马黑名单无感重定向救援、<strong>客户只读观察者链接</strong>、<strong>多机群控</strong>、<strong>二级操作密码 + TOTP 双因素认证 + Prometheus <code>/metrics</code></strong> 与只读配置审计。</li></ul>
 <hr />
-<h2 id="推荐组网方案">推荐组网方案</h2>
-<h3 id="方案-1局域网单机直连适合本地矿场直连矿池">方案 1：局域网单机直连（适合本地矿场直连矿池）</h3>
-<p>矿机直接连接局域网内的 LinkProxy 网关服务器，LinkProxy 负责与上游矿池建立稳定通信并执行分流：</p>
-<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>[矿机集群] ─── (TCP / SSL) ───► [LinkProxy 代理服务器] ──────► [上游矿池]</code></pre></div>
-<h3 id="方案-2加密中转模式适合跨国跨境或网络丢包严重的环境">方案 2：加密中转模式（适合跨国、跨境或网络丢包严重的环境）</h3>
-<p>在境内矿场部署轻量级“加密中转客户端”，在境外 VPS 部署 LinkProxy 服务端，实现全链路强加密中转与带宽压缩：</p>
-<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>[境内矿场矿机] ───► [加密中转客户端] ─── (全加密流量隧道) ───► [LinkProxy 服务端] ───► [海外矿池]</code></pre></div>
+<h2 id="控制台七大功能模块">控制台七大功能模块</h2>
+<p>登录 Web 控制台后，顶部导航栏提供 7 个核心模块（支持一键切换 <strong>中文 / EN</strong> 与一键<strong>热重启</strong>）：</p>
+<div class="table-wrap"><table><thead><tr><th>模块名称</th><th>核心用途</th><th>对应章节</th></tr></thead><tbody><tr><td><strong>端口总览</strong></td><td>新建/克隆/锁定/星标业务端口、主备矿池测速、FX/RMS/CSV 配置导入导出、进入单端口矿机与抽水详情</td><td><a href="03_ports_and_pools.html">03. 端口管理</a> / <a href="04_fee_mining.html">04. 抽水设置</a></td></tr><tr><td><strong>全局矿机</strong></td><td>跨端口检索全部在线/离线/异常矿机、按钱包分组汇总、在线单机热改抽水比例、查看单机曲线与 5 维日志</td><td><a href="04_fee_mining.html">04. 抽水设置</a> / <a href="07_security_defense.html">07. 安全与日志</a></td></tr><tr><td><strong>多机群控</strong></td><td>通过静态 <code>X-API-Key</code> 集中监控多台 LinkProxy 子节点的算力、矿机数与在线状态，并支持批量下发配置</td><td><a href="02_architecture.html">02. 组网与群控</a></td></tr><tr><td><strong>纯转发</strong></td><td>四层 TCP/TLS 无协议解析高速端口转发（NetSwap），内置实时协议嗅探器抓包日志</td><td><a href="02_architecture.html">02. 组网与群控</a></td></tr><tr><td><strong>运行日志</strong></td><td>全局关键事件流（2 分钟防抖过滤离线/重连）与系统运行日志实时查看、导出</td><td><a href="07_security_defense.html">07. 安全与日志</a></td></tr><tr><td><strong>隧道客户端</strong></td><td>端口映射管理、在线节点实时监控、Linux 一键脚本、Win7~Win11 免配置客户端下载、映射热下发与远程重启</td><td><a href="05_encrypted_tunnel.html">05. 加密中转隧道</a></td></tr><tr><td><strong>设置</strong></td><td>基础设置、账号与群控密钥、安全防护与观察者链接、多渠道告警通知、克隆备份还原、系统信息与一键热升级、配置审计</td><td><a href="07_security_defense.html">07. 安全与日志</a></td></tr></tbody></table></div>
 <hr />
-<h2 id="快速导航">快速导航</h2>
-<ul><li><strong>第一次使用</strong>：请阅读 <a href="01_quickstart.html">01. 安装部署与快速上手</a> 与 <a href="03_ports_and_pools.html">03. 端口管理与矿池配置</a></li><li><strong>配置抽水或分流</strong>：请参考 <a href="04_fee_mining.html">04. 抽水设置与多钱包分流</a></li><li><strong>跨国中转加速</strong>：请参考 <a href="05_encrypted_tunnel.html">05. 加密中转隧道使用教程</a></li><li><strong>遇到问题排查</strong>：请查看 <a href="09_faq_troubleshooting.html">09. 常见问题排错与运维 FAQ</a></li></ul>
+<h2 id="常见组网方案">常见组网方案</h2>
+<h3 id="方案-1局域网--云主机直连代理低延迟网络首选">方案 1：局域网 / 云主机直连代理（低延迟网络首选）</h3>
+<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>[矿机集群] ── (TCP / SSL) ──► [LinkProxy 代理服务器] ── (严格 1:1 会话) ──► [目标矿池]</code></pre></div>
+<h3 id="方案-2跨境隐身-wss-加密隧道专线抗丢包抗-dpi省带宽-90">方案 2：跨境隐身 WSS 加密隧道专线（抗丢包、抗 DPI、省带宽 90%+）</h3>
+<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>[境内矿场矿机] ──► [矿场本地 linkproxy-tunnel] ══ (Stealth WSS + Zstd/Snappy) ══► [海外 LinkProxy] ──► [目标矿池]</code></pre></div>
+<h3 id="方案-3多机群控--客户只读观察者托管大型算力代管运营">方案 3：多机群控 + 客户只读观察者托管（大型算力代管运营）</h3>
+<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>[主控台 LinkProxy (多机群控)] ── (X-API-Key) ──► [华东 / 香港 / 新加坡多台子节点]
+[托管客户手机 / 浏览器]       ── (只读观察者链接) ──► [按端口/钱包隔离的算力看板]</code></pre></div>
+<hr />
+<h2 id="按场景快速导航">按场景快速导航</h2>
+<ul><li><strong>首次部署上线</strong>：先读 <a href="01_quickstart.html">01. 安装部署与快速上手</a> → <a href="03_ports_and_pools.html">03. 端口管理与矿池配置</a></li><li><strong>抽水分账与 VIP 豁免</strong>：直接看 <a href="04_fee_mining.html">04. 抽水设置与多钱包分流</a></li><li><strong>跨境专线与 Win7~Win11 隧道客户端</strong>：直接看 <a href="05_encrypted_tunnel.html">05. 隐身加密中转隧道使用教程</a></li><li><strong>木马防御、连接准入与高级指令</strong>：直接看 <a href="06_advanced_vardiff.html">06. 高级设置、防劫持准入与专家指令</a></li><li><strong>安全加固、观察者链接与告警配置</strong>：直接看 <a href="07_security_defense.html">07. 安全加固、告警通知、备份审计与监控</a></li><li><strong>查 49 币种配置与矿机填法</strong>：直接看 <a href="08_coins_matrix.html">08. 支持币种与矿机配置示例</a></li><li><strong>连不上 / 拒绝排查 / ViaBTC 防封 / 密码急救</strong>：直接看 <a href="09_faq_troubleshooting.html">09. 常见问题排错与运维急救手册</a></li></ul>
       </article>
       <nav class="pager" aria-label="Page navigation">
         <span></span>
-        <a href="01_quickstart.html">安装与快速上手 &rarr;</a>
+        <a href="01_quickstart.html">安装部署与快速上手 &rarr;</a>
       </nav>
       <footer>LinkProxy 官方用户手册 · <a href="https://github.com/linkproxy-net/linkproxy" target="_blank" rel="noopener noreferrer">GitHub Releases</a></footer>
     </main>

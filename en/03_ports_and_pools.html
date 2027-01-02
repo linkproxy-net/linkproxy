@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>03. Port Management &amp; Pool Config | LinkProxy Docs</title>
-  <meta name="description" content="How to configure LinkProxy listening ports, TCP/SSL/SSLMIX protocol modes, and primary/backup pool failover.">
-  <meta name="keywords" content="LinkProxy, Stratum Proxy, 矿机代理, 算力中转, ViaBTC 封禁 IP, ViaBTC 阻断 IP, BTC中转, LTC代理, ETC代理, Kaspa代理, PRL, QTC, minerproxy">
+  <title>03. Port Management, Protocols &amp; Migration | LinkProxy Docs</title>
+  <meta name="description" content="Downstream modes (SSLMIX/TCP/SSL/ZSTD-TLS), 6 upstream protocols, Pool Address Book, live ping testing, AutoSwitchBack failover, and FX/RMS/CSV config import.">
+  <meta name="keywords" content="LinkProxy, Stratum Proxy, 矿机代理, 算力中转, ViaBTC 封禁 IP, ViaBTC 阻断 IP, Stealth WSS, Zstd 加密隧道, BTC中转, LTC代理, ETC代理, Kaspa代理, ZEC, PRL, QTC, QUBIT, minerproxy">
   <meta name="author" content="linkproxy-net">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://linkproxy-net.github.io/linkproxy/en/03_ports_and_pools.html" />
@@ -14,17 +14,17 @@
   <link rel="alternate" hreflang="x-default" href="https://linkproxy-net.github.io/linkproxy/03_ports_and_pools.html" />
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LinkProxy Documentation">
-  <meta property="og:title" content="03. Port Management &amp; Pool Config | LinkProxy Docs">
-  <meta property="og:description" content="How to configure LinkProxy listening ports, TCP/SSL/SSLMIX protocol modes, and primary/backup pool failover.">
+  <meta property="og:title" content="03. Port Management, Protocols &amp; Migration | LinkProxy Docs">
+  <meta property="og:description" content="Downstream modes (SSLMIX/TCP/SSL/ZSTD-TLS), 6 upstream protocols, Pool Address Book, live ping testing, AutoSwitchBack failover, and FX/RMS/CSV config import.">
   <meta property="og:url" content="https://linkproxy-net.github.io/linkproxy/en/03_ports_and_pools.html">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "TechArticle",
-  "headline": "03. Port Management & Pool Config | LinkProxy Docs",
-  "description": "How to configure LinkProxy listening ports, TCP/SSL/SSLMIX protocol modes, and primary/backup pool failover.",
+  "headline": "03. Port Management, Protocols & Migration | LinkProxy Docs",
+  "description": "Downstream modes (SSLMIX/TCP/SSL/ZSTD-TLS), 6 upstream protocols, Pool Address Book, live ping testing, AutoSwitchBack failover, and FX/RMS/CSV config import.",
   "url": "https://linkproxy-net.github.io/linkproxy/en/03_ports_and_pools.html",
-  "dateModified": "2026-12-14",
+  "dateModified": "2027-01-02",
   "inLanguage": "en",
   "author": {
     "@type": "Organization",
@@ -171,6 +171,9 @@ article blockquote {
   border-radius: 0 6px 6px 0;
 }
 article blockquote p { margin: 0; }
+article blockquote p + p,
+article blockquote ul,
+article blockquote ol { margin: 8px 0 0; }
 article code {
   background: #f1f5f9;
   color: #0f172a;
@@ -266,47 +269,54 @@ footer {
       <a class="sidebar-link" href="./">Documentation Home</a>
       <div class="sidebar-group">01. Deployment &amp; Quick Start</div>
       <a class="sidebar-link" href="01_quickstart.html">Installation &amp; Quick Start</a>
-      <div class="sidebar-group">02. Networking &amp; Topology</div>
-      <a class="sidebar-link" href="02_architecture.html">Common Network Topologies</a>
-      <div class="sidebar-group">03. Ports &amp; Pool Config</div>
-      <a class="sidebar-link active" href="03_ports_and_pools.html">Port Management &amp; Protocols</a>
-      <div class="sidebar-group">04. Fee Routing &amp; Multi-Wallet</div>
-      <a class="sidebar-link" href="04_fee_mining.html">Fee Mining &amp; PayList Distribution</a>
-      <div class="sidebar-group">05. Encrypted Tunnel</div>
-      <a class="sidebar-link" href="05_encrypted_tunnel.html">Encrypted Tunnel Guide</a>
-      <div class="sidebar-group">06. Advanced Settings &amp; Vardiff</div>
-      <a class="sidebar-link" href="06_advanced_vardiff.html">Advanced Parameters &amp; Vardiff</a>
-      <div class="sidebar-group">07. Security &amp; Telemetry</div>
-      <a class="sidebar-link" href="07_security_defense.html">Security Defense &amp; Live Logs</a>
+      <div class="sidebar-group">02. Topologies, Cluster &amp; NetSwap</div>
+      <a class="sidebar-link" href="02_architecture.html">Topologies, Cluster &amp; L4 NetSwap</a>
+      <div class="sidebar-group">03. Ports, Protocols &amp; Migration</div>
+      <a class="sidebar-link active" href="03_ports_and_pools.html">Ports, Protocols &amp; Migration</a>
+      <div class="sidebar-group">04. Fee Routing &amp; Pool Mode</div>
+      <a class="sidebar-link" href="04_fee_mining.html">Fee Routing, Multi-Wallet &amp; Pool Mode</a>
+      <div class="sidebar-group">05. Stealth Encrypted Tunnel</div>
+      <a class="sidebar-link" href="05_encrypted_tunnel.html">Stealth WSS Encrypted Tunnel Guide</a>
+      <div class="sidebar-group">06. Advanced &amp; Directives</div>
+      <a class="sidebar-link" href="06_advanced_vardiff.html">Advanced Settings, Anti-Hijack &amp; Directives</a>
+      <div class="sidebar-group">07. Security, Alerts &amp; Telemetry</div>
+      <a class="sidebar-link" href="07_security_defense.html">Security, Alerts, Audit &amp; Monitoring</a>
       <div class="sidebar-group">08. Supported Coins &amp; Miners</div>
-      <a class="sidebar-link" href="08_coins_matrix.html">Coin Matrix &amp; Miner Config</a>
-      <div class="sidebar-group">09. Troubleshooting FAQ</div>
-      <a class="sidebar-link" href="09_faq_troubleshooting.html">Troubleshooting &amp; Ops FAQ</a>
+      <a class="sidebar-link" href="08_coins_matrix.html">49-Coin Matrix &amp; Rig Configs</a>
+      <div class="sidebar-group">09. Troubleshooting &amp; Recovery</div>
+      <a class="sidebar-link" href="09_faq_troubleshooting.html">Troubleshooting &amp; Emergency Recovery</a>
     </aside>
 
     <main class="content-wrap">
       <article>
-<h1 id="03-port-management-protocols">03. Port Management &amp; Protocols</h1>
-<p>In LinkProxy, a <strong>Port</strong> is the fundamental routing unit for miner ingestion, protocol negotiation, and hashrate forwarding.</p>
+<h1 id="03-port-management-protocols--migration">03. Port Management, Protocols &amp; Migration</h1>
+<p>In the LinkProxy console, a <strong>Port</strong> is the core operational unit controlling miner ingestion, protocol auto-detection, primary/backup failover, and fee routing. This chapter walks through port creation, downstream/upstream protocol selection, Pool Address Book testing, and config migration in v2.5.0.</p>
 <hr />
-<h2 id="creating-a-port">Creating a Port</h2>
-<p>Navigate to <strong>Port Overview</strong> and click <strong>+ Add Port</strong>:</p>
-<h3 id="core-parameters">Core Parameters</h3>
-<ul><li><strong>Port Name</strong>: A descriptive label (e.g. <code>btc-f2pool-main</code>).</li><li><strong>Listen Port</strong>: The TCP port opened on the server (e.g. <code>8888</code>). Ensure the port is allowed in your firewall.</li><li><strong>Protocol Mode</strong>: Recommended: <strong><code>SSLMIX</code></strong> or <strong><code>ECCP256MIX</code></strong>.</li><li><strong>Target Pool</strong>: Primary Stratum address and port (e.g. <code>btc.f2pool.com:1315</code>).</li></ul>
+<h2 id="creating-a-business-port--quick-templates">Creating a Business Port &amp; Quick Templates</h2>
+<p>Open <strong>Port Overview</strong> and click <strong>+ Add Port</strong> (defaults to the <strong>Port Settings</strong> tab):</p>
+<ol><li><strong>Quick Scenario Templates (bottom-left <code>Quick Presets ▾</code>)</strong>:
+<ul><li><strong>Standard Fee Recommended</strong>: Applies best-practice "Same-pool smooth + warm <code>FeeSlotPool</code> anti-ban" defaults in one click;</li><li><strong>Pure Direct Relay</strong>: Zero operational fee + transparent wallet pass-through.</li></ul></li><li><strong>Required Fields</strong>:
+<ul><li><strong>Coin Type (<code>CoinType</code>)</strong>: Choose from <strong>49 built-in coin presets</strong> (or <code>ANY_COIN</code> pass-through), or enter a custom coin ticker matching <code>^[A-Z0-9_-]{2,16}$</code> (locked when editing an existing port to prevent cross-algorithm accidents);</li><li><strong>Port Name (<code>NickName</code>)</strong>: Friendly operational label (e.g. <code>HK01-BTC</code>, <code>S21-Fleet</code>);</li><li><strong>Local Listen Port (<code>ListenPort</code>)</strong>: TCP listen port on the proxy server, or click <strong>Suggest</strong> to auto-pick the next available port (remember to open this port in your cloud Security Group);</li><li><strong>Target Pool Address (<code>TargetPool</code>)</strong>: Upstream pool <code>host:port</code> (or fill in one click from quick presets).</li></ul></li></ol>
 <hr />
-<h2 id="protocol-modes-explained">Protocol Modes Explained</h2>
-<div class="table-wrap"><table><thead><tr><th>Mode</th><th>Characteristics &amp; Scenarios</th><th>Recommendation</th></tr></thead><tbody><tr><td><strong><code>SSLMIX</code></strong></td><td><strong>Universal Adaptive Hybrid</strong>. Accepts plaintext TCP, SSL/TLS encrypted, and tunnel connections on the same port automatically.</td><td>⭐⭐⭐⭐⭐ (Recommended)</td></tr><tr><td><strong><code>ECCP256MIX</code></strong></td><td><strong>High-Concurrency ECC Hybrid</strong>. Lightweight elliptic curve acceleration to reduce CPU overhead under heavy load.</td><td>⭐⭐⭐⭐⭐ (Large Clusters)</td></tr><tr><td><strong><code>TCP</code></strong></td><td>Raw unencrypted TCP only. Miners must not use <code>ssl://</code>. Best for closed LANs.</td><td>⭐⭐⭐</td></tr><tr><td><strong><code>SSL</code></strong></td><td>Strict TLS only. Miners must enable SSL.</td><td>⭐⭐⭐</td></tr></tbody></table></div>
+<h2 id="choosing-a-downstream-miner-protocol">Choosing a Downstream Miner Protocol</h2>
+<p><strong>Downstream Protocol</strong> controls how miners or tunnel clients connect to this port. LinkProxy v2.5.0 provides 4 explicit modes:</p>
+<div class="table-wrap"><table><thead><tr><th>Protocol</th><th>Characteristics &amp; Use Case</th><th>Recommendation</th></tr></thead><tbody><tr><td><strong><code>SSLMIX</code></strong></td><td><strong>Auto-accepts Plaintext TCP / SSL / Stealth WSS Tunnel</strong>. Intelligently detects plain Stratum TCP, TLS, and Stealth WSS tunnel clients on the same port—miners connect regardless of whether SSL is enabled.</td><td>⭐⭐⭐⭐⭐ (Default Recommended)</td></tr><tr><td><strong><code>TCP</code></strong></td><td>Accepts plaintext Stratum TCP only (<code>ssl://</code> connections rejected). Best for isolated local LAN farms.</td><td>⭐⭐⭐</td></tr><tr><td><strong><code>SSL</code></strong> (<code>SSL-STRICT</code>)</td><td>Enforces standard TLS encryption and blocks plaintext connections. Best for mandatory encrypted direct connections.</td><td>⭐⭐⭐⭐</td></tr><tr><td><strong><code>ZSTD-TLS</code></strong></td><td><strong>Dedicated Compressed Encrypted Tunnel Port</strong>. Accepts only authenticated tunnel clients with valid <code>SPKI</code> pin &amp; token while rejecting plaintext probes; also the only mode retaining backward compatibility with legacy <code>ZSDT</code> tunnel clients.</td><td>⭐⭐⭐⭐⭐ (Cross-Border Dedicated)</td></tr></tbody></table></div>
 <hr />
-<h2 id="primary-backup-pool-failover">Primary &amp; Backup Pool Failover</h2>
-<ul><li>Fill in the <strong>Target Pool</strong> (e.g. <code>btc.f2pool.com:1315</code>).</li><li>Fill in the <strong>Backup Pool</strong> (e.g. <code>btc-asia.f2pool.com:1315</code>).</li><li>If the primary pool encounters downtime, LinkProxy automatically and smoothly fails over to the backup pool in seconds without miner disconnects.</li></ul>
+<h2 id="choosing-an-upstream-pool-protocol">Choosing an Upstream Pool Protocol</h2>
+<p><strong>Upstream Protocol</strong> controls how LinkProxy dials upstream mining pools, with 6 specialized options:</p>
+<div class="table-wrap"><table><thead><tr><th>Protocol</th><th>Description &amp; Use Case</th></tr></thead><tbody><tr><td><strong><code>AUTO</code></strong></td><td><strong>Smart TCP / SSL Detection (Default Recommended)</strong>. Automatically probes the upstream pool and caches protocol affinity so plaintext ports are never repeatedly probed with TLS ClientHello packets.</td></tr><tr><td><strong><code>TCP</code></strong></td><td>Forces plaintext TCP dialing (cleanest when the upstream port is known plaintext such as <code>:3333</code> / <code>:1314</code>).</td></tr><tr><td><strong><code>SSL</code></strong></td><td>Forces standard TLS dialing (e.g. <code>:1300</code> / <code>:443</code> / <code>:551</code> SSL pool endpoints).</td></tr><tr><td><strong><code>SSL_NOSNI</code></strong></td><td><strong>SNI-Less TLS Dialing (<code>sslip://</code>)</strong>. Strips the TLS <code>ServerName</code> extension after TCP connect to bypass ISP SNI-based domain blocking.</td></tr><tr><td><strong><code>DNS_TCP</code></strong></td><td>Resolves the pool hostname via clean anti-poisoning DNS before dialing TCP, defeating ISP DNS hijacking.</td></tr><tr><td><strong><code>DNS_SSL</code></strong></td><td>Resolves via clean anti-poisoning DNS and dials over SSL/TLS for both anti-hijacking and transport encryption.</td></tr></tbody></table></div>
 <hr />
-<h2 id="one-click-port-cloning">One-Click Port Cloning</h2>
-<p>When managing hundreds of ports for different accounts or coins:</p>
-<ol><li>Locate an existing port card in the dashboard.</li><li>Click <strong>Clone</strong>.</li><li>The configuration is pre-filled. Simply adjust the <strong>Port Name</strong> and <strong>Port Number</strong> (e.g. <code>8888</code> -&gt; <code>8889</code>).</li><li>Click <strong>Create</strong> to launch the new port immediately.</li></ol>
+<h2 id="pool-address-book-live-ping--primarybackup-failback">Pool Address Book, Live Ping &amp; Primary/Backup Failback</h2>
+<ol><li><strong>Pool Address Book (<code>+ Save Preset</code>)</strong>: Save verified primary/backup pool + protocol pairs as reusable templates and fill future ports for the same coin in one click.</li><li><strong>Protocol-Level Ping Test (<code>⚡ Ping</code>)</strong>: Click <strong>Ping</strong> next to the primary, backup, or fee pool field to verify TCP/Stratum handshake reachability and millisecond RTT immediately.</li><li><strong>Failover &amp; Automatic Failback (<code>AutoSwitchBack</code>)</strong>:
+<ul><li>Enter a failover endpoint in <strong>Backup Pool Address</strong> and keep <strong><code>Auto switch back smoothly when primary recovers (AutoSwitchBack)</code></strong> enabled;</li><li>When the primary pool drops or fails health probes, traffic fails over in seconds; once the primary passes consecutive health checks, sessions return smoothly while the 3-minute offline cache preserves continuous hashrate graphs.</li><li><strong>Critical Anti-Ban Guidance</strong>: When your primary pool is <strong>ViaBTC</strong> or another provider with strict per-IP rate limits, <strong>always configure a different pool provider as the backup pool</strong> (e.g., ViaBTC primary + F2Pool or AntPool backup). During a provider cooldown, LinkProxy deliberately refuses to route into another domain owned by the same provider so a brief throttle never escalates into a long IP ban.</li></ul></li></ol>
+<hr />
+<h2 id="star-edit-lock-clone--config-migration-import">Star, Edit-Lock, Clone &amp; Config Migration Import</h2>
+<p>Each port card in <strong>Port Overview</strong> provides quick operational controls (grouped under the right-hand <code>⋯</code> menu on mobile portrait screens):</p>
+<ul><li><strong>Star Pin (<code>★</code>)</strong>: Pins critical high-hashrate ports to the top of their coin group.</li><li><strong>Edit-Protection Lock (<code>Lock / Unlock</code>)</strong>: Blocks edits and deletion while locked to prevent accidental production changes.</li><li><strong>One-Click Clone (<code>Copy</code>)</strong>: Deep-copies primary/backup pools, multi-wallet fee tabs, filter lists, and advanced settings so you can spin up a new port by simply changing its name and listen port.</li><li><strong>Cross-Tool Config Migration Import</strong>: The toolbar supports config export and one-click migration import natively compatible with <strong>FXMinerProxy</strong>, <strong>RustMinerSystem</strong>, and <strong>CSV batch templates</strong> (with item-by-item preview and unmapped-field warnings before saving).</li></ul>
       </article>
       <nav class="pager" aria-label="Page navigation">
-        <a href="02_architecture.html">&larr; Common Network Topologies</a>
-        <a href="04_fee_mining.html">Fee Mining &amp; PayList Distribution &rarr;</a>
+        <a href="02_architecture.html">&larr; Topologies, Cluster &amp; L4 NetSwap</a>
+        <a href="04_fee_mining.html">Fee Routing, Multi-Wallet &amp; Pool Mode &rarr;</a>
       </nav>
       <footer>LinkProxy Official Documentation · <a href="https://github.com/linkproxy-net/linkproxy" target="_blank" rel="noopener noreferrer">GitHub Releases</a></footer>
     </main>

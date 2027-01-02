@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>08. Supported Coins &amp; Miner Config | LinkProxy Docs</title>
-  <meta name="description" content="Full matrix of 15 supported PoW coins (BTC, BCH, LTC, ETC, ETHW, ZEC, KAS, CKB, PRL, QTC) and ASIC/GPU miner config examples.">
-  <meta name="keywords" content="LinkProxy, Stratum Proxy, 矿机代理, 算力中转, ViaBTC 封禁 IP, ViaBTC 阻断 IP, BTC中转, LTC代理, ETC代理, Kaspa代理, PRL, QTC, minerproxy">
+  <title>08. Supported Coins &amp; Miner Configuration Examples | LinkProxy Docs</title>
+  <meta name="description" content="Complete 49 built-in PoW coin presets table, QTC vs QUBIT and Quai 3-algorithm isolation, and configuration examples for Antminer, Whatsminer, IceRiver, SRBMiner, and XMRig.">
+  <meta name="keywords" content="LinkProxy, Stratum Proxy, 矿机代理, 算力中转, ViaBTC 封禁 IP, ViaBTC 阻断 IP, Stealth WSS, Zstd 加密隧道, BTC中转, LTC代理, ETC代理, Kaspa代理, ZEC, PRL, QTC, QUBIT, minerproxy">
   <meta name="author" content="linkproxy-net">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://linkproxy-net.github.io/linkproxy/en/08_coins_matrix.html" />
@@ -14,17 +14,17 @@
   <link rel="alternate" hreflang="x-default" href="https://linkproxy-net.github.io/linkproxy/08_coins_matrix.html" />
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LinkProxy Documentation">
-  <meta property="og:title" content="08. Supported Coins &amp; Miner Config | LinkProxy Docs">
-  <meta property="og:description" content="Full matrix of 15 supported PoW coins (BTC, BCH, LTC, ETC, ETHW, ZEC, KAS, CKB, PRL, QTC) and ASIC/GPU miner config examples.">
+  <meta property="og:title" content="08. Supported Coins &amp; Miner Configuration Examples | LinkProxy Docs">
+  <meta property="og:description" content="Complete 49 built-in PoW coin presets table, QTC vs QUBIT and Quai 3-algorithm isolation, and configuration examples for Antminer, Whatsminer, IceRiver, SRBMiner, and XMRig.">
   <meta property="og:url" content="https://linkproxy-net.github.io/linkproxy/en/08_coins_matrix.html">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "TechArticle",
-  "headline": "08. Supported Coins & Miner Config | LinkProxy Docs",
-  "description": "Full matrix of 15 supported PoW coins (BTC, BCH, LTC, ETC, ETHW, ZEC, KAS, CKB, PRL, QTC) and ASIC/GPU miner config examples.",
+  "headline": "08. Supported Coins & Miner Configuration Examples | LinkProxy Docs",
+  "description": "Complete 49 built-in PoW coin presets table, QTC vs QUBIT and Quai 3-algorithm isolation, and configuration examples for Antminer, Whatsminer, IceRiver, SRBMiner, and XMRig.",
   "url": "https://linkproxy-net.github.io/linkproxy/en/08_coins_matrix.html",
-  "dateModified": "2026-12-14",
+  "dateModified": "2027-01-02",
   "inLanguage": "en",
   "author": {
     "@type": "Organization",
@@ -171,6 +171,9 @@ article blockquote {
   border-radius: 0 6px 6px 0;
 }
 article blockquote p { margin: 0; }
+article blockquote p + p,
+article blockquote ul,
+article blockquote ol { margin: 8px 0 0; }
 article code {
   background: #f1f5f9;
   color: #0f172a;
@@ -266,51 +269,79 @@ footer {
       <a class="sidebar-link" href="./">Documentation Home</a>
       <div class="sidebar-group">01. Deployment &amp; Quick Start</div>
       <a class="sidebar-link" href="01_quickstart.html">Installation &amp; Quick Start</a>
-      <div class="sidebar-group">02. Networking &amp; Topology</div>
-      <a class="sidebar-link" href="02_architecture.html">Common Network Topologies</a>
-      <div class="sidebar-group">03. Ports &amp; Pool Config</div>
-      <a class="sidebar-link" href="03_ports_and_pools.html">Port Management &amp; Protocols</a>
-      <div class="sidebar-group">04. Fee Routing &amp; Multi-Wallet</div>
-      <a class="sidebar-link" href="04_fee_mining.html">Fee Mining &amp; PayList Distribution</a>
-      <div class="sidebar-group">05. Encrypted Tunnel</div>
-      <a class="sidebar-link" href="05_encrypted_tunnel.html">Encrypted Tunnel Guide</a>
-      <div class="sidebar-group">06. Advanced Settings &amp; Vardiff</div>
-      <a class="sidebar-link" href="06_advanced_vardiff.html">Advanced Parameters &amp; Vardiff</a>
-      <div class="sidebar-group">07. Security &amp; Telemetry</div>
-      <a class="sidebar-link" href="07_security_defense.html">Security Defense &amp; Live Logs</a>
+      <div class="sidebar-group">02. Topologies, Cluster &amp; NetSwap</div>
+      <a class="sidebar-link" href="02_architecture.html">Topologies, Cluster &amp; L4 NetSwap</a>
+      <div class="sidebar-group">03. Ports, Protocols &amp; Migration</div>
+      <a class="sidebar-link" href="03_ports_and_pools.html">Ports, Protocols &amp; Migration</a>
+      <div class="sidebar-group">04. Fee Routing &amp; Pool Mode</div>
+      <a class="sidebar-link" href="04_fee_mining.html">Fee Routing, Multi-Wallet &amp; Pool Mode</a>
+      <div class="sidebar-group">05. Stealth Encrypted Tunnel</div>
+      <a class="sidebar-link" href="05_encrypted_tunnel.html">Stealth WSS Encrypted Tunnel Guide</a>
+      <div class="sidebar-group">06. Advanced &amp; Directives</div>
+      <a class="sidebar-link" href="06_advanced_vardiff.html">Advanced Settings, Anti-Hijack &amp; Directives</a>
+      <div class="sidebar-group">07. Security, Alerts &amp; Telemetry</div>
+      <a class="sidebar-link" href="07_security_defense.html">Security, Alerts, Audit &amp; Monitoring</a>
       <div class="sidebar-group">08. Supported Coins &amp; Miners</div>
-      <a class="sidebar-link active" href="08_coins_matrix.html">Coin Matrix &amp; Miner Config</a>
-      <div class="sidebar-group">09. Troubleshooting FAQ</div>
-      <a class="sidebar-link" href="09_faq_troubleshooting.html">Troubleshooting &amp; Ops FAQ</a>
+      <a class="sidebar-link active" href="08_coins_matrix.html">49-Coin Matrix &amp; Rig Configs</a>
+      <div class="sidebar-group">09. Troubleshooting &amp; Recovery</div>
+      <a class="sidebar-link" href="09_faq_troubleshooting.html">Troubleshooting &amp; Emergency Recovery</a>
     </aside>
 
     <main class="content-wrap">
       <article>
-<h1 id="08-supported-coins-miner-setup">08. Supported Coins &amp; Miner Setup</h1>
-<p>LinkProxy provides native support for 15 major PoW algorithms and next-generation coins.</p>
+<h1 id="08-supported-coins--miner-configuration-examples">08. Supported Coins &amp; Miner Configuration Examples</h1>
+<p>The console's port modal includes <strong>49 built-in coin presets</strong> grouped by algorithm family, aligned 1:1 with the frontend <code>ConfigModal.vue</code> catalog. Unlisted coins can use <code>ANY_COIN</code> pass-through or any custom ticker matching <code>^[A-Z0-9_-]{2,16}$</code>.</p>
+<ul><li><strong>Default Unit</strong> below indicates the unit displayed by the console when hashrate is 0 or a miner is offline (matching backend <code>GetCoinDefaultUnit</code>); live hashrate auto-scales to appropriate magnitudes.</li><li>All examples use <code>YOUR_PROXY_IP:&lt;PORT&gt;</code> as a placeholder—replace with your server's IP and listen port.</li></ul>
 <hr />
-<h2 id="supported-coin-matrix">Supported Coin Matrix</h2>
-<div class="table-wrap"><table><thead><tr><th>Coin</th><th>Full Name</th><th>Algorithm (PoW)</th><th>Hashrate Unit</th><th>Recommended Protocol</th><th>Compatible Hardware</th></tr></thead><tbody><tr><td><strong>BTC</strong></td><td>Bitcoin</td><td>SHA256d</td><td>TH/s, EH/s</td><td>SSLMIX / ECCP256MIX</td><td>Antminer S19/S21, Whatsminer M30/M50</td></tr><tr><td><strong>BCH</strong></td><td>Bitcoin Cash</td><td>SHA256d</td><td>TH/s, PH/s</td><td>SSLMIX</td><td>Antminer, Whatsminer series</td></tr><tr><td><strong>LTC</strong></td><td>Litecoin</td><td>Scrypt</td><td>GH/s, TH/s</td><td>SSLMIX</td><td>Antminer L7/L9, Goldshell series</td></tr><tr><td><strong>ETC</strong></td><td>Ethereum Classic</td><td>Etchash</td><td>MH/s, GH/s</td><td>SSLMIX</td><td>Jasminer, Poloniex ASIC, GPU rigs</td></tr><tr><td><strong>ETHW</strong></td><td>EthereumPoW</td><td>Ethash</td><td>MH/s, GH/s</td><td>SSLMIX</td><td>GPU rigs, Ethash ASICs</td></tr><tr><td><strong>ZEC</strong></td><td>Zcash</td><td>Equihash</td><td>KSol/s</td><td>SSLMIX</td><td>Antminer Z15 series</td></tr><tr><td><strong>SC</strong></td><td>Siacoin</td><td>Blake2b-Sia</td><td>GH/s, TH/s</td><td>SSLMIX</td><td>Goldshell, Antminer SC series</td></tr><tr><td><strong>DASH</strong></td><td>Dash</td><td>X11</td><td>GH/s, TH/s</td><td>SSLMIX</td><td>Antminer D9 series</td></tr><tr><td><strong>CKB</strong></td><td>Nervos</td><td>Eaglesong</td><td>TH/s</td><td>SSLMIX</td><td>Antminer K7 series</td></tr><tr><td><strong>CFX</strong></td><td>Conflux</td><td>Octopus</td><td>MH/s, GH/s</td><td>SSLMIX</td><td>GPU rigs</td></tr><tr><td><strong>ALEO</strong></td><td>Aleo ZKP</td><td>SnarkVM</td><td>K/s, M/s</td><td>TCP / SSLMIX</td><td>Specialized GPU/CPU nodes</td></tr><tr><td><strong>KAS</strong></td><td>Kaspa</td><td>kHeavyHash</td><td>GH/s, TH/s</td><td>SSLMIX</td><td>Antminer KS3/KS5, IceRiver series</td></tr><tr><td><strong>ALPH</strong></td><td>Alephium</td><td>Blake3</td><td>GH/s, TH/s</td><td>SSLMIX</td><td>Specialized Blake3 ASICs</td></tr><tr><td><strong>PRL</strong></td><td>Pearlhash</td><td>Pearlhash</td><td>MH/s, GH/s</td><td>SSLMIX / TCP</td><td>SRBMiner, custom rigs</td></tr><tr><td><strong>QTC</strong></td><td>Quantus</td><td>Quantus PoW</td><td>GH/s, TH/s</td><td>SSLMIX / TCP</td><td>Official client, compute nodes</td></tr></tbody></table></div>
+<a id="15-种主流支持币种列表"></a>
+<h2 id="complete-49-built-in-coin-presets">Complete 49 Built-In Coin Presets</h2>
+<h3 id="trending-pow-coins">Trending PoW Coins</h3>
+<div class="table-wrap"><table><thead><tr><th>Ticker</th><th>Name</th><th>Algorithm</th><th>Default Unit</th><th>Notes</th></tr></thead><tbody><tr><td><strong>PRL</strong></td><td>Perle</td><td>Pearlhash</td><td>GH/s</td><td>Native frame parsing &amp; hashrate calculation</td></tr><tr><td><strong>QTC</strong></td><td>Quantus</td><td>Poseidon2</td><td>KH/s</td><td>Completely separate chain from QUBIT (algorithm &amp; unit isolated)</td></tr><tr><td><strong>QUBIT</strong></td><td>Qubitcoin</td><td>QHash</td><td>MH/s</td><td>Some miner firmwares label this K1-QTC; always configure as QUBIT</td></tr></tbody></table></div>
+<h3 id="mainstream-sha256-asic">Mainstream SHA256 (ASIC)</h3>
+<div class="table-wrap"><table><thead><tr><th>Ticker</th><th>Name</th><th>Algorithm</th><th>Default Unit</th><th>Notes</th></tr></thead><tbody><tr><td><strong>BTC</strong></td><td>Bitcoin</td><td>SHA256d</td><td>TH/s</td><td>Antminer S19/S21, Whatsminer M30/M50, Avalon, etc.</td></tr><tr><td><strong>BCH</strong></td><td>Bitcoin Cash</td><td>SHA256d</td><td>TH/s</td><td>Universal SHA256 ASIC</td></tr><tr><td><strong>BSV</strong></td><td>Bitcoin SV</td><td>SHA256d</td><td>TH/s</td><td>Universal SHA256 ASIC</td></tr><tr><td><strong>FB</strong></td><td>Fractal Bitcoin</td><td>SHA256d</td><td>TH/s</td><td>Universal SHA256 ASIC</td></tr><tr><td><strong>QUAI-SHA256</strong></td><td>Quai (SHA256 ASIC)</td><td>SHA256d</td><td>TH/s</td><td>Dedicated Quai SHA256 port</td></tr><tr><td><strong>XEC</strong></td><td>eCash</td><td>SHA256d</td><td>TH/s</td><td>Universal SHA256 ASIC</td></tr><tr><td><strong>DGB</strong></td><td>DigiByte</td><td>SHA256d</td><td>TH/s</td><td>SHA256 ASIC ingestion</td></tr></tbody></table></div>
+<h3 id="scrypt--kaspa--zcash">Scrypt / Kaspa / Zcash</h3>
+<div class="table-wrap"><table><thead><tr><th>Ticker</th><th>Name</th><th>Algorithm</th><th>Default Unit</th><th>Notes</th></tr></thead><tbody><tr><td><strong>LTC</strong></td><td>Litecoin (incl. DOGE / BEL)</td><td>Scrypt</td><td>GH/s</td><td>Merge mining; route DOGE, BEL, BELLS via LTC ports</td></tr><tr><td><strong>QUAI-SCRYPT</strong></td><td>Quai (Scrypt ASIC)</td><td>Scrypt</td><td>GH/s</td><td>Dedicated Quai Scrypt port</td></tr><tr><td><strong>KAS</strong></td><td>Kaspa</td><td>kHeavyHash</td><td>TH/s</td><td>Antminer KS series, IceRiver KS series</td></tr><tr><td><strong>ZEC</strong></td><td>Zcash</td><td>Equihash 200,9</td><td>Sol/s</td><td>Antminer Z15 series; native ZIP-301 &amp; 1-arg <code>set_extranonce</code></td></tr></tbody></table></div>
+<h3 id="equihash--beamhash-sols">Equihash / BeamHash (Sol/s)</h3>
+<div class="table-wrap"><table><thead><tr><th>Ticker</th><th>Name</th><th>Algorithm</th><th>Default Unit</th><th>Notes</th></tr></thead><tbody><tr><td><strong>BEAM</strong></td><td>Beam</td><td>BeamHash</td><td>Sol/s</td><td>GPU / ASIC</td></tr><tr><td><strong>ZEN</strong></td><td>Horizen</td><td>Equihash</td><td>Sol/s</td><td>Equihash ASIC (native ZIP-301)</td></tr><tr><td><strong>FLUX</strong></td><td>Flux</td><td>ZelHash</td><td>Sol/s</td><td>GPU (native ZIP-301)</td></tr><tr><td><strong>BTG</strong></td><td>Bitcoin Gold</td><td>Equihash (Zhash)</td><td>Sol/s</td><td>GPU (native ZIP-301)</td></tr></tbody></table></div>
+<h3 id="ethash--etchash">Ethash / Etchash</h3>
+<div class="table-wrap"><table><thead><tr><th>Ticker</th><th>Name</th><th>Algorithm</th><th>Default Unit</th><th>Notes</th></tr></thead><tbody><tr><td><strong>ETC</strong></td><td>Ethereum Classic</td><td>Etchash</td><td>MH/s</td><td>GPUs &amp; Etchash ASICs (Antminer E9, Jasminer, iPollo)</td></tr><tr><td><strong>ETHW</strong></td><td>EthereumPoW</td><td>Ethash</td><td>MH/s</td><td>GPUs &amp; Ethash ASICs</td></tr><tr><td><strong>OCTA</strong></td><td>OctaSpace</td><td>Ethash</td><td>MH/s</td><td>GPU</td></tr></tbody></table></div>
+<h3 id="gpu-algorithms">GPU Algorithms</h3>
+<div class="table-wrap"><table><thead><tr><th>Ticker</th><th>Name</th><th>Algorithm</th><th>Default Unit</th><th>Notes</th></tr></thead><tbody><tr><td><strong>QUAI</strong></td><td>Quai (KawPow GPU)</td><td>KawPow</td><td>MH/s</td><td>Quai GPU KawPow port</td></tr><tr><td><strong>QUAI-KAWPOW</strong></td><td>Quai KawPow</td><td>KawPow</td><td>MH/s</td><td>Explicit KawPow ticker equivalent to QUAI</td></tr><tr><td><strong>RVN</strong></td><td>Ravencoin</td><td>KawPow</td><td>MH/s</td><td>GPU</td></tr><tr><td><strong>XEL</strong></td><td>Xelis</td><td>XelisHash</td><td>KH/s</td><td>GPU / CPU</td></tr><tr><td><strong>ERG</strong></td><td>Ergo</td><td>Autolykos2</td><td>MH/s</td><td>GPU</td></tr><tr><td><strong>CFX</strong></td><td>Conflux</td><td>Octopus</td><td>MH/s</td><td>GPU (supports <code>mining.subscribe</code> first-param auth)</td></tr><tr><td><strong>ZANO</strong></td><td>Zano</td><td>ProgPowZ</td><td>MH/s</td><td>GPU</td></tr><tr><td><strong>NEB</strong></td><td>Neural Engine Byte</td><td>Native Protocol</td><td>GH/s</td><td>GPU</td></tr><tr><td><strong>PROX</strong></td><td>Proxima</td><td>Pass-Through</td><td>GH/s</td><td>Raw protocol forwarding</td></tr><tr><td><strong>NEXA</strong></td><td>Nexa</td><td>NexaPow</td><td>MH/s</td><td>GPU</td></tr><tr><td><strong>IRON</strong></td><td>Iron Fish</td><td>Iron Fish Native</td><td>TH/s</td><td>Supports IronFish body framing</td></tr><tr><td><strong>XNA</strong></td><td>Neurai</td><td>KawPow</td><td>MH/s</td><td>GPU</td></tr><tr><td><strong>KLS</strong></td><td>Karlsen</td><td>KarlsenHash</td><td>MH/s</td><td>GPU</td></tr><tr><td><strong>SDR</strong></td><td>Sedra</td><td>SedraHash</td><td>MH/s</td><td>GPU</td></tr><tr><td><strong>GRIN</strong></td><td>Grin</td><td>Cuckatoo</td><td>MH/s</td><td>GPU / ASIC</td></tr><tr><td><strong>AE</strong></td><td>Aeternity</td><td>Cuckoo Cycle</td><td>MH/s</td><td>GPU</td></tr></tbody></table></div>
+<h3 id="specialized-asics">Specialized ASICs</h3>
+<div class="table-wrap"><table><thead><tr><th>Ticker</th><th>Name</th><th>Algorithm</th><th>Default Unit</th><th>Notes</th></tr></thead><tbody><tr><td><strong>ALPH</strong></td><td>Alephium</td><td>Blake3</td><td>TH/s</td><td>Dedicated ASIC (IceRiver AL0/AL1, Antminer AL3)</td></tr><tr><td><strong>RXD</strong></td><td>Radiant</td><td>SHA512/256d</td><td>GH/s</td><td>Dedicated ASIC / GPU</td></tr><tr><td><strong>SC</strong></td><td>Siacoin</td><td>Blake2b</td><td>TH/s</td><td>Dedicated ASIC (major pools now require raw 76-hex wallet addresses)</td></tr><tr><td><strong>DASH</strong></td><td>Dash</td><td>X11</td><td>GH/s</td><td>Antminer D9 and X11 ASICs</td></tr><tr><td><strong>CKB</strong></td><td>Nervos CKB</td><td>Eaglesong</td><td>TH/s</td><td>Antminer K7, etc.</td></tr><tr><td><strong>HNS</strong></td><td>Handshake</td><td>Blake2b + SHA3</td><td>MH/s</td><td>Dedicated ASIC</td></tr><tr><td><strong>KDA</strong></td><td>Kadena</td><td>Blake2s</td><td>MH/s</td><td>Dedicated ASIC</td></tr><tr><td><strong>ALEO</strong></td><td>Aleo</td><td>zkSNARK (PoSW)</td><td>P/s</td><td>Compatible with IceRiver and other Aleo ASIC frames</td></tr></tbody></table></div>
+<h3 id="cpu-algorithms">CPU Algorithms</h3>
+<div class="table-wrap"><table><thead><tr><th>Ticker</th><th>Name</th><th>Algorithm</th><th>Default Unit</th><th>Notes</th></tr></thead><tbody><tr><td><strong>TARI</strong></td><td>Tari</td><td>RandomX</td><td>KH/s</td><td>CPU</td></tr><tr><td><strong>XMR</strong></td><td>Monero</td><td>RandomX</td><td>KH/s</td><td>CPU, CryptoNote <code>login</code> protocol</td></tr><tr><td><strong>ZEPH</strong></td><td>Zephyr</td><td>RandomX</td><td>KH/s</td><td>CPU</td></tr></tbody></table></div>
+<h3 id="universal-pass-through--custom-coins">Universal Pass-Through &amp; Custom Coins</h3>
+<div class="table-wrap"><table><thead><tr><th>Ticker</th><th>Name</th><th>Algorithm</th><th>Default Unit</th><th>Notes</th></tr></thead><tbody><tr><td><strong>ANY_COIN</strong></td><td>Universal Pass-Through</td><td>Unparsed</td><td>MH/s</td><td>Skips initial Stratum method validation; forwards non-JSON binary frames transparently</td></tr></tbody></table></div>
 <hr />
-<h2 id="next-gen-coins-native-support-prl-qtc">Next-Gen Coins Native Support (PRL &amp; QTC)</h2>
-<ul><li><strong>PRL (Pearlhash)</strong>: Dual-algorithm protocol frame unpacker aligns dashboard hashrate with real pool payouts in real time.</li><li><strong>QTC (Quantus)</strong>: Poseidon2 protocol state machine with ultra-low latency share forwarding.</li></ul>
+<h2 id="new-coin-native-support--ticker-isolation-notes">New Coin Native Support &amp; Ticker Isolation Notes</h2>
+<ul><li><strong>PRL (Perle / Pearlhash) &amp; QTC (Quantus / Poseidon2)</strong>: Native frame decoding and accurate hashrate conversion (<code>GH/s</code> for PRL, <code>KH/s</code> for QTC).</li><li><strong>Strict <code>QTC</code> vs <code>QUBIT</code> Isolation</strong>: <code>QTC</code> is Quantus (Poseidon2, <code>KH/s</code>), whereas <code>QUBIT</code> is Qubitcoin (QHash, <code>MH/s</code>). If a miner firmware displays <code>K1-QTC</code>, it mines the QHash chain—always create a <strong><code>QUBIT</code></strong> port and never mix the two.</li><li><strong>Separate Ports for Quai's Three Algorithms</strong>: <code>QUAI</code> / <code>QUAI-KAWPOW</code> (GPU KawPow), <code>QUAI-SHA256</code> (SHA256 ASIC), and <code>QUAI-SCRYPT</code> (Scrypt ASIC) use incompatible difficulty scales and must run on separate ports.</li><li><strong>Siacoin (<code>SC</code>) Wallet Mode</strong>: Major pools such as F2Pool retired <code>SC</code> sub-accounts in favor of 76-character hex wallet addresses—use the full SC wallet address for both miners and fee wallets.</li></ul>
 <hr />
-<h2 id="miner-configuration-examples">Miner Configuration Examples</h2>
-<p>Point your miner's pool setting to your LinkProxy server IP and port:</p>
-<h3 id="1-antminer-s19s21-btc-example">1. Antminer S19/S21 (BTC Example)</h3>
-<ul><li><strong>URL</strong>: <code>stratum+tcp://YOUR_PROXY_IP:8888</code></li><li><strong>Worker</strong>: <code>YourWallet.worker01</code></li><li><strong>Password</strong>: <code>123</code> or <code>x</code></li></ul>
-<h3 id="2-antminer-l7l9-ltcdoge-example">2. Antminer L7/L9 (LTC/DOGE Example)</h3>
-<ul><li><strong>URL</strong>: <code>stratum+tcp://YOUR_PROXY_IP:3333</code></li><li><strong>Worker</strong>: <code>YourLTCAccount.worker01</code></li><li><strong>Password</strong>: <code>x</code></li></ul>
-<h3 id="3-gpu-rig-srbminer-example-for-etc-prl">3. GPU Rig (SRBMiner Example for ETC / PRL)</h3>
-<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code class="language-bash"># ETC Example
-SRBMiner-MULTI.exe --algorithm etchash --pool YOUR_PROXY_IP:9999 --wallet YourETCWallet.gpu01
+<h2 id="common-miner-configuration-examples">Common Miner Configuration Examples</h2>
+<p>Point your ASIC web UI or mining software to your LinkProxy IP and listen port:</p>
+<h3 id="1-bitcoin-antminer-s19s21-whatsminer-m30m50-avalon">1. Bitcoin (Antminer S19/S21, Whatsminer M30/M50, Avalon)</h3>
+<ul><li><strong>URL</strong>: <code>stratum+tcp://YOUR_PROXY_IP:10690</code> (<code>stratum+ssl://</code> also works when downstream protocol is <code>SSLMIX</code>)</li><li><strong>Worker</strong>: <code>YourSubaccount.worker01</code></li><li><strong>Password</strong>: <code>x</code> or <code>123</code></li></ul>
+<h3 id="2-litecoin--doge-merge-mining-antminer-l7--l9">2. Litecoin / DOGE Merge Mining (Antminer L7 / L9)</h3>
+<ul><li><strong>URL</strong>: <code>stratum+tcp://YOUR_PROXY_IP:10860</code></li><li><strong>Worker</strong>: <code>YourLTCAccount.l9_01</code></li><li><strong>Password</strong>: <code>x</code></li><li><strong>Tip</strong>: Locked-<code>extranonce</code> ASICs (Antminer L9, VolcMiner, Elphapex) are auto-detected and use native handshake tickets seamlessly during fee cycles.</li></ul>
+<h3 id="3-kaspa-antminer-ks5--iceriver-ks5l--ks0">3. Kaspa (Antminer KS5 / IceRiver KS5L / KS0)</h3>
+<ul><li><strong>URL</strong>: <code>stratum+tcp://YOUR_PROXY_IP:14300</code></li><li><strong>Worker</strong>: <code>kaspa:your_wallet_address.ks5_01</code></li><li><strong>Tip</strong>: Keep <code>Auto inject d=8192</code> enabled in Advanced Settings for high-hashrate KS3/KS5 rigs; <strong>uncheck <code>d=8192</code> for low-hashrate IceRiver KS0 units</strong> to prevent long intervals without valid shares.</li></ul>
+<h3 id="4-etc--ethw-antminer-e9-pro-jasmineripollo-asic--gpus">4. ETC / ETHW (Antminer E9 Pro, Jasminer/iPollo ASIC &amp; GPUs)</h3>
+<ul><li>Automatically supports both <code>EthProxy</code> and <code>EthereumStratum/1.0.0</code>, with 8-byte hex Nonce alignment enabled by default for Antminer E9 / E9 Pro. Use <code>SpecialPoolRules</code> (e.g. <code>ethproxy=etc.f2pool.com:8118</code>) when mixing both protocols on one port.</li></ul>
+<h3 id="5-zec--zen-equihash-antminer-z15-etc">5. ZEC / ZEN Equihash (Antminer Z15, etc.)</h3>
+<ul><li>Native ZIP-301 two-tuple <code>subscribe</code> and single-argument <code>mining.set_extranonce</code> support with same-value suppression and length-mismatch protection.</li></ul>
+<h3 id="6-gpu--cpu-mining-software-srbminer-multi--xmrig">6. GPU / CPU Mining Software (SRBMiner-MULTI / XMRig)</h3>
+<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code># ETC / PRL example (SRBMiner-MULTI)
+SRBMiner-MULTI.exe --algorithm etchash --pool YOUR_PROXY_IP:10715 --wallet YourETCWallet.gpu01
+SRBMiner-MULTI.exe --algorithm pearlhash --pool YOUR_PROXY_IP:10332 --wallet YourPRLAccount.worker01
 
-# PRL Example
-SRBMiner-MULTI.exe --algorithm pearlhash --pool YOUR_PROXY_IP:7777 --wallet YourPRLWallet.worker01</code></pre></div>
+# XMR / QTC CPU example (XMRig)
+xmrig -o YOUR_PROXY_IP:14500 -u YourWallet.cpu01 -p x</code></pre></div>
+<h3 id="7-optional-security-directive-strict-config-version-blocking">7. Optional Security Directive: Strict <code>config-version</code> Blocking</h3>
+<p>A few anomalous firmwares send a <code>config-version</code> extension inside <code>mining.configure</code>. By default LinkProxy logs a warning without disconnecting; to enforce strict disconnection, add <code>-reject-config-version</code> in <strong>Advanced Settings → Low-Level Debug → AdvanceParams</strong> (stripped before forwarding to the pool).</p>
       </article>
       <nav class="pager" aria-label="Page navigation">
-        <a href="07_security_defense.html">&larr; Security Defense &amp; Live Logs</a>
-        <a href="09_faq_troubleshooting.html">Troubleshooting &amp; Ops FAQ &rarr;</a>
+        <a href="07_security_defense.html">&larr; Security, Alerts, Audit &amp; Monitoring</a>
+        <a href="09_faq_troubleshooting.html">Troubleshooting &amp; Emergency Recovery &rarr;</a>
       </nav>
       <footer>LinkProxy Official Documentation · <a href="https://github.com/linkproxy-net/linkproxy" target="_blank" rel="noopener noreferrer">GitHub Releases</a></footer>
     </main>

@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>04. Fee Mining &amp; Multi-Wallet Routing | LinkProxy Docs</title>
-  <meta name="description" content="Configure smooth zero-drop fee routing, multi-wallet PayList proportional splits, and VIP miner whitelists in LinkProxy.">
-  <meta name="keywords" content="LinkProxy, Stratum Proxy, 矿机代理, 算力中转, ViaBTC 封禁 IP, ViaBTC 阻断 IP, BTC中转, LTC代理, ETC代理, Kaspa代理, PRL, QTC, minerproxy">
+  <title>04. Fee Routing, Multi-Wallet &amp; Pool Mode | LinkProxy Docs</title>
+  <meta name="description" content="Same-pool vs cross-pool smooth fee routing, warm FeeSlotPool, multi-wallet tabs, VIP whitelists, live per-miner hot overrides, and orthogonal Pool Mode unification.">
+  <meta name="keywords" content="LinkProxy, Stratum Proxy, 矿机代理, 算力中转, ViaBTC 封禁 IP, ViaBTC 阻断 IP, Stealth WSS, Zstd 加密隧道, BTC中转, LTC代理, ETC代理, Kaspa代理, ZEC, PRL, QTC, QUBIT, minerproxy">
   <meta name="author" content="linkproxy-net">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://linkproxy-net.github.io/linkproxy/en/04_fee_mining.html" />
@@ -14,17 +14,17 @@
   <link rel="alternate" hreflang="x-default" href="https://linkproxy-net.github.io/linkproxy/04_fee_mining.html" />
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LinkProxy Documentation">
-  <meta property="og:title" content="04. Fee Mining &amp; Multi-Wallet Routing | LinkProxy Docs">
-  <meta property="og:description" content="Configure smooth zero-drop fee routing, multi-wallet PayList proportional splits, and VIP miner whitelists in LinkProxy.">
+  <meta property="og:title" content="04. Fee Routing, Multi-Wallet &amp; Pool Mode | LinkProxy Docs">
+  <meta property="og:description" content="Same-pool vs cross-pool smooth fee routing, warm FeeSlotPool, multi-wallet tabs, VIP whitelists, live per-miner hot overrides, and orthogonal Pool Mode unification.">
   <meta property="og:url" content="https://linkproxy-net.github.io/linkproxy/en/04_fee_mining.html">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "TechArticle",
-  "headline": "04. Fee Mining & Multi-Wallet Routing | LinkProxy Docs",
-  "description": "Configure smooth zero-drop fee routing, multi-wallet PayList proportional splits, and VIP miner whitelists in LinkProxy.",
+  "headline": "04. Fee Routing, Multi-Wallet & Pool Mode | LinkProxy Docs",
+  "description": "Same-pool vs cross-pool smooth fee routing, warm FeeSlotPool, multi-wallet tabs, VIP whitelists, live per-miner hot overrides, and orthogonal Pool Mode unification.",
   "url": "https://linkproxy-net.github.io/linkproxy/en/04_fee_mining.html",
-  "dateModified": "2026-12-14",
+  "dateModified": "2027-01-02",
   "inLanguage": "en",
   "author": {
     "@type": "Organization",
@@ -171,6 +171,9 @@ article blockquote {
   border-radius: 0 6px 6px 0;
 }
 article blockquote p { margin: 0; }
+article blockquote p + p,
+article blockquote ul,
+article blockquote ol { margin: 8px 0 0; }
 article code {
   background: #f1f5f9;
   color: #0f172a;
@@ -266,54 +269,61 @@ footer {
       <a class="sidebar-link" href="./">Documentation Home</a>
       <div class="sidebar-group">01. Deployment &amp; Quick Start</div>
       <a class="sidebar-link" href="01_quickstart.html">Installation &amp; Quick Start</a>
-      <div class="sidebar-group">02. Networking &amp; Topology</div>
-      <a class="sidebar-link" href="02_architecture.html">Common Network Topologies</a>
-      <div class="sidebar-group">03. Ports &amp; Pool Config</div>
-      <a class="sidebar-link" href="03_ports_and_pools.html">Port Management &amp; Protocols</a>
-      <div class="sidebar-group">04. Fee Routing &amp; Multi-Wallet</div>
-      <a class="sidebar-link active" href="04_fee_mining.html">Fee Mining &amp; PayList Distribution</a>
-      <div class="sidebar-group">05. Encrypted Tunnel</div>
-      <a class="sidebar-link" href="05_encrypted_tunnel.html">Encrypted Tunnel Guide</a>
-      <div class="sidebar-group">06. Advanced Settings &amp; Vardiff</div>
-      <a class="sidebar-link" href="06_advanced_vardiff.html">Advanced Parameters &amp; Vardiff</a>
-      <div class="sidebar-group">07. Security &amp; Telemetry</div>
-      <a class="sidebar-link" href="07_security_defense.html">Security Defense &amp; Live Logs</a>
+      <div class="sidebar-group">02. Topologies, Cluster &amp; NetSwap</div>
+      <a class="sidebar-link" href="02_architecture.html">Topologies, Cluster &amp; L4 NetSwap</a>
+      <div class="sidebar-group">03. Ports, Protocols &amp; Migration</div>
+      <a class="sidebar-link" href="03_ports_and_pools.html">Ports, Protocols &amp; Migration</a>
+      <div class="sidebar-group">04. Fee Routing &amp; Pool Mode</div>
+      <a class="sidebar-link active" href="04_fee_mining.html">Fee Routing, Multi-Wallet &amp; Pool Mode</a>
+      <div class="sidebar-group">05. Stealth Encrypted Tunnel</div>
+      <a class="sidebar-link" href="05_encrypted_tunnel.html">Stealth WSS Encrypted Tunnel Guide</a>
+      <div class="sidebar-group">06. Advanced &amp; Directives</div>
+      <a class="sidebar-link" href="06_advanced_vardiff.html">Advanced Settings, Anti-Hijack &amp; Directives</a>
+      <div class="sidebar-group">07. Security, Alerts &amp; Telemetry</div>
+      <a class="sidebar-link" href="07_security_defense.html">Security, Alerts, Audit &amp; Monitoring</a>
       <div class="sidebar-group">08. Supported Coins &amp; Miners</div>
-      <a class="sidebar-link" href="08_coins_matrix.html">Coin Matrix &amp; Miner Config</a>
-      <div class="sidebar-group">09. Troubleshooting FAQ</div>
-      <a class="sidebar-link" href="09_faq_troubleshooting.html">Troubleshooting &amp; Ops FAQ</a>
+      <a class="sidebar-link" href="08_coins_matrix.html">49-Coin Matrix &amp; Rig Configs</a>
+      <div class="sidebar-group">09. Troubleshooting &amp; Recovery</div>
+      <a class="sidebar-link" href="09_faq_troubleshooting.html">Troubleshooting &amp; Emergency Recovery</a>
     </aside>
 
     <main class="content-wrap">
       <article>
-<h1 id="04-fee-mining-paylist-distribution">04. Fee Mining &amp; PayList Distribution</h1>
-<p>LinkProxy provides flexible, hardware-safe fee routing with multi-wallet payout distribution.</p>
+<h1 id="04-fee-routing-multi-wallet--pool-mode">04. Fee Routing, Multi-Wallet &amp; Pool Mode</h1>
+<p>LinkProxy v2.5.0 provides a visual, low-latency, hardware-safe operational fee engine supporting multi-partner proportional splits, VIP zero-fee exemptions, live per-miner/per-wallet hot adjustments, and an independent Pool Mode for unified wallet/worker aggregation.</p>
 <hr />
-<h2 id="basic-fee-configuration">Basic Fee Configuration</h2>
-<p>In the port configuration modal, switch to the <strong>Fee Settings</strong> tab:</p>
-<ol><li><strong>Fee Percentage</strong>: Enter the service percentage (e.g. <code>1.5</code> for 1.5%). Set to <code>0</code> for no fee.</li><li><strong>Fee Wallet Address</strong>: Enter your receiving wallet address or pool sub-account.</li><li><strong>Custom Worker Name (Optional)</strong>: Specify how fee workers appear on pool dashboards (e.g. <code>fee_worker</code>). Defaults to original worker name if empty.</li><li><strong>Dedicated Fee Pool (Optional)</strong>:<ul><li><strong>Leave empty (Recommended)</strong>: Routes fee shares to the same main pool smoothly without switching pools.</li><li><strong>External Pool</strong>: Specify an external pool address if you prefer collecting all fee shares in a single designated pool.</li></ul></li></ol>
+<h2 id="same-pool-smooth-vs-cross-pool-fee-routing">Same-Pool Smooth vs Cross-Pool Fee Routing</h2>
+<p>Open a port's edit modal, switch to the <strong>Fee Settings</strong> tab, enable the top master toggle (turning it off runs pure proxy mode with 0% operational fee), and choose your fee routing mode:</p>
+<ol><li><strong>Same-Pool Smooth Fee (Recommended)</strong>:
+<ul><li>Routes fee shares over the same pool provider as the primary pool for minimal latency and ultra-low reject rates;</li><li><strong>Especially recommended for ViaBTC, Okminer, Poolin, and F2Pool farms</strong>, avoiding cross-pool dialect differences and inter-region jitter.</li></ul></li><li><strong>Cross-Pool Independent Fee</strong>:
+<ul><li>Routes fee shares to a separate third-party pool (for example, primary mining on Poolin/Okminer while aggregating fees into ViaBTC or F2Pool).</li><li>Includes a built-in <strong>Cross-Pool Auto-Compatibility Engine (<code>[Auto-Compat]</code>)</strong>: if a customized miner firmware rejects cross-pool shares twice consecutively due to protocol quirks, LinkProxy seamlessly downgrades that session to same-pool mode to protect hashrate.</li></ul></li></ol>
+<h3 id="three-built-in-smooth-transition-mechanisms-zero-manual-tweaking">Three Built-In Smooth Transition Mechanisms (Zero Manual Tweaking)</h3>
+<ul><li><strong>Persistent Warm Fee Slot Pool (<code>FeeSlotPool</code>)</strong>: Enabled globally by default. Reuses pre-warmed persistent upstream connections across fee cycles, <strong>eliminating the repeated short-lived handshake storms that trigger ViaBTC IP bans in legacy proxies</strong>.</li><li><strong>Hardware-Safe Synchronization</strong>: Standard ASICs use <strong>10ms paced transitions</strong> and never inject <code>clean_jobs: true</code> (preventing S19/S21 hashboard resets); for non-<code>extranonce.subscribe</code> firmwares such as Avalon (<code>cgminer/4.11.1</code>), LinkProxy automatically activates <strong>Lossless Coinbase Prefix Splicing</strong> when the fee pool's <code>en2Size &gt;= en1_main + en2_main</code> (zero disconnect, zero <code>set_extranonce</code>); for locked-register ASICs such as Antminer L9, VolcMiner, Elphapex, SealMiner, IceRiver, Goldshell, and Innosilicon, LinkProxy automatically uses short native handshake tickets (<code>SpecialFeeTicket</code>).</li><li><strong>Two Optional Smoothing Enhancers</strong>:
+<ul><li><strong>Staggered Smooth Curve for Shared Fee Workers</strong>: Staggers transition windows when multiple miners share one fee worker name so the fee pool's hashrate chart stays flat;</li><li><strong>Wait for New Block Before Switching</strong>: Aligns fee entry with upstream block notifications to further suppress transient stale shares.</li></ul></li></ul>
 <hr />
-<h2 id="multi-wallet-distribution-paylist">Multi-Wallet Distribution (PayList)</h2>
-<p>For mining operations with multiple partners or automated profit-sharing:</p>
-<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>Total Fee Shares (100%)
-   ├── Partner A Wallet: 60%
-   ├── Partner B Wallet: 30%
-   └── Operations Fund:  10%</code></pre></div>
-<p>Configuration example:</p>
-<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code class="language-json">[
-  { &quot;wallet&quot;: &quot;Wallet_Partner_A&quot;, &quot;percent&quot;: 60 },
-  { &quot;wallet&quot;: &quot;Wallet_Partner_B&quot;, &quot;percent&quot;: 30 },
-  { &quot;wallet&quot;: &quot;Wallet_Team_Fund&quot;, &quot;percent&quot;: 10 }
-]</code></pre></div>
-<p>LinkProxy's deterministic share scheduler allocates fee shares strictly according to configured weights over time.</p>
+<h2 id="visual-multi-wallet-proportional-distribution">Visual Multi-Wallet Proportional Distribution</h2>
+<p>The console provides <strong>visual multi-wallet tabs</strong> (no manual JSON editing required):</p>
+<ol><li>Click <strong>+ Add Wallet</strong> to create tabs for multiple partners (<code>Wallet 1</code>, <code>Wallet 2</code>, ...); the header automatically computes <strong>Total Fee Ratio</strong> (e.g., Partner A <code>1.0%</code> + Partner B <code>0.5%</code> = <code>1.5%</code> total);</li><li>Configure each wallet tab:
+<ul><li><strong>Fee Wallet / Sub-Account (<code>PayWallet</code>)</strong>: Destination sub-account or wallet address for fee shares (required);</li><li><strong>Fee Pool Address (<code>PayPool</code>)</strong>: Locked to the primary pool in Same-Pool mode; independently configurable per wallet in Cross-Pool mode with a <strong>⚡ Ping</strong> reachability check;</li><li><strong>Fee Ratio (%)</strong>: Pick quick buttons (<code>0.5% / 1.0% / 1.5% / 2.0% / 3.0%</code>) or enter any custom decimal;</li><li><strong>Fee Worker Name (<code>Worker</code>)</strong>: Defaults to <code>worker1</code>; leave <strong>blank</strong> or enter <strong><code>{worker}</code></strong> to pass through each miner's original worker name;</li><li><strong>Pool Password (<code>Password</code>)</strong>: Defaults to <code>x</code>, or specify pool-specific password parameters.</li></ul></li></ol>
 <hr />
-<h2 id="vip-zero-fee-whitelist-filterwallet">VIP Zero-Fee Whitelist (<code>FilterWallet</code>)</h2>
-<p>Exempt VIP clients or internal test miners without creating separate ports:</p>
-<ul><li>In the <strong>Whitelist (<code>filter_wallet</code>)</strong> field, enter comma-separated wallet addresses:<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>wallet_vip_01,wallet_vip_02,wallet_vip_03</code></pre></div></li><li>Any miner matching the whitelist receives <strong>lifetime 100% pass-through</strong>, bypassing fee switching entirely with zero overhead.</li></ul>
+<h2 id="whitelist-exemptions--targeted-fee-rules">Whitelist Exemptions &amp; Targeted Fee Rules</h2>
+<p>Expand <strong>Advanced Filter &amp; Targeted Rules</strong> at the bottom of each wallet tab to configure 4 granular rules:</p>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Format &amp; Example</th><th>Effect</th></tr></thead><tbody><tr><td><strong>Exempt Wallets (<code>FilterWallet</code>)</strong></td><td>Comma-separated: <code>vip_acc1,vip_acc2</code></td><td>Matching client wallets receive <strong>highest-priority 0% exemption</strong> (100% hashrate stays with the client).</td></tr><tr><td><strong>Exempt Firmware / Kernels (<code>FilterKelName</code>)</strong></td><td>Comma-separated: <code>Antminer L9,Sealminer</code></td><td>Matching firmware / User-Agent keywords are globally exempt from fees.</td></tr><tr><td><strong>Targeted Wallet / Full-Name Ratio (<code>SpecifiedMinerRatio</code>)</strong></td><td><code>wallet_or_wallet.worker:ratio[:window_sec]</code><br />Example: <code>vipWallet:1.0:45,accA.rig01:0</code></td><td>Assigns custom fee ratio and optional single-cycle duration for specific wallets or <code>wallet.worker</code> identities (<code>0</code> = exempt).</td></tr><tr><td><strong>Targeted Worker Name Ratio (<code>SpecifiedWorkerRatio</code>)</strong></td><td><code>worker:ratio[:window_sec]</code><br />Example: <code>203:1.5:35,test01:0</code></td><td>Assigns custom fee ratio by worker suffix.</td></tr></tbody></table></div>
+<hr />
+<h2 id="live-hot-fee-overrides-per-miner--per-wallet">Live Hot Fee Overrides (Per Miner &amp; Per Wallet)</h2>
+<p>To adjust a client's or rig's rate on the fly <strong>without editing port config, restarting the port, or disconnecting miners</strong>:</p>
+<ol><li>Open <strong>Port Overview → Port Details</strong> or the <strong>Global Miners</strong> view;</li><li>Click the <strong>fee percentage badge</strong> on the target miner row to open the live override dialog;</li><li>Choose scope <strong>This Miner Only</strong> or <strong>All Miners Under This Wallet</strong>, enter a new ratio (<code>0</code> for immediate exemption) or reset to default, and save—changes take effect <strong>immediately</strong>.</li></ol>
+<blockquote><p><strong>Rule Precedence (Highest to Lowest)</strong>: <code>FilterWallet / FilterKelName</code> hard exemption → Live hot override (<code>Single Miner &gt; Single Wallet</code>) → Advanced kernel/special-model ratios (<code>-kernel-fee-point</code> / <code>-spfeepoint</code>) → <code>PayList</code> targeted ratio / default ratio.</p></blockquote>
+<hr />
+<h2 id="pool-mode-unified-aggregation--hashrate-scaling">Pool Mode: Unified Aggregation &amp; Hashrate Scaling</h2>
+<p>The third tab in the port modal (<strong>Pool Mode</strong>) provides 3 independent capabilities:</p>
+<ol><li><strong>Unified Wallet Name (<code>UnifyMinerName</code>)</strong>: Leave empty to forward client wallets as-is; fill in to rewrite all miners on this port to one upstream sub-account/wallet for unified payout aggregation.</li><li><strong>Unified Worker Name (<code>UnifyWorkerName</code>)</strong>: Leave empty to keep original worker names; fill in to normalize downstream worker naming.
+<ul><li>Both fields support dynamic placeholders: <strong><code>#{WALLET}</code></strong> (original wallet) and <strong><code>#{DEVICE}</code></strong> (original worker name, defaulting to <code>default</code> when empty)—for example, setting Unified Worker to <code>#{WALLET}_#{DEVICE}</code> preserves clear client attribution inside one aggregated pool sub-account.</li></ul></li><li><strong>Local Hashrate Display Scale (%) (<code>LocalHashRatePercentage</code>)</strong>: Defaults to <code>100%</code> (adjustable <code>1% ~ 500%</code>), scaling console hashrate display and reported hashrate proportionally.</li></ol>
+<blockquote><p><strong>Orthogonality Note</strong>: Filling <code>UnifyMinerName</code> or <code>UnifyWorkerName</code> activates rewriting automatically; the top "Pool Aggregation Mode" switch serves purely as an aggregation indicator and cross-tool migration flag and is <strong>completely independent of Fee Settings—it never silently disables operational fees</strong>.</p></blockquote>
       </article>
       <nav class="pager" aria-label="Page navigation">
-        <a href="03_ports_and_pools.html">&larr; Port Management &amp; Protocols</a>
-        <a href="05_encrypted_tunnel.html">Encrypted Tunnel Guide &rarr;</a>
+        <a href="03_ports_and_pools.html">&larr; Ports, Protocols &amp; Migration</a>
+        <a href="05_encrypted_tunnel.html">Stealth WSS Encrypted Tunnel Guide &rarr;</a>
       </nav>
       <footer>LinkProxy Official Documentation · <a href="https://github.com/linkproxy-net/linkproxy" target="_blank" rel="noopener noreferrer">GitHub Releases</a></footer>
     </main>

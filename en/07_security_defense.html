@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>07. Security Defense &amp; Live Logs | LinkProxy Docs</title>
-  <meta name="description" content="LinkProxy security hardening, probe/CC defense, admin console protection, and real-time operational logs.">
-  <meta name="keywords" content="LinkProxy, Stratum Proxy, 矿机代理, 算力中转, ViaBTC 封禁 IP, ViaBTC 阻断 IP, BTC中转, LTC代理, ETC代理, Kaspa代理, PRL, QTC, minerproxy">
+  <title>07. Security Hardening, Alerts, Audit &amp; Monitoring | LinkProxy Docs</title>
+  <meta name="description" content="Secondary password, TOTP 2FA, Web IP whitelist, Observer Links, Prometheus /metrics, multi-channel alerts, clone backups, read-only Config Audit, and 5-tab MinerLogModal.">
+  <meta name="keywords" content="LinkProxy, Stratum Proxy, 矿机代理, 算力中转, ViaBTC 封禁 IP, ViaBTC 阻断 IP, Stealth WSS, Zstd 加密隧道, BTC中转, LTC代理, ETC代理, Kaspa代理, ZEC, PRL, QTC, QUBIT, minerproxy">
   <meta name="author" content="linkproxy-net">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://linkproxy-net.github.io/linkproxy/en/07_security_defense.html" />
@@ -14,17 +14,17 @@
   <link rel="alternate" hreflang="x-default" href="https://linkproxy-net.github.io/linkproxy/07_security_defense.html" />
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LinkProxy Documentation">
-  <meta property="og:title" content="07. Security Defense &amp; Live Logs | LinkProxy Docs">
-  <meta property="og:description" content="LinkProxy security hardening, probe/CC defense, admin console protection, and real-time operational logs.">
+  <meta property="og:title" content="07. Security Hardening, Alerts, Audit &amp; Monitoring | LinkProxy Docs">
+  <meta property="og:description" content="Secondary password, TOTP 2FA, Web IP whitelist, Observer Links, Prometheus /metrics, multi-channel alerts, clone backups, read-only Config Audit, and 5-tab MinerLogModal.">
   <meta property="og:url" content="https://linkproxy-net.github.io/linkproxy/en/07_security_defense.html">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "TechArticle",
-  "headline": "07. Security Defense & Live Logs | LinkProxy Docs",
-  "description": "LinkProxy security hardening, probe/CC defense, admin console protection, and real-time operational logs.",
+  "headline": "07. Security Hardening, Alerts, Audit & Monitoring | LinkProxy Docs",
+  "description": "Secondary password, TOTP 2FA, Web IP whitelist, Observer Links, Prometheus /metrics, multi-channel alerts, clone backups, read-only Config Audit, and 5-tab MinerLogModal.",
   "url": "https://linkproxy-net.github.io/linkproxy/en/07_security_defense.html",
-  "dateModified": "2026-12-14",
+  "dateModified": "2027-01-02",
   "inLanguage": "en",
   "author": {
     "@type": "Organization",
@@ -171,6 +171,9 @@ article blockquote {
   border-radius: 0 6px 6px 0;
 }
 article blockquote p { margin: 0; }
+article blockquote p + p,
+article blockquote ul,
+article blockquote ol { margin: 8px 0 0; }
 article code {
   background: #f1f5f9;
   color: #0f172a;
@@ -266,48 +269,65 @@ footer {
       <a class="sidebar-link" href="./">Documentation Home</a>
       <div class="sidebar-group">01. Deployment &amp; Quick Start</div>
       <a class="sidebar-link" href="01_quickstart.html">Installation &amp; Quick Start</a>
-      <div class="sidebar-group">02. Networking &amp; Topology</div>
-      <a class="sidebar-link" href="02_architecture.html">Common Network Topologies</a>
-      <div class="sidebar-group">03. Ports &amp; Pool Config</div>
-      <a class="sidebar-link" href="03_ports_and_pools.html">Port Management &amp; Protocols</a>
-      <div class="sidebar-group">04. Fee Routing &amp; Multi-Wallet</div>
-      <a class="sidebar-link" href="04_fee_mining.html">Fee Mining &amp; PayList Distribution</a>
-      <div class="sidebar-group">05. Encrypted Tunnel</div>
-      <a class="sidebar-link" href="05_encrypted_tunnel.html">Encrypted Tunnel Guide</a>
-      <div class="sidebar-group">06. Advanced Settings &amp; Vardiff</div>
-      <a class="sidebar-link" href="06_advanced_vardiff.html">Advanced Parameters &amp; Vardiff</a>
-      <div class="sidebar-group">07. Security &amp; Telemetry</div>
-      <a class="sidebar-link active" href="07_security_defense.html">Security Defense &amp; Live Logs</a>
+      <div class="sidebar-group">02. Topologies, Cluster &amp; NetSwap</div>
+      <a class="sidebar-link" href="02_architecture.html">Topologies, Cluster &amp; L4 NetSwap</a>
+      <div class="sidebar-group">03. Ports, Protocols &amp; Migration</div>
+      <a class="sidebar-link" href="03_ports_and_pools.html">Ports, Protocols &amp; Migration</a>
+      <div class="sidebar-group">04. Fee Routing &amp; Pool Mode</div>
+      <a class="sidebar-link" href="04_fee_mining.html">Fee Routing, Multi-Wallet &amp; Pool Mode</a>
+      <div class="sidebar-group">05. Stealth Encrypted Tunnel</div>
+      <a class="sidebar-link" href="05_encrypted_tunnel.html">Stealth WSS Encrypted Tunnel Guide</a>
+      <div class="sidebar-group">06. Advanced &amp; Directives</div>
+      <a class="sidebar-link" href="06_advanced_vardiff.html">Advanced Settings, Anti-Hijack &amp; Directives</a>
+      <div class="sidebar-group">07. Security, Alerts &amp; Telemetry</div>
+      <a class="sidebar-link active" href="07_security_defense.html">Security, Alerts, Audit &amp; Monitoring</a>
       <div class="sidebar-group">08. Supported Coins &amp; Miners</div>
-      <a class="sidebar-link" href="08_coins_matrix.html">Coin Matrix &amp; Miner Config</a>
-      <div class="sidebar-group">09. Troubleshooting FAQ</div>
-      <a class="sidebar-link" href="09_faq_troubleshooting.html">Troubleshooting &amp; Ops FAQ</a>
+      <a class="sidebar-link" href="08_coins_matrix.html">49-Coin Matrix &amp; Rig Configs</a>
+      <div class="sidebar-group">09. Troubleshooting &amp; Recovery</div>
+      <a class="sidebar-link" href="09_faq_troubleshooting.html">Troubleshooting &amp; Emergency Recovery</a>
     </aside>
 
     <main class="content-wrap">
       <article>
-<h1 id="07-security-defense-live-logs">07. Security Defense &amp; Live Logs</h1>
-<p>LinkProxy provides multi-layered defensive security and granular logging to protect and monitor your mining infrastructure.</p>
+<h1 id="07-security-hardening-alerts-audit--monitoring">07. Security Hardening, Alerts, Audit &amp; Monitoring</h1>
+<p>LinkProxy v2.5.0 integrates enterprise security controls, multi-channel alerting, immutable configuration auditing, and Prometheus observability across <strong>Settings</strong> (7 sub-sections) and <strong>Runtime Logs</strong>.</p>
 <hr />
-<h2 id="web-dashboard-security-brute-force-defense">Web Dashboard Security &amp; Brute-Force Defense</h2>
-<ol><li><strong>Automatic Fail2Ban Defense</strong>:<ul><li>If an IP exceeds 5 failed login attempts within 10 minutes, it is locked out for 15 minutes.</li><li>Subsequent requests from that IP are rejected at the protocol layer with HTTP 429.</li><li>Administrators can reset credentials and clear lockouts via the <code>linkproxy</code> CLI tool.</li></ul></li><li><strong>2-Hour Absolute Session Timeout</strong>:<ul><li>To prevent session hijacking on shared farm monitoring terminals, JWT authentication tokens expire after 2 hours of inactivity.</li></ul></li></ol>
+<h2 id="basic-settings-access-modes--outbound-rate-limiting">Basic Settings, Access Modes &amp; Outbound Rate Limiting</h2>
+<p>Open <strong>Settings → Basic Settings</strong>:</p>
+<ul><li><strong>Web Console Port</strong>: Customize the management listen port (hot-rebinds automatically on save).</li><li><strong>Web Access Mode (<code>WebUIMode</code>)</strong>:
+<ul><li><code>public</code>: Reachable on public interfaces (harden with IP Whitelist, custom path, HTTPS, and TOTP below);</li><li><code>local</code>: Binds strictly to <code>127.0.0.1</code> loopback (access via SSH tunnel only, completely hiding the admin UI from the internet);</li><li><code>off</code>: Headless proxy mode—shuts down the Web HTTP server entirely with zero miner impact (re-enable anytime via CLI <code>-web-ui on</code>).</li></ul></li><li><strong>Global Outbound Dial Rate Limit (<code>OutboundRatePerSec</code>)</strong>: Defaults to <strong><code>25</code> conn/s</strong> (tunable <code>5 ~ 100 /s</code>), pacing aggregate outbound dials across all ports targeting the same upstream pool provider to prevent L4 firewall IP bans.</li></ul>
 <hr />
-<h2 id="live-system-events-event-telemetry">Live System Events &amp; Event Telemetry</h2>
-<p>In the <strong>Logs</strong> tab, the system provides real-time event tracking:</p>
-<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>[00:48:18] [BTC] Miner 004 (whff88) ── Disconnected
-[00:43:18] [BTC] Miner 004 (whff88) ── Reconnected</code></pre></div>
-<h3 id="1-2-minute-network-flapping-damping">1. 2-Minute Network Flapping Damping</h3>
-<ul><li>Transient network hiccups lasting under 2 minutes do not pollute the global event log.</li><li>Only miners that remain disconnected for more than 2 minutes trigger genuine offline alarms.</li></ul>
-<h3 id="2-standby-worker-noise-suppression">2. Standby Worker Noise Suppression</h3>
-<ul><li>Backup pool connections (Pool 2 / Pool 3) running at 0 hashrate are silenced from triggering false offline notifications.</li></ul>
+<h2 id="account-protection-secondary-password--totp-2fa">Account Protection, Secondary Password &amp; TOTP 2FA</h2>
+<ol><li><strong>Strong Hashing &amp; Brute-Force Lockout (<code>Account Settings</code>)</strong>:
+<ul><li>Admin passwords are stored using salted <code>bcrypt</code> hashes; changing the password <strong>immediately invalidates all active JWT sessions</strong>;</li><li>5 consecutive failed logins from one IP (aggregated by <code>/64</code> for IPv6) trigger an automatic 15-minute lockout.</li></ul></li><li><strong>Static Cluster Key (<code>X-API-Key</code>)</strong>:
+<ul><li>Used by the primary node in Multi-Node Cluster Control. Stored as a SHA-256 digest only and <strong>strictly restricted to <code>/api/system/status</code>, <code>/api/stats</code>, and <code>/api/config/batch</code></strong>—all logs, backups, key rotation, and admin mutations are denied.</li></ul></li><li><strong>Secondary Operation Password (<code>SecondPassword</code>)</strong>:
+<ul><li>When enabled, sensitive write actions (deleting ports, clearing logs, changing fee/security settings, exporting backups) require secondary password verification (15-minute unlock session).</li></ul></li><li><strong>TOTP Two-Factor Authentication (<code>Security</code>)</strong>:
+<ul><li>Works with Google Authenticator, Microsoft Authenticator, or any RFC 6238 TOTP app so leaked passwords alone cannot grant login access.</li></ul></li></ol>
 <hr />
-<h2 id="per-miner-forensics-minerlogmodal">Per-Miner Forensics (<code>MinerLogModal</code>)</h2>
-<p>Click the <strong>Logs</strong> button next to any miner in the table:</p>
-<ul><li><strong>General Logs</strong>: Displays successful auth handshakes, keepalive pings, and socket reconnects.</li><li><strong>Reject Logs</strong>: Displays exact reject reasons, timestamps, difficulty values, and response latency for deep diagnostics.</li></ul>
+<h2 id="web-ip-whitelist-secret-path-https--multi-cert-store">Web IP Whitelist, Secret Path, HTTPS &amp; Multi-Cert Store</h2>
+<p>Harden panel exposure under <strong>Settings → Security</strong>:</p>
+<ul><li><strong>Web IP Whitelist</strong>: Allow specific IPs or CIDR blocks; non-whitelisted clients receive a bare HTTP <strong><code>404 page not found</code></strong> revealing zero LinkProxy fingerprint. Built-in anti-lockout validation runs on save, and CLI <code>-disable-whitelist</code> recovers instantly if your egress IP changes.</li><li><strong>Custom Secret Entry Path (<code>-spec_url</code>)</strong>: Setting e.g. <code>/my-secret-entry</code> requires browsers to hit that secret path first to obtain an authorization cookie; direct scans of <code>/ui/</code> or <code>/api/</code> return 404.</li><li><strong>Console HTTPS (<code>TLS 1.2+</code>) &amp; Multi-Certificate Store</strong>: Upload custom PEM cert/key pairs or manage multiple certificates centrally; also supports custom domain + Let's Encrypt ACME auto-renewal for Stealth WSS tunnels.</li></ul>
+<hr />
+<h2 id="customer-read-only-observer-links--prometheus-monitoring">Customer Read-Only Observer Links &amp; Prometheus Monitoring</h2>
+<h3 id="1-customer-read-only-observer-links-observer-links">1. Customer Read-Only Observer Links (<code>Observer Links</code>)</h3>
+<ul><li>Create login-free read-only links for hosted clients under <strong>Settings → Security</strong>:
+<ul><li>Scope visibility strictly to <strong>selected business ports</strong> or <strong>specific client wallets</strong>;</li><li>Configure notes, expiry timestamps, instant pause/resume, or revocation;</li><li>Optionally bind an isolated <strong>Observer Port (<code>observer_port</code>)</strong> to physically separate client dashboards from the admin Web port;</li><li>Mobile portrait responsive out of the box, showing live hashrate graphs, worker status, and valid/stale/reject metrics with <strong>zero operational fee exposure</strong>.</li></ul></li></ul>
+<h3 id="2-prometheus-metrics-endpoint">2. Prometheus <code>/metrics</code> Endpoint</h3>
+<ul><li>Enable Prometheus export under Security and generate a dedicated <strong><code>MetricsToken</code></strong> (stored only as a SHA-256 digest);</li><li>Scrape via <code>GET http(s)://&lt;ADMIN_HOST&gt;/metrics</code> with header <strong><code>Authorization: Bearer &lt;MetricsToken&gt;</code></strong> (rejects static <code>X-API-Key</code>, admin JWTs, and <code>?token=</code> query params) and respects Web Access Mode and IP Whitelist rules.</li></ul>
+<hr />
+<h2 id="multi-channel-alerts-clone-backup--config-audit">Multi-Channel Alerts, Clone Backup &amp; Config Audit</h2>
+<ul><li><strong>Alert Notifications (<code>Settings → Alerts</code>)</strong>: Combine <strong>SMTP Email (SSL supported)</strong>, <strong>ServerChan WeChat Push</strong>, and <strong>Global Webhooks (DingTalk / Lark / WeCom / Telegram)</strong> across 8 event types (miner offline, entire wallet offline, abnormal hashrate, pool disconnect, primary/backup failover, service restart, config change, admin login) with configurable repeat-reminder intervals.</li><li><strong>Clone Backup &amp; Restore (<code>Settings → Clone Backup</code>)</strong>: Export all port and global settings to <code>LinkProxy_Backup.json</code> and upload onto a fresh server for instant full-node migration.</li><li><strong>System Info &amp; One-Click Hot Upgrade (<code>Settings → System Info</code>)</strong>: Inspect version and runtime environment, check for releases, and run SHA-256 verified seamless hot upgrades.</li><li><strong>Configuration Audit (<code>Settings → Config Audit</code>)</strong>: Immutable read-only audit log recording operator, source IP, timestamp, and field-level before/after diffs for every port, global, and security change.</li></ul>
+<hr />
+<h2 id="runtime-logs--5-tab-per-miner-forensics">Runtime Logs &amp; 5-Tab Per-Miner Forensics</h2>
+<p>Open <strong>Runtime Logs</strong> for system output and global <strong>Critical Events</strong>:</p>
+<ul><li><strong>2-Minute Offline Damping</strong>: Brief WAN flaps recovering within 2 minutes do not spam offline alerts; only devices offline past 2 minutes emit alerts;</li><li><strong>Backup Pool Noise Suppression</strong>: Pool recycling of 0-share Pool 2 / Pool 3 standby sockets is handled silently.</li></ul>
+<h3 id="5-tab-per-miner-log-modal-minerlogmodal">5-Tab Per-Miner Log Modal (<code>MinerLogModal</code>)</h3>
+<p>Click <strong>Logs</strong> on any miner row in <strong>Port Details</strong> or <strong>Global Miners</strong> to inspect its 5 independent in-memory diagnostic ring buffers (200 entries each):</p>
+<ul><li><strong>Normal Shares</strong>: Accepted shares, difficulty, and pool ACK latency (ms);</li><li><strong>Rejected Shares</strong>: Raw upstream rejection error codes and messages (e.g. <code>[21 Job not found]</code>, <code>[23 Low difficulty]</code>);</li><li><strong>Fee Shares</strong>: Operational fee accepted and rejected entries;</li><li><strong>Network Events</strong>: Connects, authorizations, firmware detection, and disconnects/reconnects;</li><li><strong>Share Detail Export</strong>: Inspect the latest 100 structured share submissions and export as a TSV spreadsheet for forensic analysis.</li></ul>
       </article>
       <nav class="pager" aria-label="Page navigation">
-        <a href="06_advanced_vardiff.html">&larr; Advanced Parameters &amp; Vardiff</a>
-        <a href="08_coins_matrix.html">Coin Matrix &amp; Miner Config &rarr;</a>
+        <a href="06_advanced_vardiff.html">&larr; Advanced Settings, Anti-Hijack &amp; Directives</a>
+        <a href="08_coins_matrix.html">49-Coin Matrix &amp; Rig Configs &rarr;</a>
       </nav>
       <footer>LinkProxy Official Documentation · <a href="https://github.com/linkproxy-net/linkproxy" target="_blank" rel="noopener noreferrer">GitHub Releases</a></footer>
     </main>

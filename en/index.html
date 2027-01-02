@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LinkProxy Documentation - Stratum Mining Proxy &amp; Hashrate Relay</title>
-  <meta name="description" content="Official LinkProxy documentation: high-performance Stratum mining proxy and encrypted relay for BTC, LTC, ETC, Kaspa, PRL, QTC and 15 PoW coins with smooth fee routing and ViaBTC IP ban mitigation.">
-  <meta name="keywords" content="LinkProxy, Stratum Proxy, 矿机代理, 算力中转, ViaBTC 封禁 IP, ViaBTC 阻断 IP, BTC中转, LTC代理, ETC代理, Kaspa代理, PRL, QTC, minerproxy">
+  <title>LinkProxy Official Documentation (v2.5.0) - Stratum Mining Proxy &amp; Stealth WSS Tunnel</title>
+  <meta name="description" content="Official LinkProxy v2.5.0 documentation: enterprise Stratum/EthProxy mining gateway with 49 built-in PoW coin presets, warm FeeSlotPool, OutboundGovernor anti-ban, Stealth WSS Zstd/Snappy tunnel, Cluster Control, and Observer Links.">
+  <meta name="keywords" content="LinkProxy, Stratum Proxy, 矿机代理, 算力中转, ViaBTC 封禁 IP, ViaBTC 阻断 IP, Stealth WSS, Zstd 加密隧道, BTC中转, LTC代理, ETC代理, Kaspa代理, ZEC, PRL, QTC, QUBIT, minerproxy">
   <meta name="author" content="linkproxy-net">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://linkproxy-net.github.io/linkproxy/en/" />
@@ -14,8 +14,8 @@
   <link rel="alternate" hreflang="x-default" href="https://linkproxy-net.github.io/linkproxy/" />
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LinkProxy Documentation">
-  <meta property="og:title" content="LinkProxy Documentation - Stratum Mining Proxy &amp; Hashrate Relay">
-  <meta property="og:description" content="Official LinkProxy documentation: high-performance Stratum mining proxy and encrypted relay for BTC, LTC, ETC, Kaspa, PRL, QTC and 15 PoW coins with smooth fee routing and ViaBTC IP ban mitigation.">
+  <meta property="og:title" content="LinkProxy Official Documentation (v2.5.0) - Stratum Mining Proxy &amp; Stealth WSS Tunnel">
+  <meta property="og:description" content="Official LinkProxy v2.5.0 documentation: enterprise Stratum/EthProxy mining gateway with 49 built-in PoW coin presets, warm FeeSlotPool, OutboundGovernor anti-ban, Stealth WSS Zstd/Snappy tunnel, Cluster Control, and Observer Links.">
   <meta property="og:url" content="https://linkproxy-net.github.io/linkproxy/en/">
   <script type="application/ld+json">
 {
@@ -25,11 +25,26 @@
   "applicationCategory": "NetworkingApplication",
   "operatingSystem": "Linux, Windows",
   "url": "https://linkproxy-net.github.io/linkproxy/en/",
-  "description": "Official LinkProxy documentation: high-performance Stratum mining proxy and encrypted relay for BTC, LTC, ETC, Kaspa, PRL, QTC and 15 PoW coins with smooth fee routing and ViaBTC IP ban mitigation.",
-  "softwareVersion": "2.3.0",
+  "description": "Official LinkProxy v2.5.0 documentation: enterprise Stratum/EthProxy mining gateway with 49 built-in PoW coin presets, warm FeeSlotPool, OutboundGovernor anti-ban, Stealth WSS Zstd/Snappy tunnel, Cluster Control, and Observer Links.",
+  "softwareVersion": "2.5.0",
   "inLanguage": "en",
   "codeRepository": "https://github.com/linkproxy-net/linkproxy"
 }
+  </script>
+  <script>
+    (function () {
+      var h = window.location.hash || "";
+      if (h.indexOf("#/") === 0) {
+        var target = h.slice(2).replace(/^\/+/, "").replace(/\.md$/i, "");
+        if (!target || target === "README" || target === "en" || target === "en/" || target === "en/README") {
+          window.location.replace("./");
+        } else if (target.indexOf("en/") === 0) {
+          window.location.replace(target.slice(3) + ".html");
+        } else {
+          window.location.replace(target + ".html");
+        }
+      }
+    })();
   </script>
   <style>
 :root {
@@ -166,6 +181,9 @@ article blockquote {
   border-radius: 0 6px 6px 0;
 }
 article blockquote p { margin: 0; }
+article blockquote p + p,
+article blockquote ul,
+article blockquote ol { margin: 8px 0 0; }
 article code {
   background: #f1f5f9;
   color: #0f172a;
@@ -261,43 +279,47 @@ footer {
       <a class="sidebar-link active" href="./">Documentation Home</a>
       <div class="sidebar-group">01. Deployment &amp; Quick Start</div>
       <a class="sidebar-link" href="01_quickstart.html">Installation &amp; Quick Start</a>
-      <div class="sidebar-group">02. Networking &amp; Topology</div>
-      <a class="sidebar-link" href="02_architecture.html">Common Network Topologies</a>
-      <div class="sidebar-group">03. Ports &amp; Pool Config</div>
-      <a class="sidebar-link" href="03_ports_and_pools.html">Port Management &amp; Protocols</a>
-      <div class="sidebar-group">04. Fee Routing &amp; Multi-Wallet</div>
-      <a class="sidebar-link" href="04_fee_mining.html">Fee Mining &amp; PayList Distribution</a>
-      <div class="sidebar-group">05. Encrypted Tunnel</div>
-      <a class="sidebar-link" href="05_encrypted_tunnel.html">Encrypted Tunnel Guide</a>
-      <div class="sidebar-group">06. Advanced Settings &amp; Vardiff</div>
-      <a class="sidebar-link" href="06_advanced_vardiff.html">Advanced Parameters &amp; Vardiff</a>
-      <div class="sidebar-group">07. Security &amp; Telemetry</div>
-      <a class="sidebar-link" href="07_security_defense.html">Security Defense &amp; Live Logs</a>
+      <div class="sidebar-group">02. Topologies, Cluster &amp; NetSwap</div>
+      <a class="sidebar-link" href="02_architecture.html">Topologies, Cluster &amp; L4 NetSwap</a>
+      <div class="sidebar-group">03. Ports, Protocols &amp; Migration</div>
+      <a class="sidebar-link" href="03_ports_and_pools.html">Ports, Protocols &amp; Migration</a>
+      <div class="sidebar-group">04. Fee Routing &amp; Pool Mode</div>
+      <a class="sidebar-link" href="04_fee_mining.html">Fee Routing, Multi-Wallet &amp; Pool Mode</a>
+      <div class="sidebar-group">05. Stealth Encrypted Tunnel</div>
+      <a class="sidebar-link" href="05_encrypted_tunnel.html">Stealth WSS Encrypted Tunnel Guide</a>
+      <div class="sidebar-group">06. Advanced &amp; Directives</div>
+      <a class="sidebar-link" href="06_advanced_vardiff.html">Advanced Settings, Anti-Hijack &amp; Directives</a>
+      <div class="sidebar-group">07. Security, Alerts &amp; Telemetry</div>
+      <a class="sidebar-link" href="07_security_defense.html">Security, Alerts, Audit &amp; Monitoring</a>
       <div class="sidebar-group">08. Supported Coins &amp; Miners</div>
-      <a class="sidebar-link" href="08_coins_matrix.html">Coin Matrix &amp; Miner Config</a>
-      <div class="sidebar-group">09. Troubleshooting FAQ</div>
-      <a class="sidebar-link" href="09_faq_troubleshooting.html">Troubleshooting &amp; Ops FAQ</a>
+      <a class="sidebar-link" href="08_coins_matrix.html">49-Coin Matrix &amp; Rig Configs</a>
+      <div class="sidebar-group">09. Troubleshooting &amp; Recovery</div>
+      <a class="sidebar-link" href="09_faq_troubleshooting.html">Troubleshooting &amp; Emergency Recovery</a>
     </aside>
 
     <main class="content-wrap">
       <article>
-<h1 id="linkproxy-official-documentation">LinkProxy Official Documentation</h1>
-<p>LinkProxy is an enterprise-grade, high-performance Stratum and EthProxy mining gateway designed for cryptocurrency mining farms, hashrate hosting providers, and cross-border networking scenarios.</p>
-<p>The system features an intuitive Web dashboard, supports tens of thousands of concurrent miner connections, provides zero-hashrate-loss fee switching, automatic protocol detection, encrypted tunnel transport, and end-to-end telemetry.</p>
+<h1 id="linkproxy-official-documentation-v250">LinkProxy Official Documentation (v2.5.0)</h1>
+<p>LinkProxy is an enterprise-grade, high-performance Stratum / EthProxy routing gateway engineered for cryptocurrency mining farms, hashrate hosting operators, and cross-border network relay. Built on a high-concurrency Go core and a modern Web console (supporting both desktop and <strong>mobile portrait responsive layouts</strong>), LinkProxy delivers zero-hashrate-loss routing, anti-DPI Stealth WSS encrypted tunnels, and enterprise security at 10,000+ concurrent miners per node.</p>
 <hr />
-<h2 id="key-features">Key Features</h2>
-<ul><li><strong>15+ Major PoW Coins Supported</strong>: Full native protocol support for BTC, BCH, LTC, ETC, ETHW, ZEC, SC, DASH, CKB, CFX, ALEO, KAS, ALPH, as well as next-generation algorithms <strong>PRL (Pearlhash)</strong> and <strong>QTC (Quantus)</strong>.</li><li><strong>Unified Port Multi-Protocol Ingestion</strong>: A single business port accepts raw TCP, SSL/TLS encrypted connections, and tunnel client streams simultaneously.</li><li><strong>Stealth Zero-Loss Fee Switching</strong>: State-machine-aligned 10ms pacing prevents ASIC hashboard resets (0 hashrate dips, 0 chip reboots, 0 deadlocks).</li><li><strong>Multi-Wallet Proportionate Routing (PayList)</strong>: Distribute fee shares proportionally across multiple wallets, with support for O(1) VIP zero-fee whitelist (<code>FilterWallet</code>).</li><li><strong>Zero-Config Encrypted Tunnel</strong>: Single-binary tunnel client with traffic obfuscation and up to 70% bandwidth compression.</li><li><strong>Real-Time Telemetry &amp; True Hashrate</strong>: Live 10-minute, 1-hour, and 24-hour hashrate curves with real-time worker lists and reject forensics.</li></ul>
+<h2 id="overview--core-capabilities">Overview &amp; Core Capabilities</h2>
+<ul><li><strong>49 Built-In Coin Presets + Custom Tickers</strong>: Covers BTC, BCH, LTC (including DOGE/BEL merge mining), KAS, ZEC (ZIP-301), ETC, ETHW, PRL, QTC, QUBIT, ALEO, ALPH, XMR, and more across ASIC / GPU / CPU fleets, plus <code>ANY_COIN</code> universal pass-through mode.</li><li><strong>Single-Port Multi-Protocol Ingestion</strong>: Selecting <code>SSLMIX</code> on a downstream port simultaneously accepts plaintext TCP, standard SSL/TLS, and Stealth HTTPS/WSS encrypted tunnel streams; upstream pool dialing supports 6 modes (<code>AUTO</code> / <code>TCP</code> / <code>SSL</code> / <code>SSL_NOSNI</code> / <code>DNS_TCP</code> / <code>DNS_SSL</code>).</li><li><strong>Out-of-the-Box Anti-Ban &amp; Seamless Fee Switching</strong>: Built-in <strong>persistent warm fee slot pool (<code>FeeSlotPool</code>)</strong>, <strong>provider-wide outbound dial pacing &amp; 0-byte FIN circuit breaker (<code>OutboundGovernor</code>)</strong>, <strong>lossless Coinbase Prefix Splicing</strong>, and <strong>10ms paced sync / native handshake tickets</strong> protect miners from hashboard resets and mitigate ViaBTC and pool IP bans without manual tuning.</li><li><strong>Next-Gen Stealth Encrypted Tunnel (Stealth WSS)</strong>: Eliminates detectable plaintext magic headers by using standard <code>TLS 1.2+</code> + <code>SPKI SHA-256</code> certificate pinning + nginx 404 probe decoy, with <strong>Zstd (90%+ compression)</strong> and <strong>Snappy</strong> dual engines; zero-config single-binary clients natively support <strong>Linux and Windows 7–11</strong>.</li><li><strong>Hosting Ops &amp; Enterprise Security</strong>: Visual multi-wallet fee splitting, live per-miner hot fee overrides, malware blacklist silent rescue redirection, <strong>Customer Read-Only Observer Links</strong>, <strong>Multi-Node Cluster Control</strong>, <strong>Secondary Password + TOTP 2FA + Prometheus <code>/metrics</code></strong>, and read-only Configuration Audit logs.</li></ul>
 <hr />
-<h2 id="recommended-topologies">Recommended Topologies</h2>
-<h3 id="topology-1-local-mining-farm-direct-gateway">Topology 1: Local Mining Farm Direct Gateway</h3>
-<p>Miners connect directly to LinkProxy on the local farm LAN. LinkProxy maintains high-speed upstream connections to target pools:</p>
-<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>[Miner Cluster] ─── (TCP / SSL) ───► [LinkProxy Gateway] ──────► [Upstream Pools]</code></pre></div>
-<h3 id="topology-2-encrypted-cross-border-tunnel">Topology 2: Encrypted Cross-Border Tunnel</h3>
-<p>Deploy the lightweight tunnel client on a local farm machine and the LinkProxy server on an offshore VPS:</p>
-<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>[Farm Miners] ───► [Tunnel Client] ─── (Encrypted Stream) ───► [LinkProxy Server] ───► [Global Pools]</code></pre></div>
+<h2 id="seven-core-console-modules">Seven Core Console Modules</h2>
+<p>After signing in to the Web console, the top navigation bar provides 7 operational modules (with instant <strong>中文 / EN</strong> language toggle and one-click <strong>Hot Restart</strong>):</p>
+<div class="table-wrap"><table><thead><tr><th>Module</th><th>Core Purpose</th><th>Chapter</th></tr></thead><tbody><tr><td><strong>Port Overview</strong></td><td>Create/clone/lock/star ports, live primary/backup pool ping tests, FX/RMS/CSV migration import/export, drill into per-port miners &amp; fee details</td><td><a href="03_ports_and_pools.html">03. Port Management</a> / <a href="04_fee_mining.html">04. Fee Routing</a></td></tr><tr><td><strong>Global Miners</strong></td><td>Search all online/offline/abnormal miners across ports, group by wallet, live hot-edit fee ratio per miner/wallet, inspect hashrate charts &amp; 5-tab diagnostics</td><td><a href="04_fee_mining.html">04. Fee Routing</a> / <a href="07_security_defense.html">07. Security &amp; Logs</a></td></tr><tr><td><strong>Cluster Control</strong></td><td>Centrally monitor hashrate, miner counts, and health across multiple LinkProxy child nodes via static scoped <code>X-API-Key</code>, and push batch configs</td><td><a href="02_architecture.html">02. Topologies &amp; Cluster</a></td></tr><tr><td><strong>NetSwap (L4)</strong></td><td>Layer-4 TCP/TLS high-speed port forwarding with zero protocol parsing and a built-in real-time protocol sniffer</td><td><a href="02_architecture.html">02. Topologies &amp; Cluster</a></td></tr><tr><td><strong>Runtime Logs</strong></td><td>Live global critical event feed (2-minute offline/reconnect damping) and system logs with export</td><td><a href="07_security_defense.html">07. Security &amp; Logs</a></td></tr><tr><td><strong>Tunnel Client</strong></td><td>Port mapping manager, live node telemetry, Linux one-liner installer, Win7–11 zero-config downloads, remote mapping hot-push &amp; remote restart</td><td><a href="05_encrypted_tunnel.html">05. Encrypted Tunnel</a></td></tr><tr><td><strong>Settings</strong></td><td>Basic settings, Account &amp; Cluster API key, Security &amp; Observer Links, Multi-channel Alerts, Clone Backup/Restore, System Info &amp; Hot Upgrade, Config Audit</td><td><a href="07_security_defense.html">07. Security &amp; Logs</a></td></tr></tbody></table></div>
 <hr />
-<h2 id="quick-navigation">Quick Navigation</h2>
-<ul><li><strong>First-time deployment</strong>: Read <a href="01_quickstart.html">01. Installation &amp; Quick Start</a> and <a href="03_ports_and_pools.html">03. Port Management &amp; Protocols</a></li><li><strong>Fee configuration</strong>: See <a href="04_fee_mining.html">04. Fee Mining &amp; PayList Distribution</a></li><li><strong>Cross-border tunnel</strong>: See <a href="05_encrypted_tunnel.html">05. Encrypted Tunnel Guide</a></li><li><strong>Troubleshooting</strong>: See <a href="09_faq_troubleshooting.html">09. Troubleshooting &amp; Ops FAQ</a></li></ul>
+<h2 id="recommended-network-topologies">Recommended Network Topologies</h2>
+<h3 id="topology-1-lan--cloud-direct-gateway-best-for-low-latency-links">Topology 1: LAN / Cloud Direct Gateway (Best for Low-Latency Links)</h3>
+<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>[Miner Fleet] ── (TCP / SSL) ──► [LinkProxy Server] ── (Strict 1:1 Sessions) ──► [Upstream Pool]</code></pre></div>
+<h3 id="topology-2-cross-border-stealth-wss-encrypted-tunnel-anti-loss-anti-dpi-90-bandwidth-savings">Topology 2: Cross-Border Stealth WSS Encrypted Tunnel (Anti-Loss, Anti-DPI, 90%+ Bandwidth Savings)</h3>
+<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>[Farm Miners] ──► [Local linkproxy-tunnel] ══ (Stealth WSS + Zstd/Snappy) ══► [Offshore LinkProxy] ──► [Upstream Pool]</code></pre></div>
+<h3 id="topology-3-multi-node-cluster-control--customer-read-only-observer-hosting">Topology 3: Multi-Node Cluster Control + Customer Read-Only Observer Hosting</h3>
+<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>[Primary LinkProxy (Cluster Control)] ── (X-API-Key) ──► [Multi-Region Child Nodes]
+[Hosted Client Mobile / Browser]      ── (Observer Link) ──► [Port/Wallet-Isolated Hashrate View]</code></pre></div>
+<hr />
+<h2 id="quick-navigation-by-scenario">Quick Navigation by Scenario</h2>
+<ul><li><strong>First-time deployment</strong>: Read <a href="01_quickstart.html">01. Installation &amp; Quick Start</a> → <a href="03_ports_and_pools.html">03. Port Management, Protocols &amp; Migration</a></li><li><strong>Fee splitting &amp; VIP exemptions</strong>: See <a href="04_fee_mining.html">04. Fee Routing, Multi-Wallet &amp; Pool Mode</a></li><li><strong>Cross-border tunnel &amp; Win7–11 client</strong>: See <a href="05_encrypted_tunnel.html">05. Stealth WSS Encrypted Tunnel Guide</a></li><li><strong>Anti-hijack admission &amp; expert directives</strong>: See <a href="06_advanced_vardiff.html">06. Advanced Settings, Anti-Hijack &amp; Directives</a></li><li><strong>Security hardening, Observer Links &amp; alerts</strong>: See <a href="07_security_defense.html">07. Security Hardening, Alerts, Audit &amp; Monitoring</a></li><li><strong>49-coin matrix &amp; rig setup examples</strong>: See <a href="08_coins_matrix.html">08. Supported Coins &amp; Miner Configuration Examples</a></li><li><strong>Connectivity, rejects, ViaBTC anti-ban &amp; CLI recovery</strong>: See <a href="09_faq_troubleshooting.html">09. Troubleshooting &amp; Emergency Recovery FAQ</a></li></ul>
       </article>
       <nav class="pager" aria-label="Page navigation">
         <span></span>

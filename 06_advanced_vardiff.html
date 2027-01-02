@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>06. 高级设置与难度微调 | LinkProxy 官方用户手册</title>
-  <meta name="description" content="LinkProxy 本地动态难度（Vardiff）、拒绝率优化与高级连接参数调优说明。">
-  <meta name="keywords" content="LinkProxy, Stratum Proxy, 矿机代理, 算力中转, ViaBTC 封禁 IP, ViaBTC 阻断 IP, BTC中转, LTC代理, ETC代理, Kaspa代理, PRL, QTC, minerproxy">
+  <title>06. 高级设置、防劫持准入与专家指令 | LinkProxy 官方用户手册</title>
+  <meta name="description" content="LinkProxy 8 大默认内核保护、木马黑名单无感救援重定向、SpecialPoolRules 自动分流与 AdvanceParams 专家指令速查表。">
+  <meta name="keywords" content="LinkProxy, Stratum Proxy, 矿机代理, 算力中转, ViaBTC 封禁 IP, ViaBTC 阻断 IP, Stealth WSS, Zstd 加密隧道, BTC中转, LTC代理, ETC代理, Kaspa代理, ZEC, PRL, QTC, QUBIT, minerproxy">
   <meta name="author" content="linkproxy-net">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://linkproxy-net.github.io/linkproxy/06_advanced_vardiff.html" />
@@ -14,17 +14,17 @@
   <link rel="alternate" hreflang="x-default" href="https://linkproxy-net.github.io/linkproxy/06_advanced_vardiff.html" />
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LinkProxy Documentation">
-  <meta property="og:title" content="06. 高级设置与难度微调 | LinkProxy 官方用户手册">
-  <meta property="og:description" content="LinkProxy 本地动态难度（Vardiff）、拒绝率优化与高级连接参数调优说明。">
+  <meta property="og:title" content="06. 高级设置、防劫持准入与专家指令 | LinkProxy 官方用户手册">
+  <meta property="og:description" content="LinkProxy 8 大默认内核保护、木马黑名单无感救援重定向、SpecialPoolRules 自动分流与 AdvanceParams 专家指令速查表。">
   <meta property="og:url" content="https://linkproxy-net.github.io/linkproxy/06_advanced_vardiff.html">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "TechArticle",
-  "headline": "06. 高级设置与难度微调 | LinkProxy 官方用户手册",
-  "description": "LinkProxy 本地动态难度（Vardiff）、拒绝率优化与高级连接参数调优说明。",
+  "headline": "06. 高级设置、防劫持准入与专家指令 | LinkProxy 官方用户手册",
+  "description": "LinkProxy 8 大默认内核保护、木马黑名单无感救援重定向、SpecialPoolRules 自动分流与 AdvanceParams 专家指令速查表。",
   "url": "https://linkproxy-net.github.io/linkproxy/06_advanced_vardiff.html",
-  "dateModified": "2026-12-14",
+  "dateModified": "2027-01-02",
   "inLanguage": "zh-CN",
   "author": {
     "@type": "Organization",
@@ -171,6 +171,9 @@ article blockquote {
   border-radius: 0 6px 6px 0;
 }
 article blockquote p { margin: 0; }
+article blockquote p + p,
+article blockquote ul,
+article blockquote ol { margin: 8px 0 0; }
 article code {
   background: #f1f5f9;
   color: #0f172a;
@@ -265,51 +268,56 @@ footer {
     <aside id="sidebar" class="sidebar" aria-label="Documentation Navigation">
       <a class="sidebar-link" href="./">用户手册首页</a>
       <div class="sidebar-group">01. 部署与快速上手</div>
-      <a class="sidebar-link" href="01_quickstart.html">安装与快速上手</a>
-      <div class="sidebar-group">02. 组网与连接模式</div>
-      <a class="sidebar-link" href="02_architecture.html">常见组网方案</a>
+      <a class="sidebar-link" href="01_quickstart.html">安装部署与快速上手</a>
+      <div class="sidebar-group">02. 组网、群控与纯转发</div>
+      <a class="sidebar-link" href="02_architecture.html">常见组网、多机群控与纯转发</a>
       <div class="sidebar-group">03. 端口与矿池配置</div>
-      <a class="sidebar-link" href="03_ports_and_pools.html">端口管理与协议选择</a>
-      <div class="sidebar-group">04. 抽水与多钱包分流</div>
-      <a class="sidebar-link" href="04_fee_mining.html">抽水设置与多钱包分流</a>
-      <div class="sidebar-group">05. 加密中转隧道</div>
-      <a class="sidebar-link" href="05_encrypted_tunnel.html">加密中转隧道使用教程</a>
-      <div class="sidebar-group">06. 高级设置与难度微调</div>
-      <a class="sidebar-link active" href="06_advanced_vardiff.html">高级设置与难度微调</a>
-      <div class="sidebar-group">07. 安全防护与日志</div>
-      <a class="sidebar-link" href="07_security_defense.html">安全防护与运行日志</a>
+      <a class="sidebar-link" href="03_ports_and_pools.html">端口管理、上下游协议与配置迁移</a>
+      <div class="sidebar-group">04. 抽水与矿池模式</div>
+      <a class="sidebar-link" href="04_fee_mining.html">抽水设置、多钱包分流与矿池归集</a>
+      <div class="sidebar-group">05. 隐身加密中转隧道</div>
+      <a class="sidebar-link" href="05_encrypted_tunnel.html">隐身加密中转隧道使用教程</a>
+      <div class="sidebar-group">06. 高级设置与专家指令</div>
+      <a class="sidebar-link active" href="06_advanced_vardiff.html">高级设置、防劫持准入与专家指令</a>
+      <div class="sidebar-group">07. 安全加固与监控告警</div>
+      <a class="sidebar-link" href="07_security_defense.html">安全加固、告警通知、备份审计与监控</a>
       <div class="sidebar-group">08. 支持币种与矿机配置</div>
-      <a class="sidebar-link" href="08_coins_matrix.html">币种矩阵与矿机配置</a>
+      <a class="sidebar-link" href="08_coins_matrix.html">支持币种与矿机配置示例</a>
       <div class="sidebar-group">09. 常见问题排错 FAQ</div>
-      <a class="sidebar-link" href="09_faq_troubleshooting.html">常见问题排错与运维 FAQ</a>
+      <a class="sidebar-link" href="09_faq_troubleshooting.html">常见问题排错与运维急救手册</a>
     </aside>
 
     <main class="content-wrap">
       <article>
-<h1 id="06-高级设置与难度微调说明">06. 高级设置与难度微调说明</h1>
-<p>在端口配置弹窗的 <strong>「⚡ 高级设置」</strong> 选项卡中，LinkProxy 提供了针对不同矿机芯片、网络推送以及矿池特性的专业调优项。</p>
-<p>页面分为两大部分：<strong>「🦾 芯片兼容与防封加固」</strong> 与 <strong>「🎛️ 算法与难度微调」</strong>。</p>
+<h1 id="06-高级设置防劫持准入与专家指令">06. 高级设置、防劫持准入与专家指令</h1>
+<p>在 LinkProxy v2.5.0 中，早期版本里容易踩坑的各类底层兼容开关已经全部收敛为<strong>开箱即用的内核级默认能力</strong>。端口配置弹窗的 <strong>「⚡ 高级设置」</strong> 页签聚焦于真正需要管理员按业务场景配置的四大板块。</p>
 <hr />
-<h2 id="一-算法与难度微调-核心难度控制">一、 算法与难度微调 (核心难度控制)</h2>
-<p>在高级设置的下半部分，提供了精准调节矿机初始难度与跨池难度的控制项：</p>
-<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>[🎛️ 算法与难度微调]
-├── 矿机起始难度 (WorkerStartDiff)：[        ]  [☑ ViaBTC 矿池深度优化 (预设65536)]
-├── 主矿池强制初始难度 (MainFixedDiff)：[ 如 d=2048 或 auto，留空不干预 ]
-└── 抽水矿池强制初始难度 (FeeFixedDiff)：[ 推荐 auto 或 d=2048 保底 ]</code></pre></div>
-<h3 id="1-矿机起始难度-workerstartdiff">1. 矿机起始难度 (WorkerStartDiff)</h3>
-<ul><li><strong>填 <code>0</code>（默认）</strong>：自动继承目标矿池下发的默认初始难度；</li><li><strong>勾选「ViaBTC 矿池深度优化 (预设 65536)」</strong>：一键将矿机连入代理时的起始难度锁定为 65536。特别适合蚂蚁等大算力 ASIC，避免刚连入时以极低难度提交海量碎片小份额挤爆网络；</li><li><strong>手动填自定义数值</strong>：若需要为特定机型指定固定初始难度，直接填入数值即可。</li></ul>
-<h3 id="2-主矿池强制初始难度-mainfixeddiff">2. 主矿池强制初始难度 (MainFixedDiff)</h3>
-<ul><li>留空表示完全由上游主矿池自主调控；</li><li>若主矿池下发的初始难度过高或过低，可填写 <code>d=2048</code> 或 <code>auto</code> 强制向矿机下发基准难度。</li></ul>
-<h3 id="3-抽水矿池强制初始难度-feefixeddiff">3. 抽水矿池强制初始难度 (FeeFixedDiff)</h3>
-<ul><li>建议填 <code>auto</code> 或 <code>d=2048</code> 保底，确保切抽时矿机平滑过渡。</li></ul>
+<h2 id="一开箱即用默认生效的-8-大内核保护">一、开箱即用默认生效的 8 大内核保护</h2>
+<p>以下 8 项增收与防封机制已在代理引擎底层<strong>默认全量生效，无需用户手动打勾</strong>：</p>
+<ol><li><strong>常驻预热抽水槽位池 (<code>FeeSlotPool</code>)</strong>：抽水复用常驻预热连接，单公网 IP 零反复建连握手风暴；</li><li><strong>单 IP 平滑拨号与 0 字节 FIN 熔断 (<code>OutboundGovernor</code>)</strong>：按厂商维度自动限速（默认 25 连接/秒）并在遭遇矿池即时 FIN 限流时自动指数退避冷却；</li><li><strong>跨父块陈旧废包 80% 智能净化</strong>：识别真正跨父块过期且超过 3.5 秒宽限窗的陈旧包并本地净化，同时自然放行 20% 避免在矿池端呈现异常 0.00% 指纹；</li><li><strong>45 秒在途静默假死自动自愈</strong>：上游 TCP 半开无响应时自动探测并重建，防止矿机长时间空转；</li><li><strong>备用 0 份额重复连接自动休眠</strong>：矿机 Pool 2 / Pool 3 备用连接在未产出份额前自动休眠，不浪费上游单 IP 连接数配额；</li><li><strong>TCP NoDelay 零缓冲直推</strong>：全链路禁用 Nagle 攒包延迟，压低提交回执耗时；</li><li><strong>BIP320 AsicBoost &amp; Extranonce 自适应</strong>：自动协商 <code>version-rolling</code> 掩码、支持 Coinbase 前缀无损拼接与 ZEC ZIP-301 协议；</li><li><strong>ViaBTC / 蜘蛛池 / 蚂蚁 E9 自动识别兼容</strong>：自动暂存 ViaBTC 授权前抢推的 <code>set_difficulty</code>、拦截 ViaBTC 异常 <code>extranonce2</code> 与越界 <code>version_bits</code>、自动对齐蚂蚁 E9/E9 Pro 8 字节 Nonce 并吸收蜘蛛池中途变更 <code>en2size</code>。</li></ol>
 <hr />
-<h2 id="二-芯片兼容与防封加固-8-大功能开关">二、 芯片兼容与防封加固 (8 大功能开关)</h2>
-<p>在高级设置的上半部分，提供了 8 个针对特定机型与网络环境的功能开关：</p>
-<div class="table-wrap"><table><thead><tr><th>开关名称</th><th>默认推荐</th><th>功能与使用场景</th></tr></thead><tbody><tr><td><strong>🛡️ 完美防封禁模式 (AntiBan 0 拒绝)</strong></td><td><strong>开启 (推荐)</strong></td><td>强行拦截矿池偶发的 Reject 报错，向矿机伪造 Accept 返回，防止矿机内核因为偶发拒绝而频繁踢线或软重启。</td></tr><tr><td><strong>⚡ 底层极速网络推送 (TCP NoDelay)</strong></td><td><strong>开启 (推荐)</strong></td><td>禁用系统 Nagle 缓存攒包算法，网络数据微秒级立刻推送，大幅降低矿池换任务瞬间的过时拒绝（Stale 延迟）。</td></tr><tr><td><strong>🚀 极速响应模式 (0ms FastResponse)</strong></td><td><strong>开启 (推荐)</strong></td><td>收到矿机提交的份额时，代理先在本地快速返回确认，同时异步上报矿池。大幅降低矿机芯片等待确认的时延，提升出块效率。</td></tr><tr><td><strong>📊 实时高精度算力统计 (RtCalHash)</strong></td><td><strong>开启 (推荐)</strong></td><td>将滑动统计窗口缩短至 1 分钟，高灵敏捕捉硬件算力毫秒级瞬时起伏，使控制台呈现的算力曲线与矿池完全对齐。</td></tr><tr><td><strong>🤖 专业 ASIC 芯片机兼容增强</strong></td><td><strong>开启 (推荐)</strong></td><td>针对蚂蚁 S19/S21、神马 M30/M50 等比特币 ASIC 矿机深度优化，保障平滑稳定。</td></tr><tr><td><strong>🐜 蚂蚁 E9/E9 Pro 专属优化</strong></td><td>按机型开启</td><td>专为以太系 ASIC 矿机设计，强制 8 字节 Nonce 对齐，消除特定固件断连丢包现象。</td></tr><tr><td><strong>💡 ETH/ETC 跨池难度无缝伪造</strong></td><td>针对性开启</td><td>在切抽时拦截并修正 Target Hash，使其与主池完全吻合，消除算力突变。</td></tr><tr><td><strong>🕷️ 蜘蛛矿池异常难度压制</strong></td><td>按矿池开启</td><td>专门针对蜘蛛矿池（SpiderPool）设计。自动压制其换块时偶发的异常极低难度峰值，防止矿场 IP 被拉黑。启用后可在下方微调异常难度阈值。</td></tr></tbody></table></div>
+<h2 id="二资产防劫持与连接准入控制">二、资产防劫持与连接准入控制</h2>
+<p>适合公网托管端口抵御端口扫描器与矿场木马盗算力：</p>
+<div class="table-wrap"><table><thead><tr><th>配置项</th><th>推荐值与说明</th></tr></thead><tbody><tr><td><strong>端口总最大连接数 (<code>MaxConnections</code>)</strong></td><td><code>0</code> 为不限制；可按端口预期矿机规模设上限，防止恶意扫描打满系统文件句柄。</td></tr><tr><td><strong>单客户钱包最大连接配额 (<code>MaxConnectionsPerWallet</code>)</strong></td><td><code>0</code> 为不限制；超配额时仅拦截新接入握手，<strong>不会踢掉已正常在线的老矿机</strong>。</td></tr><tr><td><strong>单源 IP 最大连接数 (<code>MaxConnectionsPerIp</code>)</strong></td><td><strong>⚠️ NAT / MikroTik 矿场请务必保持 <code>0</code>！</strong> 若矿场几百台机器共用 1 个公网宽带出口 IP，误填较小数值会导致大批矿机无法连入。</td></tr><tr><td><strong>单 IP 未认证上游拨号上限 (<code>MaxUnauthUpstreamPerIp</code>)</strong></td><td>默认 <code>0</code> 关闭；限制同一来源 IP「已拨上游但尚未完成认证」的并发会话数（认证通过或断开即释放）。大 NAT 矿场请保持 <code>0</code> 或设为大于停电恢复集体重连峰值的值。</td></tr><tr><td><strong>同名矿工防异地顶号锁定 (<code>LockWorkerIP</code>)</strong></td><td>开启后，已在线的矿工名会绑定其来源 IP 防止他人异地顶号；矿场宽带重拨断线后自动释放并允许合法接管。</td></tr><tr><td><strong>允许接入钱包白名单 (<code>WhitelistWallet</code>)</strong></td><td>私有托管端口可填允许接入的客户钱包/子账户（英文逗号分隔），非名单钱包一律拒绝。</td></tr><tr><td><strong>木马黑名单钱包拦截 (<code>BlacklistWallet</code>)</strong></td><td>填入已知被植入矿机木马的黑客钱包（逗号分隔），检测到即刻拦截。</td></tr><tr><td><strong>黑名单自动安全替换钱包 (<code>BlacklistWalletReplace</code>)</strong></td><td>选填：配合黑名单使用，将中木马矿机的算力<strong>无感重定向至您的安全救援钱包</strong>，边清理木马边挽回算力损失。</td></tr><tr><td><strong>本端口专属告警 Webhook</strong></td><td>选填钉钉 / 飞书 / 企微 / Telegram / Slack Webhook URL，仅推送当前端口的事件告警。</td></tr></tbody></table></div>
+<hr />
+<h2 id="三多机型与双协议自动分流">三、多机型与双协议自动分流</h2>
+<p>当同一个监听端口下需要混接不同品牌 ASIC 或同时接入 <code>EthStratum</code> 与 <code>EthProxy</code> 矿机时，可在 <strong>「按固件 / 协议专属矿池分流规则 (<code>SpecialPoolRules</code>)」</strong> 中填写规则（英文逗号分隔）：</p>
+<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>iceriver=kas.f2pool.com:1430, ethproxy=etc.f2pool.com:8118</code></pre></div>
+<p>代理会在首次拨号上游前预检矿机首包特征（User-Agent 与协议方法），自动将匹配的机型或协议路由至对应的专属上游矿池。</p>
+<hr />
+<h2 id="四底层难度微调与专家指令速查表">四、底层难度微调与专家指令速查表</h2>
+<p>点击页签底部 <strong>「▼ 展开底层调试与特殊迁移参数」</strong> 可访问低频专家项：</p>
+<h3 id="1-难度控制项">1. 难度控制项</h3>
+<ul><li><strong>Kaspa 高算力起始难度保护 (<code>d=8192</code>)</strong>：仅在币种为 <code>KAS</code> 时显示，用于压制 KS3/KS5 等高算力机器连入初期的碎片份额风暴；<strong>如接入 IceRiver KS0 等小算力机型请取消勾选</strong>。</li><li><strong>矿机建议起始难度 (<code>WorkerStartDiff</code>)</strong>：默认 <code>0</code> 跟随上游矿池 VarDiff；填正数则向下游建议起始难度（注：部分上游矿池如 Okminer 不支持 <code>mining.suggest_difficulty</code> 时，实际难度以矿池下发为准）。</li><li><strong>主矿池固定密码难度 (<code>MainFixedDiff</code>)</strong>：默认留空不干预；少数需在密码中声明难度的矿池可填如 <code>d=16384</code>。</li><li><strong>抽水池固定密码难度 (<code>FeeFixedDiff</code>)</strong>：默认留空自动按主池半难度自适应（推荐）；也可填 <code>auto</code> 或固定 <code>d=2048</code>。</li></ul>
+<h3 id="2-advanceparams-专家指令全表">2. <code>AdvanceParams</code> 专家指令全表</h3>
+<p><code>AdvanceParams</code> 同时支持代理内部控制指令与常规上游矿池密码（如合并挖矿 <code>c=BTC,mc=DOGE</code>）；<strong>所有代理内部指令都会在转发给上游矿池前自动剥离，绝不会污染上游矿池密码</strong>：</p>
+<div class="table-wrap"><table><thead><tr><th>指令示例</th><th>作用域与含义</th></tr></thead><tbody><tr><td><code>-feesec=30</code>（或 <code>fee_sec=30</code>）</td><td>自定义单次抽水窗口时长（范围 <code>25 ~ 3600</code> 秒，默认 BTC 等 30s、PRL 60s）。</td></tr><tr><td><code>-feedelay=90</code>（或 <code>fee_delay=90</code>）</td><td>新连入矿机在主池预热多久后才开始参与抽水调度（范围 <code>0 ~ 43200</code> 秒，默认 <code>90</code> 秒）。</td></tr><tr><td><code>-kernel-fee-point=bmminer:1.5,whatsminer:1.0</code></td><td>按矿机固件/内核关键词设置专属抽水比例（也兼容 <code>spa=...</code> 写法）。</td></tr><tr><td><code>-spfeepoint=1.0</code></td><td>为系统识别到的特殊机型单独指定抽水比例。</td></tr><tr><td><code>-special=1</code> / <code>-special=0</code> / <code>-skip-special=关键词</code></td><td>强制开启或关闭特殊机型原生重连票据抽水，或跳过指定固件关键词（多个用 <code>|</code> 分隔）。</td></tr><tr><td><code>-bind-primary-secondary-port=G1,PrimaryPort,50</code></td><td>绑定主备联动端口组（辅端口填 <code>G1,SecondaryPort,50</code>），用于主端口算力暴跌检测与备端口自动联动切换。</td></tr><tr><td><code>-viabtc-map-worker</code>（或 <code>viabtc_map_worker=1</code>）</td><td>开启 ViaBTC 非法矿工名确定性安全映射，避免矿工名含特殊字符被 ViaBTC 解析截断或报错。</td></tr><tr><td><code>-reject-config-version</code>（或 <code>reject_config_version=1</code>）</td><td>严格拦截模式：主动断开在 <code>mining.configure</code> 中请求异常 <code>config-version</code> 扩展的下游矿机（默认仅记录告警不断连）。</td></tr></tbody></table></div>
+<h3 id="3-底部三项排错与级联开关">3. 底部三项排错与级联开关</h3>
+<ul><li><strong>级联前置纯字节直通 (<code>isFrontProxy</code>)</strong>：仅多级中转架构中的前置边缘纯转发节点勾选；</li><li><strong>兼容旧版 FX 8字节异或流边缘节点</strong>：仅对接遗留 FX 边缘节点时勾选；</li><li><strong>开启底层 Stratum 原始报文抓包日志 (<code>enableDetailedLog</code>)</strong>：将矿机收发原始报文与详细份额记录落盘至 <code>./data/logs/miners/</code>（超过 1GB 自动轮转清理）；<strong>仅排错时临时开启，日常生产建议关闭以降低磁盘 I/O</strong>。</li></ul>
       </article>
       <nav class="pager" aria-label="Page navigation">
-        <a href="05_encrypted_tunnel.html">&larr; 加密中转隧道使用教程</a>
-        <a href="07_security_defense.html">安全防护与运行日志 &rarr;</a>
+        <a href="05_encrypted_tunnel.html">&larr; 隐身加密中转隧道使用教程</a>
+        <a href="07_security_defense.html">安全加固、告警通知、备份审计与监控 &rarr;</a>
       </nav>
       <footer>LinkProxy 官方用户手册 · <a href="https://github.com/linkproxy-net/linkproxy" target="_blank" rel="noopener noreferrer">GitHub Releases</a></footer>
     </main>

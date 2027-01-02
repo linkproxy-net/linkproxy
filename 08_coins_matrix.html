@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>08. 支持币种矩阵与矿机配置示例 | LinkProxy 官方用户手册</title>
-  <meta name="description" content="LinkProxy 支持的 15 种 PoW 币种（BTC、BCH、LTC、ETC、ETHW、ZEC、KAS、CKB、PRL、QTC 等）与蚂蚁/神马/GPU 矿机配置示例。">
-  <meta name="keywords" content="LinkProxy, Stratum Proxy, 矿机代理, 算力中转, ViaBTC 封禁 IP, ViaBTC 阻断 IP, BTC中转, LTC代理, ETC代理, Kaspa代理, PRL, QTC, minerproxy">
+  <title>08. 支持币种与矿机配置示例 | LinkProxy 官方用户手册</title>
+  <meta name="description" content="LinkProxy 49 个内置 PoW 币种预设总表、QTC/QUBIT 与 Quai 算法隔离说明及蚂蚁、神马、冰河、SRBMiner、XMRig 矿机配置示例。">
+  <meta name="keywords" content="LinkProxy, Stratum Proxy, 矿机代理, 算力中转, ViaBTC 封禁 IP, ViaBTC 阻断 IP, Stealth WSS, Zstd 加密隧道, BTC中转, LTC代理, ETC代理, Kaspa代理, ZEC, PRL, QTC, QUBIT, minerproxy">
   <meta name="author" content="linkproxy-net">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://linkproxy-net.github.io/linkproxy/08_coins_matrix.html" />
@@ -14,17 +14,17 @@
   <link rel="alternate" hreflang="x-default" href="https://linkproxy-net.github.io/linkproxy/08_coins_matrix.html" />
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LinkProxy Documentation">
-  <meta property="og:title" content="08. 支持币种矩阵与矿机配置示例 | LinkProxy 官方用户手册">
-  <meta property="og:description" content="LinkProxy 支持的 15 种 PoW 币种（BTC、BCH、LTC、ETC、ETHW、ZEC、KAS、CKB、PRL、QTC 等）与蚂蚁/神马/GPU 矿机配置示例。">
+  <meta property="og:title" content="08. 支持币种与矿机配置示例 | LinkProxy 官方用户手册">
+  <meta property="og:description" content="LinkProxy 49 个内置 PoW 币种预设总表、QTC/QUBIT 与 Quai 算法隔离说明及蚂蚁、神马、冰河、SRBMiner、XMRig 矿机配置示例。">
   <meta property="og:url" content="https://linkproxy-net.github.io/linkproxy/08_coins_matrix.html">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "TechArticle",
-  "headline": "08. 支持币种矩阵与矿机配置示例 | LinkProxy 官方用户手册",
-  "description": "LinkProxy 支持的 15 种 PoW 币种（BTC、BCH、LTC、ETC、ETHW、ZEC、KAS、CKB、PRL、QTC 等）与蚂蚁/神马/GPU 矿机配置示例。",
+  "headline": "08. 支持币种与矿机配置示例 | LinkProxy 官方用户手册",
+  "description": "LinkProxy 49 个内置 PoW 币种预设总表、QTC/QUBIT 与 Quai 算法隔离说明及蚂蚁、神马、冰河、SRBMiner、XMRig 矿机配置示例。",
   "url": "https://linkproxy-net.github.io/linkproxy/08_coins_matrix.html",
-  "dateModified": "2026-12-14",
+  "dateModified": "2027-01-02",
   "inLanguage": "zh-CN",
   "author": {
     "@type": "Organization",
@@ -171,6 +171,9 @@ article blockquote {
   border-radius: 0 6px 6px 0;
 }
 article blockquote p { margin: 0; }
+article blockquote p + p,
+article blockquote ul,
+article blockquote ol { margin: 8px 0 0; }
 article code {
   background: #f1f5f9;
   color: #0f172a;
@@ -265,54 +268,80 @@ footer {
     <aside id="sidebar" class="sidebar" aria-label="Documentation Navigation">
       <a class="sidebar-link" href="./">用户手册首页</a>
       <div class="sidebar-group">01. 部署与快速上手</div>
-      <a class="sidebar-link" href="01_quickstart.html">安装与快速上手</a>
-      <div class="sidebar-group">02. 组网与连接模式</div>
-      <a class="sidebar-link" href="02_architecture.html">常见组网方案</a>
+      <a class="sidebar-link" href="01_quickstart.html">安装部署与快速上手</a>
+      <div class="sidebar-group">02. 组网、群控与纯转发</div>
+      <a class="sidebar-link" href="02_architecture.html">常见组网、多机群控与纯转发</a>
       <div class="sidebar-group">03. 端口与矿池配置</div>
-      <a class="sidebar-link" href="03_ports_and_pools.html">端口管理与协议选择</a>
-      <div class="sidebar-group">04. 抽水与多钱包分流</div>
-      <a class="sidebar-link" href="04_fee_mining.html">抽水设置与多钱包分流</a>
-      <div class="sidebar-group">05. 加密中转隧道</div>
-      <a class="sidebar-link" href="05_encrypted_tunnel.html">加密中转隧道使用教程</a>
-      <div class="sidebar-group">06. 高级设置与难度微调</div>
-      <a class="sidebar-link" href="06_advanced_vardiff.html">高级设置与难度微调</a>
-      <div class="sidebar-group">07. 安全防护与日志</div>
-      <a class="sidebar-link" href="07_security_defense.html">安全防护与运行日志</a>
+      <a class="sidebar-link" href="03_ports_and_pools.html">端口管理、上下游协议与配置迁移</a>
+      <div class="sidebar-group">04. 抽水与矿池模式</div>
+      <a class="sidebar-link" href="04_fee_mining.html">抽水设置、多钱包分流与矿池归集</a>
+      <div class="sidebar-group">05. 隐身加密中转隧道</div>
+      <a class="sidebar-link" href="05_encrypted_tunnel.html">隐身加密中转隧道使用教程</a>
+      <div class="sidebar-group">06. 高级设置与专家指令</div>
+      <a class="sidebar-link" href="06_advanced_vardiff.html">高级设置、防劫持准入与专家指令</a>
+      <div class="sidebar-group">07. 安全加固与监控告警</div>
+      <a class="sidebar-link" href="07_security_defense.html">安全加固、告警通知、备份审计与监控</a>
       <div class="sidebar-group">08. 支持币种与矿机配置</div>
-      <a class="sidebar-link active" href="08_coins_matrix.html">币种矩阵与矿机配置</a>
+      <a class="sidebar-link active" href="08_coins_matrix.html">支持币种与矿机配置示例</a>
       <div class="sidebar-group">09. 常见问题排错 FAQ</div>
-      <a class="sidebar-link" href="09_faq_troubleshooting.html">常见问题排错与运维 FAQ</a>
+      <a class="sidebar-link" href="09_faq_troubleshooting.html">常见问题排错与运维急救手册</a>
     </aside>
 
     <main class="content-wrap">
       <article>
 <h1 id="08-支持币种与矿机配置示例">08. 支持币种与矿机配置示例</h1>
-<p>LinkProxy 专注于高收益与主流算力市场，深度原生支持 15 种核心数字货币算法。</p>
+<p>控制台「新建/编辑端口」的币种下拉框内置 <strong>49 个币种预设</strong>，按算法家族分组，与前端 <code>ConfigModal.vue</code> 的币种目录逐项一致。未内置的币种可选择 <code>ANY_COIN</code> 通用直通，或直接填写自定义币种代号（<code>^[A-Z0-9_-]{2,16}$</code>）。</p>
+<ul><li>下表「默认算力单位」是该币种在算力为 0 或矿机离线时控制台显示的单位，与后端 <code>GetCoinDefaultUnit</code> 保持一致；有算力时会按数值自动换算到合适的量级。</li><li>本文示例统一使用占位符 <code>YOUR_PROXY_IP:&lt;端口&gt;</code>，实际部署请替换为您的代理服务器公网/内网 IP 及监听端口。</li></ul>
 <hr />
-<h2 id="15-种主流支持币种列表">15 种主流支持币种列表</h2>
-<div class="table-wrap"><table><thead><tr><th>币种代号</th><th>币种全称</th><th>核心算法 (PoW)</th><th>常用算力单位</th><th>推荐代理协议</th><th>典型支持矿机/软件</th></tr></thead><tbody><tr><td><strong>BTC</strong></td><td>Bitcoin 比特币</td><td>SHA256d</td><td>TH/s, EH/s</td><td>SSLMIX / ECCP256MIX</td><td>蚂蚁 S19/S21, 神马 M30/M50</td></tr><tr><td><strong>BCH</strong></td><td>Bitcoin Cash</td><td>SHA256d</td><td>TH/s, PH/s</td><td>SSLMIX</td><td>蚂蚁, 神马系列</td></tr><tr><td><strong>LTC</strong></td><td>Litecoin 莱特币</td><td>Scrypt</td><td>GH/s, TH/s</td><td>SSLMIX</td><td>蚂蚁 L7, 金贝系列</td></tr><tr><td><strong>ETC</strong></td><td>Ethereum Classic</td><td>Etchash</td><td>MH/s, GH/s</td><td>SSLMIX</td><td>菠萝, 茉莉, GPU 矿机</td></tr><tr><td><strong>ETHW</strong></td><td>EthereumPoW</td><td>Ethash</td><td>MH/s, GH/s</td><td>SSLMIX</td><td>GPU 显卡矿机, ASIC 矿机</td></tr><tr><td><strong>ZEC</strong></td><td>Zcash 大零币</td><td>Equihash</td><td>KSol/s</td><td>SSLMIX</td><td>蚂蚁 Z15 系列</td></tr><tr><td><strong>SC</strong></td><td>Siacoin 云储币</td><td>Blake2b-Sia</td><td>GH/s, TH/s</td><td>SSLMIX</td><td>金贝, 蚂蚁 SC 系列</td></tr><tr><td><strong>DASH</strong></td><td>Dash 达世币</td><td>X11</td><td>GH/s, TH/s</td><td>SSLMIX</td><td>蚂蚁 D9 系列</td></tr><tr><td><strong>CKB</strong></td><td>Nervos Network</td><td>Eaglesong</td><td>TH/s</td><td>SSLMIX</td><td>蚂蚁 K7 系列</td></tr><tr><td><strong>CFX</strong></td><td>Conflux 树图</td><td>Octopus</td><td>MH/s, GH/s</td><td>SSLMIX</td><td>GPU 显卡矿机</td></tr><tr><td><strong>ALEO</strong></td><td>Aleo 零知识证明</td><td>SnarkVM</td><td>K/s, M/s</td><td>TCP / SSLMIX</td><td>专用计算服务器</td></tr><tr><td><strong>KAS</strong></td><td>Kaspa 快速区块</td><td>kHeavyHash</td><td>GH/s, TH/s</td><td>SSLMIX</td><td>蚂蚁 KS3/KS5, 冰河系列</td></tr><tr><td><strong>ALPH</strong></td><td>Alephium</td><td>Blake3</td><td>GH/s, TH/s</td><td>SSLMIX</td><td>专用 ASIC 矿机</td></tr><tr><td><strong>PRL</strong></td><td>Pearlhash 珍珠</td><td>Pearlhash</td><td>MH/s, GH/s</td><td>SSLMIX / TCP</td><td>SRBMiner, 专用矿机</td></tr><tr><td><strong>QTC</strong></td><td>Quantus 量子</td><td>Quantus PoW</td><td>GH/s, TH/s</td><td>SSLMIX / TCP</td><td>官方客户端, 专用算力终端</td></tr></tbody></table></div>
+<a id="15-种主流支持币种列表"></a>
+<h2 id="49-个内置币种预设总表">49 个内置币种预设总表</h2>
+<h3 id="热门-pow-新币">热门 PoW 新币</h3>
+<div class="table-wrap"><table><thead><tr><th>币种代号</th><th>名称</th><th>核心算法</th><th>默认算力单位</th><th>说明</th></tr></thead><tbody><tr><td><strong>PRL</strong></td><td>珍珠币 Perle</td><td>Pearlhash</td><td>GH/s</td><td>原生协议帧解析与算力折算</td></tr><tr><td><strong>QTC</strong></td><td>Quantus</td><td>Poseidon2</td><td>KH/s</td><td>与 QUBIT 是两条不同的链，算法与单位均独立</td></tr><tr><td><strong>QUBIT</strong></td><td>Qubitcoin</td><td>QHash</td><td>MH/s</td><td>部分矿机固件标注为 K1-QTC，请按 QUBIT 建端口</td></tr></tbody></table></div>
+<h3 id="主流-sha256-asic">主流 SHA256 (ASIC)</h3>
+<div class="table-wrap"><table><thead><tr><th>币种代号</th><th>名称</th><th>核心算法</th><th>默认算力单位</th><th>说明</th></tr></thead><tbody><tr><td><strong>BTC</strong></td><td>比特币 Bitcoin</td><td>SHA256d</td><td>TH/s</td><td>蚂蚁 S19/S21、神马 M30/M50、阿瓦隆等</td></tr><tr><td><strong>BCH</strong></td><td>比特现金 Bitcoin Cash</td><td>SHA256d</td><td>TH/s</td><td>SHA256 ASIC 通用</td></tr><tr><td><strong>BSV</strong></td><td>Bitcoin SV</td><td>SHA256d</td><td>TH/s</td><td>SHA256 ASIC 通用</td></tr><tr><td><strong>FB</strong></td><td>分形比特币 Fractal Bitcoin</td><td>SHA256d</td><td>TH/s</td><td>SHA256 ASIC 通用</td></tr><tr><td><strong>QUAI-SHA256</strong></td><td>Quai (SHA256 ASIC)</td><td>SHA256d</td><td>TH/s</td><td>Quai 的 SHA256 算法端口</td></tr><tr><td><strong>XEC</strong></td><td>eCash 雪崩</td><td>SHA256d</td><td>TH/s</td><td>SHA256 ASIC 通用</td></tr><tr><td><strong>DGB</strong></td><td>极比特 DigiByte</td><td>SHA256d</td><td>TH/s</td><td>按 SHA256 ASIC 接入</td></tr></tbody></table></div>
+<h3 id="scrypt--kaspa--zcash">Scrypt / Kaspa / Zcash</h3>
+<div class="table-wrap"><table><thead><tr><th>币种代号</th><th>名称</th><th>核心算法</th><th>默认算力单位</th><th>说明</th></tr></thead><tbody><tr><td><strong>LTC</strong></td><td>莱特币 Litecoin（含 DOGE / BEL）</td><td>Scrypt</td><td>GH/s</td><td>联合挖矿；DOGE、BEL、BELLS 按 LTC 端口接入</td></tr><tr><td><strong>QUAI-SCRYPT</strong></td><td>Quai (Scrypt ASIC)</td><td>Scrypt</td><td>GH/s</td><td>Quai 的 Scrypt 算法端口</td></tr><tr><td><strong>KAS</strong></td><td>Kaspa</td><td>kHeavyHash</td><td>TH/s</td><td>蚂蚁 KS 系列、冰河系列</td></tr><tr><td><strong>ZEC</strong></td><td>大零币 Zcash</td><td>Equihash 200,9</td><td>Sol/s</td><td>蚂蚁 Z15 系列，原生兼容 ZIP-301 二元订阅与单参 <code>set_extranonce</code></td></tr></tbody></table></div>
+<h3 id="equihash--beamhash-sols">Equihash / BeamHash (Sol/s)</h3>
+<div class="table-wrap"><table><thead><tr><th>币种代号</th><th>名称</th><th>核心算法</th><th>默认算力单位</th><th>说明</th></tr></thead><tbody><tr><td><strong>BEAM</strong></td><td>Beam</td><td>BeamHash</td><td>Sol/s</td><td>GPU / ASIC</td></tr><tr><td><strong>ZEN</strong></td><td>Horizen</td><td>Equihash</td><td>Sol/s</td><td>Equihash ASIC（原生兼容 ZIP-301）</td></tr><tr><td><strong>FLUX</strong></td><td>Flux</td><td>ZelHash</td><td>Sol/s</td><td>GPU（原生兼容 ZIP-301）</td></tr><tr><td><strong>BTG</strong></td><td>比特黄金 Bitcoin Gold</td><td>Equihash (Zhash)</td><td>Sol/s</td><td>GPU（原生兼容 ZIP-301）</td></tr></tbody></table></div>
+<h3 id="ethash--etchash">Ethash / Etchash</h3>
+<div class="table-wrap"><table><thead><tr><th>币种代号</th><th>名称</th><th>核心算法</th><th>默认算力单位</th><th>说明</th></tr></thead><tbody><tr><td><strong>ETC</strong></td><td>以太经典 Ethereum Classic</td><td>Etchash</td><td>MH/s</td><td>GPU 与 Etchash ASIC（蚂蚁 E9/茉莉/菠萝）</td></tr><tr><td><strong>ETHW</strong></td><td>以太分叉 EthereumPoW</td><td>Ethash</td><td>MH/s</td><td>GPU 与 Ethash ASIC</td></tr><tr><td><strong>OCTA</strong></td><td>OctaSpace</td><td>Ethash</td><td>MH/s</td><td>GPU</td></tr></tbody></table></div>
+<h3 id="显卡-gpu">显卡 (GPU)</h3>
+<div class="table-wrap"><table><thead><tr><th>币种代号</th><th>名称</th><th>核心算法</th><th>默认算力单位</th><th>说明</th></tr></thead><tbody><tr><td><strong>QUAI</strong></td><td>Quai (KawPow GPU)</td><td>KawPow</td><td>MH/s</td><td>Quai 的显卡算法端口</td></tr><tr><td><strong>QUAI-KAWPOW</strong></td><td>Quai KawPow</td><td>KawPow</td><td>MH/s</td><td>与 QUAI 相同算法的显式代号</td></tr><tr><td><strong>RVN</strong></td><td>乌鸦币 Ravencoin</td><td>KawPow</td><td>MH/s</td><td>GPU</td></tr><tr><td><strong>XEL</strong></td><td>Xelis</td><td>XelisHash</td><td>KH/s</td><td>GPU / CPU</td></tr><tr><td><strong>ERG</strong></td><td>尔格 Ergo</td><td>Autolykos2</td><td>MH/s</td><td>GPU</td></tr><tr><td><strong>CFX</strong></td><td>树图 Conflux</td><td>Octopus</td><td>MH/s</td><td>GPU（兼容 <code>mining.subscribe</code> 首参鉴权）</td></tr><tr><td><strong>ZANO</strong></td><td>Zano</td><td>ProgPowZ</td><td>MH/s</td><td>GPU</td></tr><tr><td><strong>NEB</strong></td><td>Neural Engine Byte</td><td>原生协议</td><td>GH/s</td><td>GPU</td></tr><tr><td><strong>PROX</strong></td><td>Proxima</td><td>直通</td><td>GH/s</td><td>协议原样转发</td></tr><tr><td><strong>NEXA</strong></td><td>Nexa</td><td>NexaPow</td><td>MH/s</td><td>GPU</td></tr><tr><td><strong>IRON</strong></td><td>铁鱼 Iron Fish</td><td>Iron Fish 原生协议</td><td>TH/s</td><td>支持 IronFish body 帧</td></tr><tr><td><strong>XNA</strong></td><td>Neurai</td><td>KawPow</td><td>MH/s</td><td>GPU</td></tr><tr><td><strong>KLS</strong></td><td>Karlsen</td><td>KarlsenHash</td><td>MH/s</td><td>GPU</td></tr><tr><td><strong>SDR</strong></td><td>Sedra</td><td>SedraHash</td><td>MH/s</td><td>GPU</td></tr><tr><td><strong>GRIN</strong></td><td>Grin</td><td>Cuckatoo</td><td>MH/s</td><td>GPU / ASIC</td></tr><tr><td><strong>AE</strong></td><td>Aeternity</td><td>Cuckoo Cycle</td><td>MH/s</td><td>GPU</td></tr></tbody></table></div>
+<h3 id="专用-asic">专用 ASIC</h3>
+<div class="table-wrap"><table><thead><tr><th>币种代号</th><th>名称</th><th>核心算法</th><th>默认算力单位</th><th>说明</th></tr></thead><tbody><tr><td><strong>ALPH</strong></td><td>Alephium</td><td>Blake3</td><td>TH/s</td><td>专用 ASIC（冰河 AL0/AL1、蚂蚁 AL3）</td></tr><tr><td><strong>RXD</strong></td><td>Radiant</td><td>SHA512/256d</td><td>GH/s</td><td>专用 ASIC / GPU</td></tr><tr><td><strong>SC</strong></td><td>云储币 Siacoin</td><td>Blake2b</td><td>TH/s</td><td>专用 ASIC（主流矿池现已改为纯 76 位钱包地址直挖）</td></tr><tr><td><strong>DASH</strong></td><td>达世币 Dash</td><td>X11</td><td>GH/s</td><td>蚂蚁 D9 等 X11 ASIC</td></tr><tr><td><strong>CKB</strong></td><td>Nervos CKB</td><td>Eaglesong</td><td>TH/s</td><td>蚂蚁 K7 等</td></tr><tr><td><strong>HNS</strong></td><td>握手币 Handshake</td><td>Blake2b + SHA3</td><td>MH/s</td><td>专用 ASIC</td></tr><tr><td><strong>KDA</strong></td><td>Kadena 嘉丁拿</td><td>Blake2s</td><td>MH/s</td><td>专用 ASIC</td></tr><tr><td><strong>ALEO</strong></td><td>Aleo</td><td>zkSNARK (PoSW)</td><td>P/s</td><td>兼容冰河 (IceRiver) 等 ASIC 帧格式</td></tr></tbody></table></div>
+<h3 id="处理器-cpu">处理器 (CPU)</h3>
+<div class="table-wrap"><table><thead><tr><th>币种代号</th><th>名称</th><th>核心算法</th><th>默认算力单位</th><th>说明</th></tr></thead><tbody><tr><td><strong>TARI</strong></td><td>Tari</td><td>RandomX</td><td>KH/s</td><td>CPU</td></tr><tr><td><strong>XMR</strong></td><td>门罗币 Monero</td><td>RandomX</td><td>KH/s</td><td>CPU，支持 CryptoNote <code>login</code> 协议</td></tr><tr><td><strong>ZEPH</strong></td><td>西风币 Zephyr</td><td>RandomX</td><td>KH/s</td><td>CPU</td></tr></tbody></table></div>
+<h3 id="通用直通与自定义币种">通用直通与自定义币种</h3>
+<div class="table-wrap"><table><thead><tr><th>币种代号</th><th>名称</th><th>核心算法</th><th>默认算力单位</th><th>说明</th></tr></thead><tbody><tr><td><strong>ANY_COIN</strong></td><td>任意币种直通</td><td>不解析</td><td>MH/s</td><td>首包不做 Stratum 方法校验，允许非 JSON 二进制帧原样转发</td></tr></tbody></table></div>
 <hr />
-<h2 id="新币种原生支持-prl-qtc">新币种原生支持 (PRL / QTC)</h2>
-<p>LinkProxy 内置了针对 <strong>Pearlhash (PRL)</strong> 和 <strong>Quantus (QTC)</strong> 的原生解析与算力折算模块：</p>
-<ul><li><strong>PRL</strong>：支持双算法协议帧自动解包，控制台算力与矿池真实收益实时校准；</li><li><strong>QTC</strong>：全新量子计算协议状态机原生支持，超低延迟转发，保障极高出块效率。</li></ul>
+<h2 id="新币种原生支持与同名币种隔离">新币种原生支持与同名币种隔离</h2>
+<ul><li><strong>PRL（Perle / Pearlhash）与 QTC（Quantus / Poseidon2）</strong>：内置原生帧解析与精确算力折算（PRL 默认 <code>GH/s</code>，QTC 默认 <code>KH/s</code>）。</li><li><strong>QTC 与 QUBIT 严格隔离</strong>：<code>QTC</code> 是 Quantus（Poseidon2，<code>KH/s</code>），<code>QUBIT</code> 是 Qubitcoin（QHash，<code>MH/s</code>）。矿机固件若标注「K1-QTC」，实际为 QHash 链，请务必选择 <strong><code>QUBIT</code></strong> 建端口，切勿混用。</li><li><strong>Quai 三算法独立建口</strong>：<code>QUAI</code> / <code>QUAI-KAWPOW</code> 为显卡 KawPow，<code>QUAI-SHA256</code> 为 SHA256 ASIC，<code>QUAI-SCRYPT</code> 为 Scrypt ASIC，三者难度口径互不相通，须分别创建独立端口。</li><li><strong>Siacoin (<code>SC</code>) 钱包模式提示</strong>：鱼池等主流矿池已取消 <code>SC</code> 子账户模式，改用 76 位十六进制纯钱包地址直挖，配置矿机及抽水钱包时请直接使用完整 SC 钱包地址。</li></ul>
 <hr />
 <h2 id="常见矿机后台配置示例">常见矿机后台配置示例</h2>
-<p>在矿机管理后台（如 Antminer、Whatsminer 或 GPU 挖矿软件）中，将矿池地址指向 LinkProxy 服务器 IP 与创建的端口即可：</p>
-<h3 id="1-asic-矿机配置示例-以-btc-蚂蚁-s19s21-为例">1. ASIC 矿机配置示例 (以 BTC 蚂蚁 S19/S21 为例)</h3>
-<ul><li><strong>URL (矿池地址)</strong>：<code>stratum+tcp://YOUR_PROXY_IP:10690</code></li><li><strong>Worker (矿工账号)</strong>：<code>YourWallet.worker01</code></li><li><strong>Password (密码)</strong>：<code>123</code> 或 <code>x</code></li></ul>
-<h3 id="2-ltc-莱特币-doge-联合挖矿-以蚂蚁-l7-为例">2. LTC 莱特币 / Doge 联合挖矿 (以蚂蚁 L7 为例)</h3>
-<ul><li><strong>URL</strong>：<code>stratum+tcp://YOUR_PROXY_IP:10550</code></li><li><strong>Worker</strong>：<code>YourLTCAccount.worker01</code></li><li><strong>Password</strong>：<code>x</code></li></ul>
-<h3 id="3-gpu-挖矿软件示例-以-srbminer-bzminer-挖-etc-或-prl-为例">3. GPU 挖矿软件示例 (以 SRBMiner / BzMiner 挖 ETC 或 PRL 为例)</h3>
-<p>在命令行或 <code>.bat</code> 启动脚本中指定代理地址：</p>
-<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code class="language-bash"># ETC 示例
-SRBMiner-MULTI.exe --algorithm etchash --pool YOUR_PROXY_IP:10880 --wallet YourETCWallet.gpu01
+<p>在矿机后台或挖矿软件中将矿池地址指向代理服务器 IP 与监听端口即可：</p>
+<h3 id="1-btc-比特币蚂蚁-s19s21神马-m30m50阿瓦隆">1. BTC 比特币（蚂蚁 S19/S21、神马 M30/M50、阿瓦隆）</h3>
+<ul><li><strong>URL</strong>：<code>stratum+tcp://YOUR_PROXY_IP:10690</code>（如端口为 <code>SSLMIX</code>，填 <code>stratum+ssl://</code> 同样可用）</li><li><strong>Worker</strong>：<code>YourSubaccount.worker01</code></li><li><strong>Password</strong>：<code>x</code> 或 <code>123</code></li></ul>
+<h3 id="2-ltc-莱特币--doge-联合挖矿蚂蚁-l7--l9">2. LTC 莱特币 / DOGE 联合挖矿（蚂蚁 L7 / L9）</h3>
+<ul><li><strong>URL</strong>：<code>stratum+tcp://YOUR_PROXY_IP:10860</code></li><li><strong>Worker</strong>：<code>YourLTCAccount.l9_01</code></li><li><strong>Password</strong>：<code>x</code></li><li><strong>提示</strong>：蚂蚁 L9 / VolcMiner / Elphapex 等锁 <code>extranonce</code> 特殊机型已被引擎自动识别，切抽时无缝走原生握手票据，无需手工折腾。</li></ul>
+<h3 id="3-kas-kaspa蚂蚁-ks5--冰河-ks5l--ks0">3. KAS Kaspa（蚂蚁 KS5 / 冰河 KS5L / KS0）</h3>
+<ul><li><strong>URL</strong>：<code>stratum+tcp://YOUR_PROXY_IP:14300</code></li><li><strong>Worker</strong>：<code>kaspa:your_wallet_address.ks5_01</code></li><li><strong>提示</strong>：KS3/KS5 等高算力机建议保留高级设置中的 <code>自动注入 d=8192</code>；<strong>接入冰河 KS0 等小算力机型请取消勾选 <code>d=8192</code></strong> 以免难度过高长时间无提交。</li></ul>
+<h3 id="4-etc--ethw蚂蚁-e9-pro茉莉菠萝-asic-与-gpu">4. ETC / ETHW（蚂蚁 E9 Pro、茉莉/菠萝 ASIC 与 GPU）</h3>
+<ul><li>代理自动兼容 <code>EthProxy</code> 与 <code>EthereumStratum/1.0.0</code>，并默认启用蚂蚁 E9 / E9 Pro 8 字节 Nonce 无损对齐；如同一端口混接两种协议可配置 <code>SpecialPoolRules</code>（如 <code>ethproxy=etc.f2pool.com:8118</code>）。</li></ul>
+<h3 id="5-zec--zen-equihash蚂蚁-z15-等">5. ZEC / ZEN Equihash（蚂蚁 Z15 等）</h3>
+<ul><li>原生支持 ZIP-301 二元 <code>subscribe</code> 与单参 <code>mining.set_extranonce</code>，同值自动抑制、不等长自动跳过以防误断矿机。</li></ul>
+<h3 id="6-gpu--cpu-挖矿软件srbminer-multi--xmrig">6. GPU / CPU 挖矿软件（SRBMiner-MULTI / XMRig）</h3>
+<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code># ETC / PRL 示例 (SRBMiner-MULTI)
+SRBMiner-MULTI.exe --algorithm etchash --pool YOUR_PROXY_IP:10715 --wallet YourETCWallet.gpu01
+SRBMiner-MULTI.exe --algorithm pearlhash --pool YOUR_PROXY_IP:10332 --wallet YourPRLAccount.worker01
 
-# PRL 示例
-SRBMiner-MULTI.exe --algorithm pearlhash --pool YOUR_PROXY_IP:10990 --wallet YourPRLWallet.worker01</code></pre></div>
+# XMR / QTC CPU 示例 (XMRig)
+xmrig -o YOUR_PROXY_IP:14500 -u YourWallet.cpu01 -p x</code></pre></div>
+<h3 id="7-可选安全指令config-version-严格拦截">7. 可选安全指令：<code>config-version</code> 严格拦截</h3>
+<p>少数异常矿机固件会在 <code>mining.configure</code> 中携带 <code>config-version</code> 扩展。代理默认仅告警、不断开；如需严格拦截断开，可在端口 <strong>「高级设置 → 底层调试 → AdvanceParams」</strong> 中填入 <code>-reject-config-version</code>（仅代理内部生效，不会透传给矿池）。</p>
       </article>
       <nav class="pager" aria-label="Page navigation">
-        <a href="07_security_defense.html">&larr; 安全防护与运行日志</a>
-        <a href="09_faq_troubleshooting.html">常见问题排错与运维 FAQ &rarr;</a>
+        <a href="07_security_defense.html">&larr; 安全加固、告警通知、备份审计与监控</a>
+        <a href="09_faq_troubleshooting.html">常见问题排错与运维急救手册 &rarr;</a>
       </nav>
       <footer>LinkProxy 官方用户手册 · <a href="https://github.com/linkproxy-net/linkproxy" target="_blank" rel="noopener noreferrer">GitHub Releases</a></footer>
     </main>

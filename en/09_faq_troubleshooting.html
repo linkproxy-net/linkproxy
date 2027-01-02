@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>09. Troubleshooting &amp; ViaBTC IP Ban Mitigation FAQ | LinkProxy Docs</title>
-  <meta name="description" content="LinkProxy troubleshooting FAQ: miner connectivity, stale/rejected shares, password reset, online upgrades, and how to mitigate ViaBTC IP blocking/banning during reconnect storms.">
-  <meta name="keywords" content="LinkProxy, Stratum Proxy, 矿机代理, 算力中转, ViaBTC 封禁 IP, ViaBTC 阻断 IP, BTC中转, LTC代理, ETC代理, Kaspa代理, PRL, QTC, minerproxy">
+  <title>09. Troubleshooting &amp; Emergency Recovery FAQ | LinkProxy Docs</title>
+  <meta name="description" content="4-step connectivity checklist, stale vs main vs fee reject forensics, ViaBTC single-IP anti-ban mechanics &amp; limits, full CLI recovery flags, and seamless hot upgrades.">
+  <meta name="keywords" content="LinkProxy, Stratum Proxy, 矿机代理, 算力中转, ViaBTC 封禁 IP, ViaBTC 阻断 IP, Stealth WSS, Zstd 加密隧道, BTC中转, LTC代理, ETC代理, Kaspa代理, ZEC, PRL, QTC, QUBIT, minerproxy">
   <meta name="author" content="linkproxy-net">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://linkproxy-net.github.io/linkproxy/en/09_faq_troubleshooting.html" />
@@ -14,58 +14,26 @@
   <link rel="alternate" hreflang="x-default" href="https://linkproxy-net.github.io/linkproxy/09_faq_troubleshooting.html" />
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LinkProxy Documentation">
-  <meta property="og:title" content="09. Troubleshooting &amp; ViaBTC IP Ban Mitigation FAQ | LinkProxy Docs">
-  <meta property="og:description" content="LinkProxy troubleshooting FAQ: miner connectivity, stale/rejected shares, password reset, online upgrades, and how to mitigate ViaBTC IP blocking/banning during reconnect storms.">
+  <meta property="og:title" content="09. Troubleshooting &amp; Emergency Recovery FAQ | LinkProxy Docs">
+  <meta property="og:description" content="4-step connectivity checklist, stale vs main vs fee reject forensics, ViaBTC single-IP anti-ban mechanics &amp; limits, full CLI recovery flags, and seamless hot upgrades.">
   <meta property="og:url" content="https://linkproxy-net.github.io/linkproxy/en/09_faq_troubleshooting.html">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "name": "09. Troubleshooting & ViaBTC IP Ban Mitigation FAQ | LinkProxy Docs",
+  "@type": "TechArticle",
+  "headline": "09. Troubleshooting & Emergency Recovery FAQ | LinkProxy Docs",
+  "description": "4-step connectivity checklist, stale vs main vs fee reject forensics, ViaBTC single-IP anti-ban mechanics & limits, full CLI recovery flags, and seamless hot upgrades.",
   "url": "https://linkproxy-net.github.io/linkproxy/en/09_faq_troubleshooting.html",
+  "dateModified": "2027-01-02",
   "inLanguage": "en",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "Miner Cannot Connect to Proxy",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "If miners fail to connect after creating a port, verify the following: 1. Cloud Security Group Inbound Rules (Most Common) : AWS, Google Cloud, Alibaba Cloud, Tencent Cloud, etc., require opening inbound TCP ports in their web consoles. 2. Linux Host Firewall : Check if the local firewall is blocking the port: 3. Verify Listening Sockets : Run the following command on the server: If nothing is returned, the port might conflict with another local daemon. 4. Protocol Selection : Set the port proto"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "High Rejection Rate Troubleshooting",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "1. High Network Latency to Pool : Check pool ping latency in the Port Overview tab. If round trip latency exceeds 150ms, submitted shares become Stale Shares . Choose closer pool nodes or deploy the Encrypted Tunnel Client . 2. Correct Mining Protocol : When mining ETC / ETHW, ensure your mining software uses ETH_PROXY or standard Stratum . 3. Enable AntiBan : Enable AntiBan in the port's Advanced Settings to suppress transient pool rejection noise."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Admin Password Reset",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Linux: Run the management command in terminal: Enter option 9 (Reset admin password & web port), or reset directly in SQLite: Windows: Use SQLite database manager or reinstall the background task."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Seamless Online Upgrades (Zero Data Loss)",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "All port mappings, fee rules, and telemetry stats are persisted in SQLite proxy.db . Upgrades never overwrite your data. Linux Upgrade: Type linkproxy in terminal and select option 2 (Check and upgrade to latest release). The service updates and restarts seamlessly in seconds. Windows Upgrade: Download the latest linkproxy windows amd64.zip , extract, replace the executable, and restart."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Why does ViaBTC block or ban my IP when multiple miners reconnect?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "When a mining farm routes many rigs through a single egress IP to pools such as ViaBTC, temporary IP blocking or banning is usually triggered by: 1. Reconnect storms : power recovery, WAN flaps, or pool failback causing hundreds of simultaneous TCP handshakes within a second (often observed as immediate 0 byte FIN/RST drops right after connect). 2. Repeated protocol probes : sending TLS ClientHello packets to plaintext Stratum ports during transient disconnects. 3. Hard per IP connection limits "
-      }
-    }
-  ]
+  "author": {
+    "@type": "Organization",
+    "name": "LinkProxy"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "LinkProxy"
+  }
 }
   </script>
   <style>
@@ -203,6 +171,9 @@ article blockquote {
   border-radius: 0 6px 6px 0;
 }
 article blockquote p { margin: 0; }
+article blockquote p + p,
+article blockquote ul,
+article blockquote ol { margin: 8px 0 0; }
 article code {
   background: #f1f5f9;
   color: #0f172a;
@@ -298,61 +269,84 @@ footer {
       <a class="sidebar-link" href="./">Documentation Home</a>
       <div class="sidebar-group">01. Deployment &amp; Quick Start</div>
       <a class="sidebar-link" href="01_quickstart.html">Installation &amp; Quick Start</a>
-      <div class="sidebar-group">02. Networking &amp; Topology</div>
-      <a class="sidebar-link" href="02_architecture.html">Common Network Topologies</a>
-      <div class="sidebar-group">03. Ports &amp; Pool Config</div>
-      <a class="sidebar-link" href="03_ports_and_pools.html">Port Management &amp; Protocols</a>
-      <div class="sidebar-group">04. Fee Routing &amp; Multi-Wallet</div>
-      <a class="sidebar-link" href="04_fee_mining.html">Fee Mining &amp; PayList Distribution</a>
-      <div class="sidebar-group">05. Encrypted Tunnel</div>
-      <a class="sidebar-link" href="05_encrypted_tunnel.html">Encrypted Tunnel Guide</a>
-      <div class="sidebar-group">06. Advanced Settings &amp; Vardiff</div>
-      <a class="sidebar-link" href="06_advanced_vardiff.html">Advanced Parameters &amp; Vardiff</a>
-      <div class="sidebar-group">07. Security &amp; Telemetry</div>
-      <a class="sidebar-link" href="07_security_defense.html">Security Defense &amp; Live Logs</a>
+      <div class="sidebar-group">02. Topologies, Cluster &amp; NetSwap</div>
+      <a class="sidebar-link" href="02_architecture.html">Topologies, Cluster &amp; L4 NetSwap</a>
+      <div class="sidebar-group">03. Ports, Protocols &amp; Migration</div>
+      <a class="sidebar-link" href="03_ports_and_pools.html">Ports, Protocols &amp; Migration</a>
+      <div class="sidebar-group">04. Fee Routing &amp; Pool Mode</div>
+      <a class="sidebar-link" href="04_fee_mining.html">Fee Routing, Multi-Wallet &amp; Pool Mode</a>
+      <div class="sidebar-group">05. Stealth Encrypted Tunnel</div>
+      <a class="sidebar-link" href="05_encrypted_tunnel.html">Stealth WSS Encrypted Tunnel Guide</a>
+      <div class="sidebar-group">06. Advanced &amp; Directives</div>
+      <a class="sidebar-link" href="06_advanced_vardiff.html">Advanced Settings, Anti-Hijack &amp; Directives</a>
+      <div class="sidebar-group">07. Security, Alerts &amp; Telemetry</div>
+      <a class="sidebar-link" href="07_security_defense.html">Security, Alerts, Audit &amp; Monitoring</a>
       <div class="sidebar-group">08. Supported Coins &amp; Miners</div>
-      <a class="sidebar-link" href="08_coins_matrix.html">Coin Matrix &amp; Miner Config</a>
-      <div class="sidebar-group">09. Troubleshooting FAQ</div>
-      <a class="sidebar-link active" href="09_faq_troubleshooting.html">Troubleshooting &amp; Ops FAQ</a>
+      <a class="sidebar-link" href="08_coins_matrix.html">49-Coin Matrix &amp; Rig Configs</a>
+      <div class="sidebar-group">09. Troubleshooting &amp; Recovery</div>
+      <a class="sidebar-link active" href="09_faq_troubleshooting.html">Troubleshooting &amp; Emergency Recovery</a>
     </aside>
 
     <main class="content-wrap">
       <article>
-<h1 id="09-troubleshooting-ops-faq">09. Troubleshooting &amp; Ops FAQ</h1>
-<p>This chapter covers common operational issues and diagnostic steps for LinkProxy.</p>
+<h1 id="09-troubleshooting--emergency-recovery-faq">09. Troubleshooting &amp; Emergency Recovery FAQ</h1>
+<p>This chapter summarizes production troubleshooting workflows for connectivity, share rejections, ViaBTC single-IP anti-ban boundaries, and zero-data-loss CLI emergency recovery in LinkProxy v2.5.0.</p>
 <hr />
-<h2 id="miner-cannot-connect-to-proxy">Miner Cannot Connect to Proxy</h2>
-<p>If miners fail to connect after creating a port, verify the following:</p>
-<ol><li><strong>Cloud Security Group Inbound Rules (Most Common)</strong>:<ul><li>AWS, Google Cloud, Alibaba Cloud, Tencent Cloud, etc., require opening inbound TCP ports in their web consoles.</li></ul></li><li><strong>Linux Host Firewall</strong>:<ul><li>Check if the local firewall is blocking the port:</li></ul><div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code class="language-bash">sudo ufw allow 8888/tcp</code></pre></div></li><li><strong>Verify Listening Sockets</strong>:<ul><li>Run the following command on the server:</li></ul><div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code class="language-bash">ss -tulpn | grep 8888</code></pre></div><ul><li>If nothing is returned, the port might conflict with another local daemon.</li></ul></li><li><strong>Protocol Selection</strong>:<ul><li>Set the port protocol to <strong><code>SSLMIX</code></strong>, allowing both plain TCP and SSL miners to connect adaptively.</li></ul></li></ol>
+<h2 id="four-step-miner-connectivity-checklist">Four-Step Miner Connectivity Checklist</h2>
+<ol><li><strong>Check Cloud Security Groups &amp; Host Firewalls (Most Common)</strong>:
+<ul><li>Open the business TCP port in your cloud provider's <strong>Security Group inbound rules</strong> (AWS / Alibaba Cloud / Tencent Cloud / GCP / etc.);</li><li>If <code>ufw</code> or <code>firewalld</code> is active on Linux, allow the port: <code>sudo ufw allow 10690/tcp</code>.</li></ul></li><li><strong>Confirm LinkProxy Is Listening on That Port</strong>:
+<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code> ss -tulpn | grep 10690</code></pre></div>
+<p>If no socket appears, verify no other daemon holds the port and confirm the port toggle in the console is <code>◉ ON</code>.</p></li><li><strong>Verify Downstream Protocol Compatibility</strong>:
+<ul><li>Use <strong><code>SSLMIX</code></strong> (or <code>TCP</code>) for direct miners—never point direct rigs at a tunnel-only <strong><code>ZSTD-TLS</code></strong> port, or plaintext rigs at a strict <strong><code>SSL</code></strong> port.</li></ul></li><li><strong>Check NAT Farm Per-IP Limits</strong>:
+<ul><li>When many miners share one WAN egress IP, open <strong>Advanced Settings</strong> and verify both <strong><code>MaxConnectionsPerIp</code></strong> and <strong><code>MaxUnauthUpstreamPerIp</code></strong> are set to <strong><code>0</code></strong> (unlimited).</li></ul></li></ol>
 <hr />
-<h2 id="high-rejection-rate-troubleshooting">High Rejection Rate Troubleshooting</h2>
-<ol><li><strong>High Network Latency to Pool</strong>:<ul><li>Check pool ping latency in the <strong>Port Overview</strong> tab.</li><li>If round-trip latency exceeds 150ms, submitted shares become <strong>Stale Shares</strong>. Choose closer pool nodes or deploy the <strong>Encrypted Tunnel Client</strong>.</li></ul></li><li><strong>Correct Mining Protocol</strong>:<ul><li>When mining ETC / ETHW, ensure your mining software uses <code>ETH_PROXY</code> or standard <code>Stratum</code>.</li></ul></li><li><strong>Enable AntiBan</strong>:<ul><li>Enable <strong>AntiBan</strong> in the port's <strong>Advanced Settings</strong> to suppress transient pool rejection noise.</li></ul></li></ol>
+<h2 id="stale-main-pool-reject--fee-reject-forensics">Stale, Main-Pool Reject &amp; Fee-Reject Forensics</h2>
+<p>The miner list separates shares into <strong>Valid / Stale / Invalid (Main Reject)</strong> and <strong>Fee Valid (<code>Rej N</code>)</strong>. Always click <strong>Logs</strong> on the affected miner row first and inspect <strong>Rejected Shares</strong> and <strong>Fee Shares</strong> for the pool's exact error code (enable <code>Raw Stratum Packet Capture Log</code> temporarily if deep packet capture is needed):</p>
+<ol><li><strong>High Stale Shares (<code>[21, "Job not found"]</code> / <code>Stale</code>)</strong>:
+<ul><li><strong>Check Proxy-to-Pool Latency</strong>: Review pool Ping in Port Overview; if &gt;<code>150ms</code>, move to a closer server region;</li><li><strong>Check Farm-to-Proxy Packet Loss &amp; TCP Retransmits</strong>: Run <code>ss -etni | grep &lt;PORT&gt;</code> on the Linux proxy host. Sustained <code>Send-Q</code> backlog or <code>timer:(on, ..., 2)</code> retransmit timers indicate local broadband loss delaying shares by 1–3s across block transitions. <strong>Best Practice</strong>: Deploy <code>linkproxy-tunnel</code> inside the farm LAN over Stealth WSS and enable BBR on the server (<code>scripts/sysctl-tune.sh</code>).</li></ul></li><li><strong>Main-Pool Rejects (<code>Duplicate share</code> / <code>Low difficulty share</code> / <code>Bad user name</code>)</strong>:
+<ul><li>Confirm the miner algorithm matches the port's coin type (never mix <code>QTC</code> with <code>QUBIT</code>, or mix Quai's three algorithms);</li><li>On <strong>ViaBTC</strong>, if logs show invalid worker separators or truncation, add <strong><code>-viabtc-map-worker</code></strong> to <code>AdvanceParams</code> for deterministic safe normalization;</li><li>On <strong>F2Pool <code>SC</code> (Siacoin)</strong>, ensure miners use a full 76-character hex wallet address rather than a retired sub-account.</li></ul></li><li><strong>Rejects Only During Cross-Pool Fee Switching</strong>:
+<ul><li>Verify the fee wallet/sub-account is active on the target fee pool;</li><li>For rare custom firmwares that ignore <code>mining.set_extranonce</code> and cannot use Coinbase Prefix Splicing, LinkProxy automatically triggers <code>[Auto-Compat]</code> fallback to same-pool mode after 2 consecutive rejects; you can also switch directly to <strong>Same-Pool Smooth Fee</strong> or set <strong><code>-special=1</code></strong> in <code>AdvanceParams</code> to force native handshake tickets.</li></ul></li></ol>
 <hr />
-<h2 id="admin-password-reset">Admin Password Reset</h2>
-<h3 id="linux">Linux:</h3>
-<p>Run the management command in terminal:</p>
-<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code class="language-bash">linkproxy</code></pre></div>
-<p>Enter option <strong><code>9</code></strong> (Reset admin password &amp; web port), or reset directly in SQLite:</p>
-<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code class="language-bash">sqlite3 /root/linkproxy/data/proxy.db &quot;UPDATE global_configs SET admin_account=&#x27;admin&#x27;, admin_password=&#x27;admin&#x27;;&quot;
-sudo systemctl restart linkproxy</code></pre></div>
-<h3 id="windows">Windows:</h3>
-<p>Use SQLite database manager or reinstall the background task.</p>
+<h2 id="viabtc-single-ip-anti-ban-protections--physical-cap">ViaBTC Single-IP Anti-Ban Protections &amp; Physical Cap</h2>
+<h3 id="1-built-in-v250-defenses-always-active-by-default">1. Built-In v2.5.0 Defenses (Always Active by Default)</h3>
+<p>Temporary ViaBTC IP blocks (typically presenting as immediate 0-byte <code>FIN/RST</code> within <code>&lt;2.5s</code> of TCP connect) historically stemmed from mass reconnect floods, short fee-cycle dials, and protocol anomalies. LinkProxy v2.5.0 addresses these by default:</p>
+<ul><li><strong>Provider-Wide Dial Pacing &amp; Immediate-FIN Circuit Breaker (<code>OutboundGovernor</code>)</strong>: Aggregates all ports targeting the same provider (e.g., ViaBTC) at <code>25 conn/s</code> (burst <code>35</code>); 5 consecutive 0-byte immediate FINs trigger exponential backoff (<code>5s → 10s → 20s → 40s → 60s</code>), releasing 1 half-open probe upon recovery and <strong>never failing over to another domain of the same provider during cooldown</strong>;</li><li><strong>Persistent Warm Fee Slot Pool (<code>FeeSlotPool</code>)</strong>: Reuses pre-warmed TCP connections for fee shares instead of opening/closing sockets every 30 seconds;</li><li><strong>Protocol Affinity + Read-Only KeepAlive + Malformed Frame Guards</strong>: <code>AUTO</code> caches TCP/SSL affinity; ViaBTC keepalive uses read-only <code>mining.get_transactions</code> instead of <code>suggest_difficulty</code>; locally blocks oversized non-zero <code>extranonce2</code> and out-of-mask <code>version_bits</code> and places <code>version-rolling</code> first in <code>mining.configure</code>;</li><li><strong>0-Share Backup Pool Hibernation</strong>: Prevents Pool 2/3 standby entries from tripling idle upstream TCP connections.</li></ul>
+<h3 id="2-operational-best-practices--hard-per-ip-ceiling">2. Operational Best Practices &amp; Hard Per-IP Ceiling</h3>
+<ul><li><strong>Always Pick a Different Provider for Backup Pool</strong>: Pair a ViaBTC primary with F2Pool, AntPool, or Poolin as backup;</li><li><strong>Lower Dial Rate on Unstable Power Sites</strong>: Reduce <code>OutboundRatePerSec</code> in <strong>Settings → Basic Settings</strong> from <code>25/s</code> to <code>10 ~ 15/s</code> if frequent outages cause fleet-wide reconnect waves;</li><li><strong>Physical Single-IP Limit</strong>: Because LinkProxy enforces strict <code>1:1</code> Stratum sessions (1 online rig = 1 upstream TCP socket), if <strong>total simultaneous online rigs behind a single egress IP exceed ViaBTC's hard per-IP socket ceiling (typically hundreds of concurrent connections)</strong>, excess sockets can still be throttled by the pool edge firewall. Distribute very large single-pool fleets across <strong>multiple egress IPs</strong> or <strong>multiple nodes via Cluster Control</strong>.</li></ul>
 <hr />
-<h2 id="seamless-online-upgrades-zero-data-loss">Seamless Online Upgrades (Zero Data Loss)</h2>
-<p>All port mappings, fee rules, and telemetry stats are persisted in SQLite <code>proxy.db</code>. Upgrades <strong>never</strong> overwrite your data.</p>
-<h3 id="linux-upgrade">Linux Upgrade:</h3>
-<p>Type <code>linkproxy</code> in terminal and select option <strong><code>2</code></strong> (Check and upgrade to latest release). The service updates and restarts seamlessly in seconds.</p>
-<h3 id="windows-upgrade">Windows Upgrade:</h3>
-<p>Download the latest <code>linkproxy-windows-amd64.zip</code>, extract, replace the executable, and restart.</p>
+<h2 id="emergency-recovery-password-totp-secondary-password--ip-whitelist">Emergency Recovery (Password, TOTP, Secondary Password &amp; IP Whitelist)</h2>
+<p>Both admin and secondary passwords are stored as <code>bcrypt</code> hashes inside <code>data/proxy.db</code> (never edit password hashes manually in SQLite). Use the built-in zero-data-loss CLI recovery tools instead:</p>
+<h3 id="linux">Linux</h3>
+<p><strong>Option 1: Interactive Terminal Menu (Easiest)</strong></p>
+<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>linkproxy
+# Select 9: reset admin password, change Web port, or disable Web IP whitelist</code></pre></div>
+<p><strong>Option 2: One-Shot CLI Maintenance Flags (Pass Only What You Need)</strong></p>
+<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code># 1. Stop the service first
+sudo systemctl stop linkproxy
+
+# 2. Run one-shot DB maintenance (exits automatically once applied)
+sudo /root/linkproxy/linkproxy-linux-amd64 -workdir /root/linkproxy \
+  -reset-password "YourNewStrongPassword" \
+  -reset-second-password \
+  -reset-totp \
+  -disable-whitelist \
+  -spec_url "-" \
+  -web-ui on
+
+# 3. Restart the service
+sudo systemctl start linkproxy</code></pre></div>
+<p>Flag reference:</p>
+<ul><li><code>-reset-password "&lt;NEW_PASSWORD&gt;"</code>: Resets the admin login password (combine with <code>-reset-account "&lt;NEW_USER&gt;"</code> to change the username too);</li><li><code>-reset-second-password</code>: Clears the secondary operation password;</li><li><code>-reset-totp</code>: Disables TOTP two-factor authentication;</li><li><code>-disable-whitelist</code>: Disables the Web IP whitelist once (recommended—never leave <code>-close-whitelist</code> permanently in systemd unit args);</li><li><code>-spec_url "-"</code>: Clears the custom secret entry path prefix;</li><li><code>-web-ui on</code> (or <code>local</code> / <code>off</code> / <code>status</code>): Restores or switches the Web console access mode.</li></ul>
+<h3 id="windows">Windows</h3>
+<p>Stop the running LinkProxy process or service first, run the maintenance flags in PowerShell from the program folder, then start LinkProxy again:</p>
+<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>.\linkproxy-windows-amd64.exe -reset-password "YourNewStrongPassword" -reset-second-password -reset-totp -disable-whitelist</code></pre></div>
 <hr />
-<h2 id="why-does-viabtc-block-or-ban-my-ip-when-multiple-miners-reconnect">Why does ViaBTC block or ban my IP when multiple miners reconnect?</h2>
-<p>When a mining farm routes many rigs through a single egress IP to pools such as ViaBTC, temporary IP blocking or banning is usually triggered by:</p>
-<ol><li><strong>Reconnect storms</strong>: power recovery, WAN flaps, or pool failback causing hundreds of simultaneous TCP handshakes within a second (often observed as immediate 0-byte FIN/RST drops right after connect).</li><li><strong>Repeated protocol probes</strong>: sending TLS ClientHello packets to plaintext Stratum ports during transient disconnects.</li><li><strong>Hard per-IP connection limits</strong>: total concurrent miners behind one egress IP exceeding the pool's per-IP quota.</li></ol>
-<p><strong>How LinkProxy mitigates this:</strong></p>
-<ul><li>Built-in outbound connection pacing, immediate FIN/RST circuit breaking with exponential backoff, and protocol affinity caching are enabled by default to smooth reconnect bursts and reduce ViaBTC / pool IP blocking.</li><li>Use explicit TCP or SSL when the upstream protocol is known, and configure a backup pool from a different provider.</li><li>If total concurrent rigs exceed a pool's hard per-IP cap, split traffic across multiple egress IPs or proxy nodes.</li></ul>
+<h2 id="seamless-online-upgrades--full-node-migration">Seamless Online Upgrades &amp; Full-Node Migration</h2>
+<p><strong>Zero Data Loss Guarantee</strong>: All ports, fee rules, security policies, and stats live in <code>data/proxy.db</code> and are preserved across upgrades.</p>
+<ul><li><strong>Web Console One-Click Hot Upgrade</strong>: Click the green <code>● Update</code> badge in the top bar for automatic download, SHA-256 verification, and graceful restart;</li><li><strong>Linux CLI Upgrade</strong>: Run <code>linkproxy</code> and select option <strong><code>[2]</code></strong> (switch download mirror first via option <strong><code>[12]</code></strong> if needed);</li><li><strong>Windows Upgrade</strong>: Download the latest <code>linkproxy-windows-amd64.zip</code>, extract over the existing <code>.exe</code>, and restart the service;</li><li><strong>Full-Node Migration</strong>: Export <code>LinkProxy_Backup.json</code> under <strong>Settings → Clone Backup</strong> and import on the new server, or stop the service and copy <code>data/proxy.db</code>.</li></ul>
       </article>
       <nav class="pager" aria-label="Page navigation">
-        <a href="08_coins_matrix.html">&larr; Coin Matrix &amp; Miner Config</a>
+        <a href="08_coins_matrix.html">&larr; 49-Coin Matrix &amp; Rig Configs</a>
         <span></span>
       </nav>
       <footer>LinkProxy Official Documentation · <a href="https://github.com/linkproxy-net/linkproxy" target="_blank" rel="noopener noreferrer">GitHub Releases</a></footer>

@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>05. Encrypted Tunnel Guide | LinkProxy Docs</title>
-  <meta name="description" content="Deploy LinkProxy encrypted tunnel clients on Windows and Linux for obfuscated TLS cross-border mining relay and bandwidth compression.">
-  <meta name="keywords" content="LinkProxy, Stratum Proxy, 矿机代理, 算力中转, ViaBTC 封禁 IP, ViaBTC 阻断 IP, BTC中转, LTC代理, ETC代理, Kaspa代理, PRL, QTC, minerproxy">
+  <title>05. Stealth WSS Encrypted Tunnel Guide | LinkProxy Docs</title>
+  <meta name="description" content="Stealth HTTPS/WSS anti-DPI tunnel with nginx 404 decoy, Zstd (90%+) vs Snappy engines, Linux one-liner, Win7-11 zero-config clients, remote hot-push, and -max-streams scaling.">
+  <meta name="keywords" content="LinkProxy, Stratum Proxy, 矿机代理, 算力中转, ViaBTC 封禁 IP, ViaBTC 阻断 IP, Stealth WSS, Zstd 加密隧道, BTC中转, LTC代理, ETC代理, Kaspa代理, ZEC, PRL, QTC, QUBIT, minerproxy">
   <meta name="author" content="linkproxy-net">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://linkproxy-net.github.io/linkproxy/en/05_encrypted_tunnel.html" />
@@ -14,17 +14,17 @@
   <link rel="alternate" hreflang="x-default" href="https://linkproxy-net.github.io/linkproxy/05_encrypted_tunnel.html" />
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LinkProxy Documentation">
-  <meta property="og:title" content="05. Encrypted Tunnel Guide | LinkProxy Docs">
-  <meta property="og:description" content="Deploy LinkProxy encrypted tunnel clients on Windows and Linux for obfuscated TLS cross-border mining relay and bandwidth compression.">
+  <meta property="og:title" content="05. Stealth WSS Encrypted Tunnel Guide | LinkProxy Docs">
+  <meta property="og:description" content="Stealth HTTPS/WSS anti-DPI tunnel with nginx 404 decoy, Zstd (90%+) vs Snappy engines, Linux one-liner, Win7-11 zero-config clients, remote hot-push, and -max-streams scaling.">
   <meta property="og:url" content="https://linkproxy-net.github.io/linkproxy/en/05_encrypted_tunnel.html">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "TechArticle",
-  "headline": "05. Encrypted Tunnel Guide | LinkProxy Docs",
-  "description": "Deploy LinkProxy encrypted tunnel clients on Windows and Linux for obfuscated TLS cross-border mining relay and bandwidth compression.",
+  "headline": "05. Stealth WSS Encrypted Tunnel Guide | LinkProxy Docs",
+  "description": "Stealth HTTPS/WSS anti-DPI tunnel with nginx 404 decoy, Zstd (90%+) vs Snappy engines, Linux one-liner, Win7-11 zero-config clients, remote hot-push, and -max-streams scaling.",
   "url": "https://linkproxy-net.github.io/linkproxy/en/05_encrypted_tunnel.html",
-  "dateModified": "2026-12-14",
+  "dateModified": "2027-01-02",
   "inLanguage": "en",
   "author": {
     "@type": "Organization",
@@ -171,6 +171,9 @@ article blockquote {
   border-radius: 0 6px 6px 0;
 }
 article blockquote p { margin: 0; }
+article blockquote p + p,
+article blockquote ul,
+article blockquote ol { margin: 8px 0 0; }
 article code {
   background: #f1f5f9;
   color: #0f172a;
@@ -266,53 +269,62 @@ footer {
       <a class="sidebar-link" href="./">Documentation Home</a>
       <div class="sidebar-group">01. Deployment &amp; Quick Start</div>
       <a class="sidebar-link" href="01_quickstart.html">Installation &amp; Quick Start</a>
-      <div class="sidebar-group">02. Networking &amp; Topology</div>
-      <a class="sidebar-link" href="02_architecture.html">Common Network Topologies</a>
-      <div class="sidebar-group">03. Ports &amp; Pool Config</div>
-      <a class="sidebar-link" href="03_ports_and_pools.html">Port Management &amp; Protocols</a>
-      <div class="sidebar-group">04. Fee Routing &amp; Multi-Wallet</div>
-      <a class="sidebar-link" href="04_fee_mining.html">Fee Mining &amp; PayList Distribution</a>
-      <div class="sidebar-group">05. Encrypted Tunnel</div>
-      <a class="sidebar-link active" href="05_encrypted_tunnel.html">Encrypted Tunnel Guide</a>
-      <div class="sidebar-group">06. Advanced Settings &amp; Vardiff</div>
-      <a class="sidebar-link" href="06_advanced_vardiff.html">Advanced Parameters &amp; Vardiff</a>
-      <div class="sidebar-group">07. Security &amp; Telemetry</div>
-      <a class="sidebar-link" href="07_security_defense.html">Security Defense &amp; Live Logs</a>
+      <div class="sidebar-group">02. Topologies, Cluster &amp; NetSwap</div>
+      <a class="sidebar-link" href="02_architecture.html">Topologies, Cluster &amp; L4 NetSwap</a>
+      <div class="sidebar-group">03. Ports, Protocols &amp; Migration</div>
+      <a class="sidebar-link" href="03_ports_and_pools.html">Ports, Protocols &amp; Migration</a>
+      <div class="sidebar-group">04. Fee Routing &amp; Pool Mode</div>
+      <a class="sidebar-link" href="04_fee_mining.html">Fee Routing, Multi-Wallet &amp; Pool Mode</a>
+      <div class="sidebar-group">05. Stealth Encrypted Tunnel</div>
+      <a class="sidebar-link active" href="05_encrypted_tunnel.html">Stealth WSS Encrypted Tunnel Guide</a>
+      <div class="sidebar-group">06. Advanced &amp; Directives</div>
+      <a class="sidebar-link" href="06_advanced_vardiff.html">Advanced Settings, Anti-Hijack &amp; Directives</a>
+      <div class="sidebar-group">07. Security, Alerts &amp; Telemetry</div>
+      <a class="sidebar-link" href="07_security_defense.html">Security, Alerts, Audit &amp; Monitoring</a>
       <div class="sidebar-group">08. Supported Coins &amp; Miners</div>
-      <a class="sidebar-link" href="08_coins_matrix.html">Coin Matrix &amp; Miner Config</a>
-      <div class="sidebar-group">09. Troubleshooting FAQ</div>
-      <a class="sidebar-link" href="09_faq_troubleshooting.html">Troubleshooting &amp; Ops FAQ</a>
+      <a class="sidebar-link" href="08_coins_matrix.html">49-Coin Matrix &amp; Rig Configs</a>
+      <div class="sidebar-group">09. Troubleshooting &amp; Recovery</div>
+      <a class="sidebar-link" href="09_faq_troubleshooting.html">Troubleshooting &amp; Emergency Recovery</a>
     </aside>
 
     <main class="content-wrap">
       <article>
-<h1 id="05-encrypted-tunnel-guide">05. Encrypted Tunnel Guide</h1>
-<p>When mining across international borders or restricted networks, direct connections to overseas pools often suffer from packet loss, latency spikes, and ISP throttling. LinkProxy features a built-in high-speed encrypted tunnel engine.</p>
+<h1 id="05-stealth-wss-encrypted-tunnel-guide">05. Stealth WSS Encrypted Tunnel Guide</h1>
+<p>When your mining farm operates across cross-border links with heavy packet loss / TCP retransmissions (causing stale shares on block switches) or ISP DPI traffic interference, deploy LinkProxy v2.5.0's built-in <strong>Stealth HTTPS/WebSocket (Stealth WSS) Encrypted Tunnel</strong>.</p>
 <hr />
-<h2 id="benefits-of-the-tunnel">Benefits of the Tunnel</h2>
-<ol><li><strong>Anti-Inspection &amp; Anti-DPI</strong>: Encrypts and obfuscates Stratum traffic into TLS/AES-GCM streams.</li><li><strong>Bandwidth Compression</strong>: Microsecond stream compression reduces total bandwidth consumption by 60%~75%.</li><li><strong>Connection Aggregation</strong>: Aggregates thousands of miner streams into persistent pipelines, preventing ISP connection limits.</li></ol>
+<h2 id="stealth-httpswss-architecture--dual-compression-engines">Stealth HTTPS/WSS Architecture &amp; Dual Compression Engines</h2>
+<h3 id="1-next-gen-anti-dpi-architecture-stealth-wss">1. Next-Gen Anti-DPI Architecture (Stealth WSS)</h3>
+<ul><li><strong>Zero Plaintext Magic Headers</strong>: Eliminates detectable plaintext <code>ZSDT</code> headers and custom ALPN strings by running over standard <strong><code>TLS 1.2+</code> (<code>ALPN: http/1.1</code>) + RFC 6455 binary WebSocket upgrade</strong>;</li><li><strong>Mutual Cryptographic Authentication</strong>: Clients embed the server's <strong><code>SPKI SHA-256</code> certificate pin</strong> and <code>AuthToken</code>, completing identity verification via RFC 5705 TLS Exporter HMAC proofs to defeat MITM interception and unauthorized leeching;</li><li><strong>nginx-Grade Active-Probe Decoy</strong>: Unauthenticated HTTP/HTTPS probes against the tunnel port receive responses identical to standard <code>nginx</code> <code>404 Not Found</code> / <code>400 Bad Request</code> pages;</li><li><strong>Optional Custom Domain &amp; Automated ACME TLS</strong>: Configure a custom tunnel domain (<code>TunnelDomain</code>), WebSocket path (<code>TunnelWSPath</code>, default <code>/ws</code>), and Let's Encrypt ACME auto-issuance under <strong>Settings → Security</strong> to present a publicly trusted HTTPS certificate chain.</li></ul>
+<h3 id="2-choosing-between-zstd-and-snappy-selectable-in-tunnel-client-ui">2. Choosing Between Zstd and Snappy (Selectable in Tunnel Client UI)</h3>
+<div class="table-wrap"><table><thead><tr><th>Compression Engine</th><th>Measured Ratio</th><th>Memory &amp; CPU Profile</th><th>Best Fit</th></tr></thead><tbody><tr><td><strong>⚡ Zstd (Default Recommended)</strong></td><td><strong>90% ~ 99%</strong> (Maximum bandwidth savings)</td><td>~<code>0.45 ~ 0.56 MiB</code> per active stream with low-latency <code>Flush()</code></td><td>Metered cross-border VPS links and bandwidth-constrained high-concurrency farms (size server RAM accordingly).</td></tr><tr><td><strong>🚀 Snappy</strong></td><td><strong>~65% ~ 75%</strong></td><td>Borrows buffers via <code>sync.Pool</code>; <strong>0 B resident memory for idle streams</strong>, minimal CPU</td><td>Low-RAM industrial PCs, 32-bit Win7 hosts, or ultra-high rig counts on compact nodes.</td></tr></tbody></table></div>
 <hr />
-<h2 id="quick-setup-1-minute">Quick Setup (1 Minute)</h2>
-<p>The Web dashboard provides zero-config single-binary downloads:</p>
-<h3 id="1-download-client">1. Download Client</h3>
-<ul><li>Log into the LinkProxy Web console.</li><li>Navigate to the <strong>Tunnel Clients</strong> tab.</li><li>Click <strong>Generate Linux Binary</strong> or <strong>Generate Windows Binary (.exe)</strong>.</li><li>Downloaded file: <code>linkproxy-tunnel</code> (Linux) or <code>linkproxy-tunnel.exe</code> (Windows).</li></ul>
-<h3 id="2-run-client">2. Run Client</h3>
-<h4 id="on-linux">On Linux:</h4>
-<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code class="language-bash">chmod +x linkproxy-tunnel
-nohup ./linkproxy-tunnel &gt; tunnel.log 2&gt;&amp;1 &amp;</code></pre></div>
-<blockquote><p><strong>Note</strong>: Generated client binaries have all existing port mappings embedded. They connect and tunnel automatically upon startup.</p></blockquote>
-<h4 id="on-windows">On Windows:</h4>
-<p>Double-click <code>linkproxy-tunnel.exe</code> or add it to startup tasks.</p>
+<h2 id="step-1-configure-port-mappings">Step 1: Configure Port Mappings</h2>
+<ol><li>Ensure the LinkProxy server has business ports created for your target coins with downstream protocol set to <strong><code>SSLMIX</code></strong> (or dedicated <strong><code>ZSTD-TLS</code></strong>);</li><li>Open <strong>Tunnel Client</strong> → <strong>Port Mappings</strong> in the left menu;</li><li>Add one or more mappings and save (e.g., local farm listen <code>:3333</code> → remote server <code>your-server.com:10510</code>; local <code>:3334</code> → remote <code>your-server.com:10690</code>);</li><li>Select your preferred compression engine (<code>⚡ Zstd</code> or <code>🚀 Snappy</code>).</li></ol>
+<blockquote><p><strong>Note</strong>: Each local listen port on the same farm relay host must be unique (an OS cannot bind two listeners to the same port).</p></blockquote>
 <hr />
-<h2 id="dashboard-monitoring-remote-restart">Dashboard Monitoring &amp; Remote Restart</h2>
-<p>The <strong>Tunnel Clients</strong> tab displays live node telemetry:</p>
-<ul><li>Node IP, uptime, connected miners, compression ratio, and health status.</li></ul>
-<h3 id="remote-hot-reload">Remote Hot-Reload</h3>
-<p>When port mappings change on the server, click <strong>Remote Restart</strong> on the dashboard. The server dispatches a hot-reload command through the bidirectional control channel to apply new configurations instantly.</p>
+<h2 id="step-2-deploy-via-linux-one-liner-or-zero-config-binaries">Step 2: Deploy via Linux One-Liner or Zero-Config Binaries</h2>
+<p>Choose the fastest deployment method for your local farm relay host:</p>
+<h3 id="option-a-linux-farm-host--one-liner-script-strongly-recommended">Option A: Linux Farm Host — One-Liner Script (Strongly Recommended)</h3>
+<ol><li>Switch to <strong>One-Click Script</strong> and copy the generated command (contains a <strong>15-minute single-use HMAC download token</strong> embedding your current port mappings, SPKI pin, and compression engine);</li><li>Paste and run on your local Linux industrial PC or soft-router: the script downloads the customized binary, verifies its <strong>SHA-256 checksum</strong>, cleanly replaces any previous process, and launches it in the background with <code>nohup ./linkproxy-tunnel &gt; tunnel.log 2&gt;&amp;1 &amp;</code>.</li></ol>
+<h3 id="option-b-zero-config-single-binary-downloads">Option B: Zero-Config Single-Binary Downloads</h3>
+<p>Switch to <strong>Client Download</strong> to download a ready-to-run binary with embedded mappings, SPKI fingerprint, and auth token:</p>
+<ul><li><strong>Linux 64-bit</strong>: Download single binary <strong><code>linkproxy-tunnel</code></strong>, upload to your local Linux host, and run:
+<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>chmod +x linkproxy-tunnel
+nohup ./linkproxy-tunnel &gt; tunnel.log 2&gt;&amp;1 &amp;</code></pre></div></li><li><strong>Windows (Win7 ~ Win11 / Server 2008 R2+)</strong>: Download <strong><code>linkproxy-tunnel-windows.zip</code></strong> and extract <strong><code>linkproxy-tunnel.exe</code></strong>:
+<ul><li>Built with <strong>Go 1.20.14 32-bit windowless GUI (<code>-H=windowsgui</code>) standard PE</strong> with <strong>no UPX packer</strong>, natively compatible with Windows 7 (32/64-bit) through Windows 11 and clean under Windows Defender;</li><li>Double-click to run silently in the background (no console window), or add it to Windows Startup;</li></ul></li><li>Finally, point your farm LAN miners to <strong><code>LOCAL_RELAY_LAN_IP:LOCAL_MAPPED_PORT</code></strong> (for example, <code>stratum+tcp://192.168.1.50:3333</code>).</li></ul>
+<hr />
+<h2 id="step-3-live-node-telemetry-hot-push-mappings--remote-restart">Step 3: Live Node Telemetry, Hot-Push Mappings &amp; Remote Restart</h2>
+<p>Open <strong>Tunnel Client → Online Nodes</strong> on the server to manage all remote farm relay nodes centrally:</p>
+<ul><li>View each node's egress IP, uptime, connected miner count, active compression engine badge (<code>⚡ Zstd</code> / <code>🚀 Snappy</code>), and live RX/TX traffic;</li><li><strong>Hot-Push Updated Port Mappings</strong>: After adding or modifying remote ports, select online nodes and push updated mappings over the encrypted bidirectional control channel (protected by replay-resistant clock verification) without SSHing into farm hosts;</li><li><strong>Remote Restart / Force Disconnect</strong>: Trigger graceful restarts or force-disconnect individual or batched tunnel clients remotely.</li></ul>
+<hr />
+<h2 id="client-cli-flags--ultra-large-farm-scaling--max-streams">Client CLI Flags &amp; Ultra-Large Farm Scaling (<code>-max-streams</code>)</h2>
+<p>Each port mapping maintains a persistent TLS/WSS + <code>yamux</code> multiplexed tunnel supporting up to <strong><code>4096</code> concurrent miner streams</strong> by default. <strong>If a single mapping serves more than 4,096 miners, you MUST pass <code>-max-streams</code> when launching <code>linkproxy-tunnel</code></strong> (the server automatically relaxes its side in alignment with port <code>MaxConnectionsPerIP</code>).</p>
+<p>Common CLI override flags (zero-config downloads require no arguments unless overriding settings or scaling past 4,096 miners):</p>
+<div class="table-wrap"><table><thead><tr><th>Flag</th><th>Description</th></tr></thead><tbody><tr><td><code>-local</code> / <code>-remote</code></td><td>Manually specify a single local listen address and remote server endpoint (e.g. <code>-local 0.0.0.0:3333 -remote 203.0.113.10:10510</code>)</td></tr><tr><td><code>-compress</code></td><td>Compression codec: <code>zstd</code> (default) or <code>snappy</code></td></tr><tr><td><code>-pin</code> / <code>-token</code></td><td>Server certificate <code>SPKI SHA-256</code> hex pin and tunnel auth token</td></tr><tr><td><code>-sni</code> / <code>-wspath</code></td><td>Custom TLS SNI / Host domain and WebSocket path (default <code>/ws</code>)</td></tr><tr><td><code>-verify-ca</code></td><td>Enable system root CA chain verification when using ACME public domain certificates (combinable with <code>-pin</code>; incompatible with <code>-legacy-zsdt</code>)</td></tr><tr><td><code>-max-streams</code></td><td>Max concurrent miner streams per mapping (<code>0</code> = default <code>4096</code>, max <code>1000000</code>; required for &gt;4,096 rigs per mapping, e.g. <code>-max-streams 10000</code>)</td></tr><tr><td><code>-reset-pin</code></td><td>Clears cached TOFU pins in <code>tunnel_pins.json</code> (run once after server cert rotation; never leave permanently in startup scripts)</td></tr><tr><td><code>-legacy-zsdt</code></td><td>Legacy protocol fallback solely for older <code>ZSTD-TLS</code> dedicated ports (not recommended for new deployments)</td></tr></tbody></table></div>
       </article>
       <nav class="pager" aria-label="Page navigation">
-        <a href="04_fee_mining.html">&larr; Fee Mining &amp; PayList Distribution</a>
-        <a href="06_advanced_vardiff.html">Advanced Parameters &amp; Vardiff &rarr;</a>
+        <a href="04_fee_mining.html">&larr; Fee Routing, Multi-Wallet &amp; Pool Mode</a>
+        <a href="06_advanced_vardiff.html">Advanced Settings, Anti-Hijack &amp; Directives &rarr;</a>
       </nav>
       <footer>LinkProxy Official Documentation · <a href="https://github.com/linkproxy-net/linkproxy" target="_blank" rel="noopener noreferrer">GitHub Releases</a></footer>
     </main>

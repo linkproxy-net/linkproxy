@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>01. 安装与快速上手 | LinkProxy 官方用户手册</title>
-  <meta name="description" content="LinkProxy Linux 一键安装脚本、Windows 部署方式、systemd 服务管理与 Web 控制台首次登录配置指南。">
-  <meta name="keywords" content="LinkProxy, Stratum Proxy, 矿机代理, 算力中转, ViaBTC 封禁 IP, ViaBTC 阻断 IP, BTC中转, LTC代理, ETC代理, Kaspa代理, PRL, QTC, minerproxy">
+  <title>01. 安装部署与快速上手 | LinkProxy 官方用户手册</title>
+  <meta name="description" content="LinkProxy v2.5.0 服务器与 Zstd/Snappy 内存规划、Linux 一键安装脚本、Windows 后台服务部署与控制台状态栏详解。">
+  <meta name="keywords" content="LinkProxy, Stratum Proxy, 矿机代理, 算力中转, ViaBTC 封禁 IP, ViaBTC 阻断 IP, Stealth WSS, Zstd 加密隧道, BTC中转, LTC代理, ETC代理, Kaspa代理, ZEC, PRL, QTC, QUBIT, minerproxy">
   <meta name="author" content="linkproxy-net">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://linkproxy-net.github.io/linkproxy/01_quickstart.html" />
@@ -14,17 +14,17 @@
   <link rel="alternate" hreflang="x-default" href="https://linkproxy-net.github.io/linkproxy/01_quickstart.html" />
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LinkProxy Documentation">
-  <meta property="og:title" content="01. 安装与快速上手 | LinkProxy 官方用户手册">
-  <meta property="og:description" content="LinkProxy Linux 一键安装脚本、Windows 部署方式、systemd 服务管理与 Web 控制台首次登录配置指南。">
+  <meta property="og:title" content="01. 安装部署与快速上手 | LinkProxy 官方用户手册">
+  <meta property="og:description" content="LinkProxy v2.5.0 服务器与 Zstd/Snappy 内存规划、Linux 一键安装脚本、Windows 后台服务部署与控制台状态栏详解。">
   <meta property="og:url" content="https://linkproxy-net.github.io/linkproxy/01_quickstart.html">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "TechArticle",
-  "headline": "01. 安装与快速上手 | LinkProxy 官方用户手册",
-  "description": "LinkProxy Linux 一键安装脚本、Windows 部署方式、systemd 服务管理与 Web 控制台首次登录配置指南。",
+  "headline": "01. 安装部署与快速上手 | LinkProxy 官方用户手册",
+  "description": "LinkProxy v2.5.0 服务器与 Zstd/Snappy 内存规划、Linux 一键安装脚本、Windows 后台服务部署与控制台状态栏详解。",
   "url": "https://linkproxy-net.github.io/linkproxy/01_quickstart.html",
-  "dateModified": "2026-12-14",
+  "dateModified": "2027-01-02",
   "inLanguage": "zh-CN",
   "author": {
     "@type": "Organization",
@@ -171,6 +171,9 @@ article blockquote {
   border-radius: 0 6px 6px 0;
 }
 article blockquote p { margin: 0; }
+article blockquote p + p,
+article blockquote ul,
+article blockquote ol { margin: 8px 0 0; }
 article code {
   background: #f1f5f9;
   color: #0f172a;
@@ -265,43 +268,48 @@ footer {
     <aside id="sidebar" class="sidebar" aria-label="Documentation Navigation">
       <a class="sidebar-link" href="./">用户手册首页</a>
       <div class="sidebar-group">01. 部署与快速上手</div>
-      <a class="sidebar-link active" href="01_quickstart.html">安装与快速上手</a>
-      <div class="sidebar-group">02. 组网与连接模式</div>
-      <a class="sidebar-link" href="02_architecture.html">常见组网方案</a>
+      <a class="sidebar-link active" href="01_quickstart.html">安装部署与快速上手</a>
+      <div class="sidebar-group">02. 组网、群控与纯转发</div>
+      <a class="sidebar-link" href="02_architecture.html">常见组网、多机群控与纯转发</a>
       <div class="sidebar-group">03. 端口与矿池配置</div>
-      <a class="sidebar-link" href="03_ports_and_pools.html">端口管理与协议选择</a>
-      <div class="sidebar-group">04. 抽水与多钱包分流</div>
-      <a class="sidebar-link" href="04_fee_mining.html">抽水设置与多钱包分流</a>
-      <div class="sidebar-group">05. 加密中转隧道</div>
-      <a class="sidebar-link" href="05_encrypted_tunnel.html">加密中转隧道使用教程</a>
-      <div class="sidebar-group">06. 高级设置与难度微调</div>
-      <a class="sidebar-link" href="06_advanced_vardiff.html">高级设置与难度微调</a>
-      <div class="sidebar-group">07. 安全防护与日志</div>
-      <a class="sidebar-link" href="07_security_defense.html">安全防护与运行日志</a>
+      <a class="sidebar-link" href="03_ports_and_pools.html">端口管理、上下游协议与配置迁移</a>
+      <div class="sidebar-group">04. 抽水与矿池模式</div>
+      <a class="sidebar-link" href="04_fee_mining.html">抽水设置、多钱包分流与矿池归集</a>
+      <div class="sidebar-group">05. 隐身加密中转隧道</div>
+      <a class="sidebar-link" href="05_encrypted_tunnel.html">隐身加密中转隧道使用教程</a>
+      <div class="sidebar-group">06. 高级设置与专家指令</div>
+      <a class="sidebar-link" href="06_advanced_vardiff.html">高级设置、防劫持准入与专家指令</a>
+      <div class="sidebar-group">07. 安全加固与监控告警</div>
+      <a class="sidebar-link" href="07_security_defense.html">安全加固、告警通知、备份审计与监控</a>
       <div class="sidebar-group">08. 支持币种与矿机配置</div>
-      <a class="sidebar-link" href="08_coins_matrix.html">币种矩阵与矿机配置</a>
+      <a class="sidebar-link" href="08_coins_matrix.html">支持币种与矿机配置示例</a>
       <div class="sidebar-group">09. 常见问题排错 FAQ</div>
-      <a class="sidebar-link" href="09_faq_troubleshooting.html">常见问题排错与运维 FAQ</a>
+      <a class="sidebar-link" href="09_faq_troubleshooting.html">常见问题排错与运维急救手册</a>
     </aside>
 
     <main class="content-wrap">
       <article>
 <h1 id="01-安装部署与快速上手">01. 安装部署与快速上手</h1>
-<p>本章介绍如何快速将 LinkProxy 部署到您的 Linux 或 Windows 服务器上，并登录 Web 管理后台。</p>
+<p>本章介绍如何根据矿机规模规划服务器配置、在 Linux 或 Windows 环境下快速部署 LinkProxy v2.5.0，并完成首次登录与控制台状态核查。</p>
 <hr />
-<h2 id="服务器配置推荐">服务器配置推荐</h2>
-<p>LinkProxy 采用 Go 语言原生高性能并发架构，系统资源占用极低。请参考以下推荐配置选购服务器：</p>
-<div class="table-wrap"><table><thead><tr><th>矿机连接规模</th><th>推荐 CPU</th><th>推荐内存</th><th>推荐网络带宽</th><th>推荐系统</th></tr></thead><tbody><tr><td><strong>1 ~ 500 台</strong></td><td>1 核 / 2 核</td><td>1 GB ~ 2 GB</td><td>10 Mbps</td><td>Debian 11/12, Ubuntu 20+</td></tr><tr><td><strong>500 ~ 3,000 台</strong></td><td>2 核 / 4 核</td><td>2 GB ~ 4 GB</td><td>20 Mbps ~ 30 Mbps</td><td>Debian 12, Rocky Linux 9</td></tr><tr><td><strong>3,000 ~ 15,000 台</strong></td><td>4 核 / 8 核</td><td>8 GB</td><td>50 Mbps ~ 100 Mbps</td><td>Debian 12 (开启 BBR)</td></tr><tr><td><strong>15,000 台以上</strong></td><td>8 核 / 16 核</td><td>16 GB ~ 32 GB</td><td>100 Mbps 以上</td><td>Debian 12 云服务器</td></tr></tbody></table></div>
+<h2 id="服务器配置与内存规划">服务器配置与内存规划</h2>
+<p>LinkProxy 采用 Go 语言原生高并发内核，常规明文/TLS 代理内存占用极低；如大规模使用 <strong>Zstd 加密隧道</strong>，请按活跃并发流预留充足内存：</p>
+<div class="table-wrap"><table><thead><tr><th>矿机连接规模</th><th>推荐 CPU</th><th>推荐内存（直连 / Snappy 隧道）</th><th>推荐内存（Zstd 加密隧道）</th><th>推荐带宽</th><th>推荐系统</th></tr></thead><tbody><tr><td><strong>1 ~ 500 台</strong></td><td>1 核 / 2 核</td><td>1 GB ~ 2 GB</td><td>2 GB</td><td>10 Mbps</td><td>Debian 12 / Ubuntu 22.04+</td></tr><tr><td><strong>500 ~ 3,000 台</strong></td><td>2 核 / 4 核</td><td>2 GB ~ 4 GB</td><td>4 GB ~ 6 GB</td><td>20 ~ 30 Mbps</td><td>Debian 12 / Rocky Linux 9</td></tr><tr><td><strong>3,000 ~ 10,000 台</strong></td><td>4 核 / 8 核</td><td>8 GB</td><td>12 GB ~ 16 GB</td><td>50 ~ 100 Mbps</td><td>Debian 12（开启 BBR）</td></tr><tr><td><strong>10,000 台以上</strong></td><td>8 核 / 16 核</td><td>16 GB</td><td>24 GB ~ 32 GB</td><td>100 Mbps+</td><td>Debian 12 云主机 / 物理机</td></tr></tbody></table></div>
+<blockquote><p><strong>内存规划说明</strong>：</p>
+<ul><li><strong>Zstd 引擎</strong>（压缩比 90%+）：每条活跃隧道流约占用 <code>0.45 ~ 0.56 MiB</code> 编解码窗口缓冲。</li><li><strong>Snappy 引擎</strong>（压缩比约 65%~75%）：按次从 <code>sync.Pool</code> 借还缓冲，<strong>空闲流 0 B 常驻内存</strong>，更适合低内存机器或 32 位老旧系统超大规模并发。</li><li>矿机超过 1,000 台的 Linux 服务器，强烈建议在终端菜单执行选项 <strong><code>[7]</code></strong>（设置 <code>NOFILE = 1048576</code>）并运行仓库附带的 <code>scripts/sysctl-tune.sh</code> 开启 BBR 与 TCP 并发调优。</li></ul></blockquote>
 <hr />
-<h2 id="linux-一键安装与服务管理">Linux 一键安装与服务管理</h2>
+<h2 id="linux-一键安装与终端管理">Linux 一键安装与终端管理</h2>
 <h3 id="1-一键全自动安装">1. 一键全自动安装</h3>
-<p>在 Linux 终端中复制并执行以下命令：</p>
-<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code class="language-bash">bash &lt;(curl -s -L https://github.com/linkproxy-net/linkproxy/releases/latest/download/install.sh)</code></pre></div>
-<p>脚本将全自动完成下载、权限设置与后台系统服务注册。安装完成后，终端会显示：</p>
-<ul><li><strong>Web 控制台访问地址</strong>（例如 <code>http://YOUR_SERVER_IP:8080</code>）</li><li><strong>默认管理员账号</strong>：<code>admin</code></li><li><strong>初始随机安全密码</strong></li></ul>
-<h3 id="2-终端管理快捷命令">2. 终端管理快捷命令</h3>
-<p>安装完成后，在终端随时输入以下命令即可呼出管理菜单：</p>
-<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code class="language-bash">linkproxy</code></pre></div>
+<p><strong>国内服务器加速安装（自动探测最优镜像线路）：</strong></p>
+<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>curl -fsSL https://ghfast.top/https://github.com/linkproxy-net/linkproxy/releases/latest/download/install.sh | sudo bash</code></pre></div>
+<p><strong>海外服务器 / GitHub 官方直连：</strong></p>
+<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>curl -fsSL https://github.com/linkproxy-net/linkproxy/releases/latest/download/install.sh | sudo bash</code></pre></div>
+<p><strong>英文界面安装（International English）：</strong></p>
+<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>curl -fsSL https://github.com/linkproxy-net/linkproxy/releases/latest/download/install.sh | sudo LP_LANG=en bash</code></pre></div>
+<p>脚本会自动完成下载、SHA-256 完整性校验、文件句柄初始化与 <code>systemd</code> 开机自启服务注册。首次启动时，系统会<strong>自动生成随机非默认 Web 端口、随机管理员账号与 12 位高强度随机密码</strong>并在终端打印一次，请立即记录保存。</p>
+<h3 id="2-终端交互式管理菜单">2. 终端交互式管理菜单</h3>
+<p>安装完成后，在任意终端输入 <code>linkproxy</code> 即可呼出管理菜单：</p>
+<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>linkproxy</code></pre></div>
 <div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>==============================================
         LinkProxy 控制台管理脚本
 ==============================================
@@ -311,24 +319,26 @@ footer {
  4. 启动代理服务
  5. 停止代理服务
  6. 查看当前文件句柄限制
- 7. 调整并发文件句柄限制 (推荐 655350)
+ 7. 调整并发文件句柄限制 (1048576)
  8. 设置开机自启
- 9. 重置管理员密码 / 端口
+ 9. 查看或重置管理员密码 / 面板端口 / 关闭 IP 白名单
  10. 查看服务运行状态与监听端口
- 11. 清理过期运行日志缓存
+ 11. 清理代理运行日志
+ 12. 切换下载线路 (自动测速 / 国内加速 / 官方直连 / 自定义加速源)
  0. 退出管理脚本
 ==============================================</code></pre></div>
-<blockquote><p><strong>高并发提示</strong>：矿机数量超过 1,000 台时，建议在菜单中选择 <strong><code>7</code></strong>（调整并发文件句柄限制），一键优化系统最大连接数。</p></blockquote>
 <hr />
-<h2 id="windows-安装与运行">Windows 安装与运行</h2>
-<ol><li>下载官方提供的 <code>linkproxy-windows-amd64.zip</code> 安装包；</li><li>解压到指定目录（例如 <code>D:\LinkProxy</code>）；</li><li>双击运行 <code>linkproxy-windows-amd64.exe</code>；</li><li>命令行窗口启动后，会打印当前 Web 控制台地址，请在浏览器中打开对应网址即可使用。</li></ol>
+<h2 id="windows-64-位部署与后台服务">Windows 64 位部署与后台服务</h2>
+<ol><li>前往 <a href="https://github.com/linkproxy-net/linkproxy/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> 下载 <code>linkproxy-windows-amd64.zip</code>；</li><li>解压到不含中文/空格的路径（例如 <code>D:\LinkProxy</code>）；</li><li><strong>测试 / 前台运行</strong>：双击 <code>windows\start.bat</code>，在控制台窗口中查看首次生成的随机访问地址与管理员账密；</li><li><strong>生产环境后台自启（推荐）</strong>：右键以<strong>管理员身份运行</strong> <code>windows\install-service.bat</code>，一键注册为 Windows 后台开机自启服务；如需卸载清理后台任务，右键管理员运行 <code>windows\uninstall-service.bat</code>。</li></ol>
+<blockquote><p><strong>提示</strong>：如部署在云服务器，请务必在云厂商控制台的<strong>安全组入方向规则</strong>中放行 Web 控制台端口及您后续创建的业务挖矿端口（TCP）。</p></blockquote>
 <hr />
-<h2 id="初次登录控制台">初次登录控制台</h2>
-<ol><li>在浏览器地址栏输入控制台地址（例如 <code>http://123.45.67.89:8080</code>）；</li><li>输入初始用户名与密码进行登录；</li><li><strong>重要提示</strong>：初次登录后，请立即点击顶部导航栏的 <strong>「设置」</strong>，修改默认密码以保障资产安全。</li></ol>
+<h2 id="初次登录与状态栏总览">初次登录与状态栏总览</h2>
+<ol><li>在电脑或手机浏览器中输入控制台地址（例如 <code>http://您的服务器IP:面板端口/ui/</code>），使用首次启动打印的随机账号和密码登录；</li><li>控制台采用<strong>桌面端 + 手机竖屏自适应布局</strong>，在手机浏览器中同样可流畅查看端口卡片、左右滑动矿机表格（首列固定）与快捷操作菜单；</li><li>登录后可重点关注顶部实时状态条（每 30 秒自动刷新）：
+<ul><li><strong>矿机</strong>：当前全局在线矿机总数与备用连接统计；</li><li><strong>系统</strong>：高精度 3 秒滑动窗口 <strong>CPU 占用率（保留 1 位小数，避免低负载误显 0%）</strong> 与物理/进程内存明细；</li><li><strong>带宽</strong>：实时上下行速率（最低单位 <code>KB/s</code>）与累计流量（<code>&lt;1MB</code> 显 <code>KB</code>，满 <code>1MB</code> 显 <code>MB</code>，满 <code>1GB</code> 显 <code>GB</code>）；点击可展开矿池回执延迟（<code>P50 / P95 / P99</code>）、上下游连接拆解及<strong>防封冷却目标计数</strong>；</li><li><strong>版本 &amp; 语言</strong>：检测到新版本时右上角会弹出绿色 <code>● 有新版</code> 提示，点击即可触发在线 SHA-256 校验热升级；点击 <strong><code>EN / 中文</code></strong> 可即时切换界面语言。</li></ul></li><li><strong>初次登录必做建议</strong>：立即进入顶部 <strong>「设置 → 账号设置 / 安全防护」</strong> 修改常用账号密码，并按需配置 Web IP 白名单、自定义安全路径或二级操作密码（详见 <a href="07_security_defense.html">07. 安全加固与监控告警</a>）。</li></ol>
       </article>
       <nav class="pager" aria-label="Page navigation">
         <a href="./">&larr; 用户手册首页</a>
-        <a href="02_architecture.html">常见组网方案 &rarr;</a>
+        <a href="02_architecture.html">常见组网、多机群控与纯转发 &rarr;</a>
       </nav>
       <footer>LinkProxy 官方用户手册 · <a href="https://github.com/linkproxy-net/linkproxy" target="_blank" rel="noopener noreferrer">GitHub Releases</a></footer>
     </main>

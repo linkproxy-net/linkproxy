@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>02. Networking &amp; Topology | LinkProxy Docs</title>
-  <meta name="description" content="LinkProxy deployment topologies including LAN direct proxy, cross-border encrypted tunnel relay, and 1:1 Stratum session isolation.">
-  <meta name="keywords" content="LinkProxy, Stratum Proxy, 矿机代理, 算力中转, ViaBTC 封禁 IP, ViaBTC 阻断 IP, BTC中转, LTC代理, ETC代理, Kaspa代理, PRL, QTC, minerproxy">
+  <title>02. Topologies, Cluster Control &amp; L4 NetSwap | LinkProxy Docs</title>
+  <meta name="description" content="Four LinkProxy v2.5.0 production architectures: Direct Gateway, Stealth HTTPS/WSS Tunnel, L4 NetSwap with sniffer, Multi-Node Cluster Control, and Customer Read-Only Observer Links.">
+  <meta name="keywords" content="LinkProxy, Stratum Proxy, 矿机代理, 算力中转, ViaBTC 封禁 IP, ViaBTC 阻断 IP, Stealth WSS, Zstd 加密隧道, BTC中转, LTC代理, ETC代理, Kaspa代理, ZEC, PRL, QTC, QUBIT, minerproxy">
   <meta name="author" content="linkproxy-net">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://linkproxy-net.github.io/linkproxy/en/02_architecture.html" />
@@ -14,17 +14,17 @@
   <link rel="alternate" hreflang="x-default" href="https://linkproxy-net.github.io/linkproxy/02_architecture.html" />
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LinkProxy Documentation">
-  <meta property="og:title" content="02. Networking &amp; Topology | LinkProxy Docs">
-  <meta property="og:description" content="LinkProxy deployment topologies including LAN direct proxy, cross-border encrypted tunnel relay, and 1:1 Stratum session isolation.">
+  <meta property="og:title" content="02. Topologies, Cluster Control &amp; L4 NetSwap | LinkProxy Docs">
+  <meta property="og:description" content="Four LinkProxy v2.5.0 production architectures: Direct Gateway, Stealth HTTPS/WSS Tunnel, L4 NetSwap with sniffer, Multi-Node Cluster Control, and Customer Read-Only Observer Links.">
   <meta property="og:url" content="https://linkproxy-net.github.io/linkproxy/en/02_architecture.html">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "TechArticle",
-  "headline": "02. Networking & Topology | LinkProxy Docs",
-  "description": "LinkProxy deployment topologies including LAN direct proxy, cross-border encrypted tunnel relay, and 1:1 Stratum session isolation.",
+  "headline": "02. Topologies, Cluster Control & L4 NetSwap | LinkProxy Docs",
+  "description": "Four LinkProxy v2.5.0 production architectures: Direct Gateway, Stealth HTTPS/WSS Tunnel, L4 NetSwap with sniffer, Multi-Node Cluster Control, and Customer Read-Only Observer Links.",
   "url": "https://linkproxy-net.github.io/linkproxy/en/02_architecture.html",
-  "dateModified": "2026-12-14",
+  "dateModified": "2027-01-02",
   "inLanguage": "en",
   "author": {
     "@type": "Organization",
@@ -171,6 +171,9 @@ article blockquote {
   border-radius: 0 6px 6px 0;
 }
 article blockquote p { margin: 0; }
+article blockquote p + p,
+article blockquote ul,
+article blockquote ol { margin: 8px 0 0; }
 article code {
   background: #f1f5f9;
   color: #0f172a;
@@ -266,64 +269,79 @@ footer {
       <a class="sidebar-link" href="./">Documentation Home</a>
       <div class="sidebar-group">01. Deployment &amp; Quick Start</div>
       <a class="sidebar-link" href="01_quickstart.html">Installation &amp; Quick Start</a>
-      <div class="sidebar-group">02. Networking &amp; Topology</div>
-      <a class="sidebar-link active" href="02_architecture.html">Common Network Topologies</a>
-      <div class="sidebar-group">03. Ports &amp; Pool Config</div>
-      <a class="sidebar-link" href="03_ports_and_pools.html">Port Management &amp; Protocols</a>
-      <div class="sidebar-group">04. Fee Routing &amp; Multi-Wallet</div>
-      <a class="sidebar-link" href="04_fee_mining.html">Fee Mining &amp; PayList Distribution</a>
-      <div class="sidebar-group">05. Encrypted Tunnel</div>
-      <a class="sidebar-link" href="05_encrypted_tunnel.html">Encrypted Tunnel Guide</a>
-      <div class="sidebar-group">06. Advanced Settings &amp; Vardiff</div>
-      <a class="sidebar-link" href="06_advanced_vardiff.html">Advanced Parameters &amp; Vardiff</a>
-      <div class="sidebar-group">07. Security &amp; Telemetry</div>
-      <a class="sidebar-link" href="07_security_defense.html">Security Defense &amp; Live Logs</a>
+      <div class="sidebar-group">02. Topologies, Cluster &amp; NetSwap</div>
+      <a class="sidebar-link active" href="02_architecture.html">Topologies, Cluster &amp; L4 NetSwap</a>
+      <div class="sidebar-group">03. Ports, Protocols &amp; Migration</div>
+      <a class="sidebar-link" href="03_ports_and_pools.html">Ports, Protocols &amp; Migration</a>
+      <div class="sidebar-group">04. Fee Routing &amp; Pool Mode</div>
+      <a class="sidebar-link" href="04_fee_mining.html">Fee Routing, Multi-Wallet &amp; Pool Mode</a>
+      <div class="sidebar-group">05. Stealth Encrypted Tunnel</div>
+      <a class="sidebar-link" href="05_encrypted_tunnel.html">Stealth WSS Encrypted Tunnel Guide</a>
+      <div class="sidebar-group">06. Advanced &amp; Directives</div>
+      <a class="sidebar-link" href="06_advanced_vardiff.html">Advanced Settings, Anti-Hijack &amp; Directives</a>
+      <div class="sidebar-group">07. Security, Alerts &amp; Telemetry</div>
+      <a class="sidebar-link" href="07_security_defense.html">Security, Alerts, Audit &amp; Monitoring</a>
       <div class="sidebar-group">08. Supported Coins &amp; Miners</div>
-      <a class="sidebar-link" href="08_coins_matrix.html">Coin Matrix &amp; Miner Config</a>
-      <div class="sidebar-group">09. Troubleshooting FAQ</div>
-      <a class="sidebar-link" href="09_faq_troubleshooting.html">Troubleshooting &amp; Ops FAQ</a>
+      <a class="sidebar-link" href="08_coins_matrix.html">49-Coin Matrix &amp; Rig Configs</a>
+      <div class="sidebar-group">09. Troubleshooting &amp; Recovery</div>
+      <a class="sidebar-link" href="09_faq_troubleshooting.html">Troubleshooting &amp; Emergency Recovery</a>
     </aside>
 
     <main class="content-wrap">
       <article>
-<h1 id="02-common-network-topologies">02. Common Network Topologies</h1>
-<p>LinkProxy provides two deployment topologies to handle various infrastructure environments.</p>
+<h1 id="02-topologies-cluster-control--l4-netswap">02. Topologies, Cluster Control &amp; L4 NetSwap</h1>
+<p>LinkProxy v2.5.0 offers four standardized production topologies tailored for different farm sizes, cross-border routes, and hosting models. You can deploy them standalone or combine them freely.</p>
 <hr />
-<h2 id="topology-1-local-mining-farm-direct-gateway">Topology 1: Local Mining Farm Direct Gateway</h2>
-<h3 id="1-applicable-scenarios">1. Applicable Scenarios</h3>
-<ul><li>Farm network has low latency and stable connectivity to mining pools.</li><li>Centralized hashrate routing, fee management, or masking miner local IP addresses.</li></ul>
-<h3 id="2-architecture">2. Architecture</h3>
-<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>[Miner A] ──┐
-[Miner B] ──┼──► [LinkProxy Local Gateway] ──► [Target Mining Pool]
-[Miner C] ──┘</code></pre></div>
-<h3 id="3-setup-steps">3. Setup Steps</h3>
-<ol><li>Deploy LinkProxy on a local server or industrial PC within the farm LAN.</li><li>In the Web console, create a business port (e.g. BTC port <code>8888</code>).</li><li>Set the pool address in your miner dashboard to <code>stratum+tcp://192.168.1.100:8888</code>.</li></ol>
+<h2 id="mode-1-lan--cloud-direct-gateway">Mode 1: LAN / Cloud Direct Gateway</h2>
+<h3 id="1-best-fit">1. Best Fit</h3>
+<ul><li>Direct latency from the mining farm or cloud VPS to the upstream pool is clean and below 80ms;</li><li>You need single-node multi-coin routing, multi-wallet fee splitting, unified pool sub-account aggregation, or malware wallet protection.</li></ul>
+<h3 id="2-topology-diagram">2. Topology Diagram</h3>
+<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>[Miner A (ASIC / GPU)] ──┐
+[Miner B (ASIC / GPU)] ──┼──► [LinkProxy Server (SSLMIX)] ── (Strict 1:1 Sessions) ──► [Upstream Pool]
+[Miner C (ASIC / GPU)] ──┘</code></pre></div>
+<h3 id="3-deployment-steps">3. Deployment Steps</h3>
+<ol><li>Install LinkProxy on a local farm industrial PC or a nearby cloud VPS;</li><li>Open <strong>Port Overview</strong> → <strong>+ Add Port</strong> to create your coin port (recommended downstream: <code>SSLMIX</code>, upstream: <code>AUTO</code>);</li><li>Point your miners' pool URL to <code>stratum+tcp://PROXY_IP:LISTEN_PORT</code> (or <code>stratum+ssl://</code>).</li></ol>
 <hr />
-<h2 id="topology-2-encrypted-cross-border-tunnel">Topology 2: Encrypted Cross-Border Tunnel</h2>
-<h3 id="1-applicable-scenarios">1. Applicable Scenarios</h3>
-<ul><li>High packet loss, latency spikes, or DPI throttling between the farm and overseas pools.</li><li>Obfuscating mining traffic from ISP inspection.</li></ul>
-<h3 id="2-architecture">2. Architecture</h3>
-<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>[Farm LAN Miners]
-       │ (Standard LAN TCP)
-       ▼
-[Local PC (Running LinkProxy Tunnel Client)]
-       │
-       │ (TLS/AES-GCM encrypted, anti-DPI, 70% compression)
-       ▼
-[Offshore Cloud VPS (Running LinkProxy Server)]
-       │ (High-speed connection to pool datacenter)
-       ▼
-[Global Mining Pools]</code></pre></div>
-<h3 id="3-setup-steps">3. Setup Steps</h3>
-<ol><li>Deploy LinkProxy on an offshore cloud server.</li><li>Download the pre-configured single-binary tunnel client from the <strong>Tunnel Clients</strong> tab.</li><li>Run the client on a local farm machine. Miners connect to the local client IP and enjoy encrypted low-latency transport.</li></ol>
+<h2 id="mode-2-cross-border-stealth-httpswss-encrypted-tunnel">Mode 2: Cross-Border Stealth HTTPS/WSS Encrypted Tunnel</h2>
+<h3 id="1-best-fit">1. Best Fit</h3>
+<ul><li>Direct connections from the farm to offshore pools suffer from packet loss, TCP retransmission queues (causing stale shares on block transitions), or ISP DPI interference;</li><li>You want high-ratio traffic compression (90%+ cross-border bandwidth savings) disguised as standard HTTPS traffic.</li></ul>
+<h3 id="2-topology-diagram">2. Topology Diagram</h3>
+<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>[Farm Local LAN Miner Fleet]
+        │  (Local LAN Plaintext Stratum TCP)
+        ▼
+[Farm Local Host / Soft-Router / Windows PC]
+  Zero-config single binary: linkproxy-tunnel (.exe)
+        │
+        ║  Stealth WSS (Standard TLS 1.2+ / ALPN http/1.1 + SPKI Pinning)
+        ║  Yamux Multiplexing + Zstd (90%+) / Snappy Stream Compression
+        ▼
+[Offshore VPS / Pool-Adjacent Cloud Host (LinkProxy Server)]
+        │  (Low-Latency Direct Pool Connection)
+        ▼
+[Offshore Upstream Pool]</code></pre></div>
+<h3 id="3-key-advantages">3. Key Advantages</h3>
+<ul><li><strong>Active-Probe Resistant</strong>: Non-tunnel HTTP/HTTPS probes hitting the server port receive responses identical to standard <code>nginx</code> <code>404 Not Found</code> / <code>400 Bad Request</code> decoys;</li><li><strong>Universal OS &amp; Clean AV Compatibility</strong>: The Windows client <code>linkproxy-tunnel.exe</code> is built with Go 1.20.14 32-bit standard PE (windowless GUI, no UPX packer), supporting <strong>Windows 7 through Windows 11</strong> cleanly without antivirus false positives. See <a href="05_encrypted_tunnel.html">05. Stealth WSS Encrypted Tunnel Guide</a> for step-by-step setup.</li></ul>
 <hr />
-<h2 id="session-lifecycle-protection">Session Lifecycle Protection</h2>
-<p>To guarantee 24/7 hashrate stability, LinkProxy implements:</p>
-<ul><li><strong>Strict 1:1 Stratum Mapping</strong>: Each physical miner negotiates its own Extranonce with the pool, preventing difficulty spikes and VarDiff collisions.</li><li><strong>Hardware-Aligned Fee Pacing</strong>: 10ms pacing synchronization during fee transitions prevents S19/S21 ASIC hashboard resets.</li><li><strong>Graceful Disconnect Recovery</strong>: 3-minute grace caching seamlessly migrates cumulative shares and hashrate metrics across network reconnects.</li></ul>
+<h2 id="mode-3-l4-netswap-forwarding--multi-hop-edge-pass-through">Mode 3: L4 NetSwap Forwarding &amp; Multi-Hop Edge Pass-Through</h2>
+<p>When you need transparent Layer-4 forwarding <strong>without parsing Stratum frames</strong>, LinkProxy provides two high-speed options:</p>
+<ol><li><strong>NetSwap Module (L4 Port Forwarding)</strong>:
+<ul><li>Open <strong>NetSwap</strong> from the top bar and map <code>Local Listen Port → Target Host:Port</code> for zero-parsing TCP/TLS forwarding with optional connection rate limits;</li><li>Includes a <strong>real-time protocol sniffer</strong> that lets you capture, inspect, clear, or download raw packet logs during diagnostics.</li></ul></li><li><strong>Port-Level Cascade Byte Pass-Through (<code>isFrontProxy</code>)</strong>:
+<ul><li>Ideal for multi-hop edge relay nodes (edge relay → backend primary LinkProxy): enable <code>Cascade Front-End Pure Byte Pass-Through</code> under <strong>Advanced Settings → Low-Level Debug</strong> (and optionally <code>Legacy FX 8-Byte XOR Edge Compatibility</code> when interoperating with legacy FX front nodes). The edge node forwards raw bytes at wire speed while the backend primary handles routing, telemetry, and fees.</li></ul></li></ol>
+<hr />
+<h2 id="mode-4-multi-node-cluster-control--customer-observer-dashboards">Mode 4: Multi-Node Cluster Control &amp; Customer Observer Dashboards</h2>
+<h3 id="1-multi-node-cluster-control-cluster-control-module">1. Multi-Node Cluster Control (<code>Cluster Control</code> Module)</h3>
+<p>When operating LinkProxy nodes across multiple regions (e.g., Hong Kong, Singapore, North America):</p>
+<ul><li>Generate a <strong>static Cluster <code>X-API-Key</code></strong> under <strong>Settings → Account</strong> on each child node (strictly scoped by the server to only <code>/api/system/status</code>, <code>/api/stats</code>, and <code>/api/config/batch</code>; logs, backups, key rotation, and admin endpoints are explicitly denied);</li><li>Open <strong>Cluster Control</strong> on your primary dashboard and add child node URLs and keys to monitor fleet-wide hashrate, miner totals, and system load from a single pane, with <strong>batch port config deployment</strong>.</li></ul>
+<h3 id="2-customer-read-only-observer-links-observer-links">2. Customer Read-Only Observer Links (<code>Observer Links</code>)</h3>
+<p>For hosting clients and partners who need real-time visibility without admin access:</p>
+<ul><li>Create <strong>Read-Only Observer Links</strong> under <strong>Settings → Security</strong>, scoped strictly to <strong>specific ports</strong> or <strong>specific client wallets</strong>, with optional expiration dates, instant enable/disable toggles, and an optional dedicated <strong>Observer Port (<code>observer_port</code>)</strong>;</li><li>Clients can open the link directly on mobile browsers (full portrait responsive UI) to view live hashrate charts, worker status, and shares with zero exposure of fee settings or admin controls.</li></ul>
+<hr />
+<h2 id="miner-session-lifecycle-guarantees">Miner Session Lifecycle Guarantees</h2>
+<ul><li><strong>Strict 1:1 Physical Sessions</strong>: Every online miner maintains its own independent upstream Stratum connection so pools assign accurate per-rig VarDiff targets without task-space collisions.</li><li><strong>3-Minute Graceful Offline Cache (<code>CleanOfflineWorker</code>)</strong>: During transient pool disconnects, failovers, or WAN flaps, miners reconnecting within 3 minutes seamlessly resume their accumulated shares, reject counters, and hashrate history without creating duplicate zombie records.</li><li><strong>45-Second Silent Stall Self-Healing &amp; 0-Share Backup Pool Hibernation</strong>: Automatically detects half-open stalled upstream sockets and recovers them; automatically hibernates zero-share Pool 2 / Pool 3 standby sockets so idle backup connections never waste upstream per-IP connection quotas.</li></ul>
       </article>
       <nav class="pager" aria-label="Page navigation">
         <a href="01_quickstart.html">&larr; Installation &amp; Quick Start</a>
-        <a href="03_ports_and_pools.html">Port Management &amp; Protocols &rarr;</a>
+        <a href="03_ports_and_pools.html">Ports, Protocols &amp; Migration &rarr;</a>
       </nav>
       <footer>LinkProxy Official Documentation · <a href="https://github.com/linkproxy-net/linkproxy" target="_blank" rel="noopener noreferrer">GitHub Releases</a></footer>
     </main>

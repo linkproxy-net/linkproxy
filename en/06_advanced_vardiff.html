@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>06. Advanced Settings &amp; Vardiff | LinkProxy Docs</title>
-  <meta name="description" content="Tuning local variable difficulty (Vardiff), share acceptance, and advanced Stratum parameters in LinkProxy.">
-  <meta name="keywords" content="LinkProxy, Stratum Proxy, 矿机代理, 算力中转, ViaBTC 封禁 IP, ViaBTC 阻断 IP, BTC中转, LTC代理, ETC代理, Kaspa代理, PRL, QTC, minerproxy">
+  <title>06. Advanced Settings, Anti-Hijack &amp; Directives | LinkProxy Docs</title>
+  <meta name="description" content="8 built-in default kernel protections, malware wallet blacklist rescue redirection, SpecialPoolRules auto-routing, difficulty tuning, and complete AdvanceParams directive reference.">
+  <meta name="keywords" content="LinkProxy, Stratum Proxy, 矿机代理, 算力中转, ViaBTC 封禁 IP, ViaBTC 阻断 IP, Stealth WSS, Zstd 加密隧道, BTC中转, LTC代理, ETC代理, Kaspa代理, ZEC, PRL, QTC, QUBIT, minerproxy">
   <meta name="author" content="linkproxy-net">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://linkproxy-net.github.io/linkproxy/en/06_advanced_vardiff.html" />
@@ -14,17 +14,17 @@
   <link rel="alternate" hreflang="x-default" href="https://linkproxy-net.github.io/linkproxy/06_advanced_vardiff.html" />
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LinkProxy Documentation">
-  <meta property="og:title" content="06. Advanced Settings &amp; Vardiff | LinkProxy Docs">
-  <meta property="og:description" content="Tuning local variable difficulty (Vardiff), share acceptance, and advanced Stratum parameters in LinkProxy.">
+  <meta property="og:title" content="06. Advanced Settings, Anti-Hijack &amp; Directives | LinkProxy Docs">
+  <meta property="og:description" content="8 built-in default kernel protections, malware wallet blacklist rescue redirection, SpecialPoolRules auto-routing, difficulty tuning, and complete AdvanceParams directive reference.">
   <meta property="og:url" content="https://linkproxy-net.github.io/linkproxy/en/06_advanced_vardiff.html">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "TechArticle",
-  "headline": "06. Advanced Settings & Vardiff | LinkProxy Docs",
-  "description": "Tuning local variable difficulty (Vardiff), share acceptance, and advanced Stratum parameters in LinkProxy.",
+  "headline": "06. Advanced Settings, Anti-Hijack & Directives | LinkProxy Docs",
+  "description": "8 built-in default kernel protections, malware wallet blacklist rescue redirection, SpecialPoolRules auto-routing, difficulty tuning, and complete AdvanceParams directive reference.",
   "url": "https://linkproxy-net.github.io/linkproxy/en/06_advanced_vardiff.html",
-  "dateModified": "2026-12-14",
+  "dateModified": "2027-01-02",
   "inLanguage": "en",
   "author": {
     "@type": "Organization",
@@ -171,6 +171,9 @@ article blockquote {
   border-radius: 0 6px 6px 0;
 }
 article blockquote p { margin: 0; }
+article blockquote p + p,
+article blockquote ul,
+article blockquote ol { margin: 8px 0 0; }
 article code {
   background: #f1f5f9;
   color: #0f172a;
@@ -266,43 +269,55 @@ footer {
       <a class="sidebar-link" href="./">Documentation Home</a>
       <div class="sidebar-group">01. Deployment &amp; Quick Start</div>
       <a class="sidebar-link" href="01_quickstart.html">Installation &amp; Quick Start</a>
-      <div class="sidebar-group">02. Networking &amp; Topology</div>
-      <a class="sidebar-link" href="02_architecture.html">Common Network Topologies</a>
-      <div class="sidebar-group">03. Ports &amp; Pool Config</div>
-      <a class="sidebar-link" href="03_ports_and_pools.html">Port Management &amp; Protocols</a>
-      <div class="sidebar-group">04. Fee Routing &amp; Multi-Wallet</div>
-      <a class="sidebar-link" href="04_fee_mining.html">Fee Mining &amp; PayList Distribution</a>
-      <div class="sidebar-group">05. Encrypted Tunnel</div>
-      <a class="sidebar-link" href="05_encrypted_tunnel.html">Encrypted Tunnel Guide</a>
-      <div class="sidebar-group">06. Advanced Settings &amp; Vardiff</div>
-      <a class="sidebar-link active" href="06_advanced_vardiff.html">Advanced Parameters &amp; Vardiff</a>
-      <div class="sidebar-group">07. Security &amp; Telemetry</div>
-      <a class="sidebar-link" href="07_security_defense.html">Security Defense &amp; Live Logs</a>
+      <div class="sidebar-group">02. Topologies, Cluster &amp; NetSwap</div>
+      <a class="sidebar-link" href="02_architecture.html">Topologies, Cluster &amp; L4 NetSwap</a>
+      <div class="sidebar-group">03. Ports, Protocols &amp; Migration</div>
+      <a class="sidebar-link" href="03_ports_and_pools.html">Ports, Protocols &amp; Migration</a>
+      <div class="sidebar-group">04. Fee Routing &amp; Pool Mode</div>
+      <a class="sidebar-link" href="04_fee_mining.html">Fee Routing, Multi-Wallet &amp; Pool Mode</a>
+      <div class="sidebar-group">05. Stealth Encrypted Tunnel</div>
+      <a class="sidebar-link" href="05_encrypted_tunnel.html">Stealth WSS Encrypted Tunnel Guide</a>
+      <div class="sidebar-group">06. Advanced &amp; Directives</div>
+      <a class="sidebar-link active" href="06_advanced_vardiff.html">Advanced Settings, Anti-Hijack &amp; Directives</a>
+      <div class="sidebar-group">07. Security, Alerts &amp; Telemetry</div>
+      <a class="sidebar-link" href="07_security_defense.html">Security, Alerts, Audit &amp; Monitoring</a>
       <div class="sidebar-group">08. Supported Coins &amp; Miners</div>
-      <a class="sidebar-link" href="08_coins_matrix.html">Coin Matrix &amp; Miner Config</a>
-      <div class="sidebar-group">09. Troubleshooting FAQ</div>
-      <a class="sidebar-link" href="09_faq_troubleshooting.html">Troubleshooting &amp; Ops FAQ</a>
+      <a class="sidebar-link" href="08_coins_matrix.html">49-Coin Matrix &amp; Rig Configs</a>
+      <div class="sidebar-group">09. Troubleshooting &amp; Recovery</div>
+      <a class="sidebar-link" href="09_faq_troubleshooting.html">Troubleshooting &amp; Emergency Recovery</a>
     </aside>
 
     <main class="content-wrap">
       <article>
-<h1 id="06-advanced-parameters-vardiff">06. Advanced Parameters &amp; Vardiff</h1>
-<p>In the <strong>⚡ Advanced Settings</strong> tab of the port modal, LinkProxy provides fine-grained controls for ASIC hardware, difficulty alignment, and pool-specific heuristics.</p>
+<h1 id="06-advanced-settings-anti-hijack--directives">06. Advanced Settings, Anti-Hijack &amp; Directives</h1>
+<p>In LinkProxy v2.5.0, fragile legacy compatibility checkboxes have been consolidated into <strong>always-on kernel defaults</strong>. The <strong>Advanced Settings</strong> tab focuses on four high-impact areas operators actually configure per deployment.</p>
 <hr />
-<h2 id="1-algorithm-difficulty-alignment-vardiff">1. Algorithm &amp; Difficulty Alignment (VarDiff)</h2>
-<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>[🎛️ Algorithm &amp; Difficulty Alignment]
-├── Miner Starting Diff (WorkerStartDiff): [       ] [☑ ViaBTC Pool Optimization (65536)]
-├── Main Pool Forced Diff (MainFixedDiff): [ e.g. d=2048 or auto, empty to bypass ]
-└── Fee Pool Forced Diff (FeeFixedDiff):   [ Recommended: auto or d=2048 ]</code></pre></div>
-<h3 id="workerstartdiff">WorkerStartDiff</h3>
-<ul><li><strong><code>0</code> (Default)</strong>: Inherits initial difficulty assigned by the upstream pool.</li><li><strong>ViaBTC Optimization (Preset 65536)</strong>: Locks starting difficulty to 65536, preventing Antminer ASICs from flooding the connection with low-difficulty shares upon initial handshake.</li><li><strong>Custom Value</strong>: Manually set a fixed starting difficulty for specific high-hashrate rigs.</li></ul>
+<h2 id="1-eight-built-in-kernel-protections-enabled-by-default">1. Eight Built-In Kernel Protections (Enabled by Default)</h2>
+<p>These 8 revenue-protection and anti-ban mechanisms are <strong>active automatically with zero manual checkboxes</strong>:</p>
+<ol><li><strong>Persistent Warm Fee Slot Pool (<code>FeeSlotPool</code>)</strong>: Reuses pre-warmed fee connections, eliminating single-IP reconnect handshake storms;</li><li><strong>Provider-Wide Dial Pacing &amp; 0-Byte FIN Circuit Breaker (<code>OutboundGovernor</code>)</strong>: Paces outbound dials per pool provider (default 25 conn/s) and applies exponential backoff when encountering immediate 0-byte FIN throttles;</li><li><strong>80% Cross-Parent Stale Share Scrubbing</strong>: Locally scrubs genuinely expired cross-parent shares past the 3.5-second grace window while naturally forwarding 20% to avoid artificial 0.00% stale fingerprints on pools;</li><li><strong>45-Second Silent In-Flight Stall Recovery</strong>: Automatically probes and rebuilds half-open stalled upstream TCP sockets so miners never idle silently;</li><li><strong>0-Share Backup Pool Auto-Hibernation</strong>: Hibernates zero-share Pool 2 / Pool 3 standby sockets to avoid wasting per-IP upstream pool quotas;</li><li><strong>TCP NoDelay Zero-Buffering</strong>: Disables Nagle buffering end-to-end to minimize share ACK latency;</li><li><strong>BIP320 AsicBoost &amp; Adaptive Extranonce</strong>: Automatically negotiates <code>version-rolling</code> masks, supports lossless Coinbase Prefix Splicing, and implements ZEC ZIP-301;</li><li><strong>ViaBTC / SpiderPool / Antminer E9 Auto-Compatibility</strong>: Buffers pre-auth ViaBTC <code>set_difficulty</code> pushes, blocks malformed ViaBTC <code>extranonce2</code> and out-of-mask <code>version_bits</code>, aligns Antminer E9/E9 Pro 8-byte nonces, and absorbs mid-session SpiderPool <code>en2size</code> changes.</li></ol>
 <hr />
-<h2 id="2-chip-compatibility-defense-flags">2. Chip Compatibility &amp; Defense Flags</h2>
-<div class="table-wrap"><table><thead><tr><th>Flag</th><th>Recommended</th><th>Description &amp; Use Case</th></tr></thead><tbody><tr><td><strong>🛡️ AntiBan (0 Rejections)</strong></td><td><strong>Enabled</strong></td><td>Masks transient pool rejection errors locally, preventing miner firmware from resetting or dropping connections.</td></tr><tr><td><strong>⚡ TCP NoDelay</strong></td><td><strong>Enabled</strong></td><td>Disables Nagle's algorithm for microsecond packet delivery, minimizing stale shares during block transitions.</td></tr><tr><td><strong>🚀 0ms FastResponse</strong></td><td><strong>Enabled</strong></td><td>Acknowledges valid shares locally while asynchronously piping them upstream, eliminating ASIC chip wait stalls.</td></tr><tr><td><strong>📊 Real-time RtCalHash</strong></td><td><strong>Enabled</strong></td><td>1-minute sliding window captures instant hardware hashrate fluctuations, aligning dashboard metrics with pool records.</td></tr><tr><td><strong>🤖 Professional ASIC Compatibility</strong></td><td><strong>Enabled</strong></td><td>Optimized state machine transitions for Antminer S19/S21 and Whatsminer M30/M50 series.</td></tr><tr><td><strong>🐜 Antminer E9/E9 Pro Optimization</strong></td><td>Per Hardware</td><td>Strict 8-byte Nonce alignment for Ethash ASICs, eliminating disconnect bugs.</td></tr><tr><td><strong>💡 ETH/ETC Target Hash Alignment</strong></td><td>Target-specific</td><td>Seamlessly aligns Target Hash when switching pools, preventing hashrate dips.</td></tr><tr><td><strong>🕷️ SpiderPool Difficulty Clamp</strong></td><td>Pool-specific</td><td>Clamps anomalous low-difficulty spikes from SpiderPool during block transitions.</td></tr></tbody></table></div>
+<h2 id="2-anti-hijack--connection-admission-controls">2. Anti-Hijack &amp; Connection Admission Controls</h2>
+<p>Designed for public hosting ports to defend against scanners and miner malware stealing hashrate:</p>
+<div class="table-wrap"><table><thead><tr><th>Setting</th><th>Recommended Value &amp; Behavior</th></tr></thead><tbody><tr><td><strong>Port Max Connections (<code>MaxConnections</code>)</strong></td><td><code>0</code> = unlimited; cap according to expected fleet size to prevent port scanners from exhausting file descriptors.</td></tr><tr><td><strong>Max Connections Per Wallet (<code>MaxConnectionsPerWallet</code>)</strong></td><td><code>0</code> = unlimited; rejects excess new handshakes without kicking already-online rigs.</td></tr><tr><td><strong>Max Connections Per Source IP (<code>MaxConnectionsPerIp</code>)</strong></td><td><strong>⚠️ Keep <code>0</code> for NAT / MikroTik mining farms!</strong> If hundreds of miners share one WAN egress IP, setting a low limit will block legitimate rigs from connecting.</td></tr><tr><td><strong>Max Unauthenticated Upstream Dials Per IP (<code>MaxUnauthUpstreamPerIp</code>)</strong></td><td>Default <code>0</code> (disabled); caps concurrent "upstream dialed but not yet authorized" sessions per source IP (released upon auth or close). Keep <code>0</code> or above power-recovery burst peak on large NAT farms.</td></tr><tr><td><strong>Lock Worker Name to Source IP (<code>LockWorkerIP</code>)</strong></td><td>Binds active worker names to their source IP to stop remote hijacking; automatically releases after WAN redial disconnects for legitimate recovery.</td></tr><tr><td><strong>Allowed Wallet Whitelist (<code>WhitelistWallet</code>)</strong></td><td>Comma-separated client wallets/sub-accounts allowed on private hosting ports; all unlisted wallets are rejected.</td></tr><tr><td><strong>Malware Wallet Blacklist (<code>BlacklistWallet</code>)</strong></td><td>Comma-separated hacker wallets known from mining viruses; intercepted immediately upon detection.</td></tr><tr><td><strong>Blacklist Rescue Replacement Wallet (<code>BlacklistWalletReplace</code>)</strong></td><td>Optional: pairs with <code>BlacklistWallet</code> to <strong>silently redirect infected miners' hashrate into your safe rescue wallet</strong> while you clean the malware.</td></tr><tr><td><strong>Per-Port Alert Webhook</strong></td><td>Optional DingTalk / Lark / WeCom / Telegram / Slack Webhook URL scoped strictly to events on this port.</td></tr></tbody></table></div>
+<hr />
+<h2 id="3-multi-model--dual-protocol-auto-routing-specialpoolrules">3. Multi-Model &amp; Dual-Protocol Auto-Routing (<code>SpecialPoolRules</code>)</h2>
+<p>When mixing different ASIC vendors or both <code>EthStratum</code> and <code>EthProxy</code> miners on one listen port, configure <strong>Firmware / Protocol Pool Routing Rules (<code>SpecialPoolRules</code>)</strong> (comma-separated):</p>
+<div class="code-block"><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button><pre><code>iceriver=kas.f2pool.com:1430, ethproxy=etc.f2pool.com:8118</code></pre></div>
+<p>LinkProxy inspects the miner's initial handshake signature (User-Agent and RPC method) before dialing upstream and routes matching devices to their dedicated upstream pool automatically.</p>
+<hr />
+<h2 id="4-difficulty-tuning--advanceparams-directive-reference">4. Difficulty Tuning &amp; <code>AdvanceParams</code> Directive Reference</h2>
+<p>Expand <strong>Low-Level Debug &amp; Migration Parameters</strong> at the bottom of the tab for expert overrides:</p>
+<h3 id="1-difficulty-controls">1. Difficulty Controls</h3>
+<ul><li><strong>Kaspa High-Hashrate Start Difficulty Guard (<code>d=8192</code>)</strong>: Shown for <code>KAS</code> ports to dampen initial share floods on KS3/KS5 rigs; <strong>uncheck when connecting low-hashrate units like IceRiver KS0</strong>.</li><li><strong>Suggested Worker Start Difficulty (<code>WorkerStartDiff</code>)</strong>: Default <code>0</code> (follows upstream VarDiff); positive values suggest an initial difficulty (note: pools like Okminer that ignore <code>mining.suggest_difficulty</code> enforce pool-assigned VarDiff).</li><li><strong>Main Pool Fixed Password Difficulty (<code>MainFixedDiff</code>)</strong>: Leave blank by default; for pools expecting difficulty in the password field, specify e.g. <code>d=16384</code>.</li><li><strong>Fee Pool Fixed Password Difficulty (<code>FeeFixedDiff</code>)</strong>: Leave blank for automatic half-main-diff scaling (recommended), or set <code>auto</code> or a fixed value like <code>d=2048</code>.</li></ul>
+<h3 id="2-complete-advanceparams-directives-table">2. Complete <code>AdvanceParams</code> Directives Table</h3>
+<p><code>AdvanceParams</code> accepts both internal proxy directives and standard upstream pool passwords (e.g., merge-mining <code>c=BTC,mc=DOGE</code>); <strong>all internal proxy directives are stripped before forwarding upstream so pool passwords are never polluted</strong>:</p>
+<div class="table-wrap"><table><thead><tr><th>Directive Example</th><th>Scope &amp; Meaning</th></tr></thead><tbody><tr><td><code>-feesec=30</code> (or <code>fee_sec=30</code>)</td><td>Customizes single fee-cycle window duration (<code>25 ~ 3600</code>s; defaults: 30s for BTC, 60s for PRL).</td></tr><tr><td><code>-feedelay=90</code> (or <code>fee_delay=90</code>)</td><td>Warm-up grace period before newly connected miners enter fee scheduling (<code>0 ~ 43200</code>s; default <code>90</code>s).</td></tr><tr><td><code>-kernel-fee-point=bmminer:1.5,whatsminer:1.0</code></td><td>Sets per-firmware/kernel fee ratios (also compatible with <code>spa=...</code> syntax).</td></tr><tr><td><code>-spfeepoint=1.0</code></td><td>Sets a dedicated fee ratio for auto-detected special-handling ASIC models.</td></tr><tr><td><code>-special=1</code> / <code>-special=0</code> / <code>-skip-special=kw1|kw2</code></td><td>Forces on/off special-model native handshake ticket fee switching, or excludes firmware keywords (<code>|</code> separated).</td></tr><tr><td><code>-bind-primary-secondary-port=G1,PrimaryPort,50</code></td><td>Links primary and secondary ports (<code>G1,SecondaryPort,50</code> on the backup port) for automatic failover on primary hashrate collapse.</td></tr><tr><td><code>-viabtc-map-worker</code> (or <code>viabtc_map_worker=1</code>)</td><td>Enables deterministic safe mapping for non-compliant ViaBTC worker names containing special characters.</td></tr><tr><td><code>-reject-config-version</code> (or <code>reject_config_version=1</code>)</td><td>Strict enforcement: disconnects downstream miners requesting abnormal <code>config-version</code> extensions in <code>mining.configure</code> (default logs a warning without disconnecting).</td></tr></tbody></table></div>
+<h3 id="3-bottom-debug--cascade-switches">3. Bottom Debug &amp; Cascade Switches</h3>
+<ul><li><strong>Cascade Front-End Pure Byte Pass-Through (<code>isFrontProxy</code>)</strong>: Enable only on front-end relay nodes in a multi-hop topology;</li><li><strong>Legacy FX 8-Byte XOR Edge Compatibility</strong>: Enable only when cascading with legacy FX edge nodes;</li><li><strong>Raw Stratum Packet Capture Log (<code>enableDetailedLog</code>)</strong>: Writes raw frames and detailed share logs to <code>./data/logs/miners/</code> (auto-rotates past 1 GB); <strong>enable temporarily for diagnostics only and leave off in normal production to reduce disk I/O</strong>.</li></ul>
       </article>
       <nav class="pager" aria-label="Page navigation">
-        <a href="05_encrypted_tunnel.html">&larr; Encrypted Tunnel Guide</a>
-        <a href="07_security_defense.html">Security Defense &amp; Live Logs &rarr;</a>
+        <a href="05_encrypted_tunnel.html">&larr; Stealth WSS Encrypted Tunnel Guide</a>
+        <a href="07_security_defense.html">Security, Alerts, Audit &amp; Monitoring &rarr;</a>
       </nav>
       <footer>LinkProxy Official Documentation · <a href="https://github.com/linkproxy-net/linkproxy" target="_blank" rel="noopener noreferrer">GitHub Releases</a></footer>
     </main>
