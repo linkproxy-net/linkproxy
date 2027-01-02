@@ -314,8 +314,9 @@ footer {
 <h3 id="通用直通与自定义币种">通用直通与自定义币种</h3>
 <div class="table-wrap"><table><thead><tr><th>币种代号</th><th>名称</th><th>核心算法</th><th>默认算力单位</th><th>说明</th></tr></thead><tbody><tr><td><strong>ANY_COIN</strong></td><td>任意币种直通</td><td>不解析</td><td>MH/s</td><td>首包不做 Stratum 方法校验，允许非 JSON 二进制帧原样转发</td></tr></tbody></table></div>
 <hr />
+<a id="新币种原生支持-prl--qtc"></a>
 <h2 id="新币种原生支持与同名币种隔离">新币种原生支持与同名币种隔离</h2>
-<ul><li><strong>PRL（Perle / Pearlhash）与 QTC（Quantus / Poseidon2）</strong>：内置原生帧解析与精确算力折算（PRL 默认 <code>GH/s</code>，QTC 默认 <code>KH/s</code>）。</li><li><strong>QTC 与 QUBIT 严格隔离</strong>：<code>QTC</code> 是 Quantus（Poseidon2，<code>KH/s</code>），<code>QUBIT</code> 是 Qubitcoin（QHash，<code>MH/s</code>）。矿机固件若标注「K1-QTC」，实际为 QHash 链，请务必选择 <strong><code>QUBIT</code></strong> 建端口，切勿混用。</li><li><strong>Quai 三算法独立建口</strong>：<code>QUAI</code> / <code>QUAI-KAWPOW</code> 为显卡 KawPow，<code>QUAI-SHA256</code> 为 SHA256 ASIC，<code>QUAI-SCRYPT</code> 为 Scrypt ASIC，三者难度口径互不相通，须分别创建独立端口。</li><li><strong>Siacoin (<code>SC</code>) 钱包模式提示</strong>：鱼池等主流矿池已取消 <code>SC</code> 子账户模式，改用 76 位十六进制纯钱包地址直挖，配置矿机及抽水钱包时请直接使用完整 SC 钱包地址。</li></ul>
+<ul><li><strong>PRL（Perle / Pearlhash）与 QTC（Quantus / Poseidon2）</strong>：内置原生帧解析与精确算力折算（PRL 默认 <code>GH/s</code>，QTC 默认 <code>KH/s</code>）。</li><li><strong>QTC 与 QUBIT 严格隔离</strong>：<code>QTC</code> 是 Quantus（Poseidon2，<code>KH/s</code>），<code>QUBIT</code> 是 Qubitcoin（QHash，<code>MH/s</code>）。矿机固件若标注「K1-QTC」，实际为 QHash 链，请务必选择 <strong><code>QUBIT</code></strong> 建端口，切勿混用。</li><li><strong>Quai 三算法独立建口</strong>：<code>QUAI</code> / <code>QUAI-KAWPOW</code> 为显卡 KawPow，<code>QUAI-SHA256</code> 为 SHA256 ASIC，<code>QUAI-SCRYPT</code> 为 Scrypt ASIC，三者难度口径互不相通，须分别创建独立端口。</li><li><strong>Siacoin (<code>SC</code>) 钱包模式提示</strong>：鱼池等主流矿池已取消 <code>SC</code> 子账户模式，改用 76 位十六进制纯钱包地址直挖，配置矿机及分账钱包时请直接使用完整 SC 钱包地址。</li></ul>
 <hr />
 <h2 id="常见矿机后台配置示例">常见矿机后台配置示例</h2>
 <p>在矿机后台或挖矿软件中将矿池地址指向代理服务器 IP 与监听端口即可：</p>
